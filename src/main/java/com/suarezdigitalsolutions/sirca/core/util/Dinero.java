@@ -1,40 +1,123 @@
 package com.suarezdigitalsolutions.sirca.core.util;
 
+// BigDecimal representa decimales con precisión; es adecuado para cantidades de dinero.
 import java.math.BigDecimal;
+// RoundingMode permite elegir la regla que se usará al redondear.
 import java.math.RoundingMode;
+// Objects ofrece utilidades, como calcular el código hash de un objeto.
+import java.util.Objects;
 
+/**
+ * Representa una cantidad de dinero en lempiras.
+ *
+ * La clase es inmutable: una vez creado un objeto Dinero, su valor no cambia.
+ * Las operaciones como sumar y restar devuelven un objeto nuevo con el resultado.
+ */
 public final class Dinero {
 
-    private final BigDecimal valor; // Almacena la cantidad de dinero en lempiras.
+    // Guarda la cantidad. "private" impide acceder directamente desde otras clases;
+    // "final" impide asignarle otro BigDecimal después de construir el objeto.
+    private final BigDecimal valor;
 
-    // Constructor privado para que no se pueda acceder a el desde afuera.
+    /**
+     * Construye un Dinero y normaliza su cantidad a dos decimales.
+     * Es privado para que los objetos se creen mediante el método de(...).
+     *
+     * @param valor cantidad que se guardará
+     */
     private Dinero(BigDecimal valor) {
-        this.valor = valor.setScale(2, RoundingMode.HALF_UP); // Redondea a 2 decimales.
+        // setScale(2) fija dos cifras decimales. HALF_UP redondea hacia arriba
+        // cuando la tercera cifra decimal es 5 o mayor; por ejemplo, 1.235 -> 1.24.
+        this.valor = valor.setScale(2, RoundingMode.HALF_UP);
     }
 
-    // Método para instanciar un nuevo objeto Dinero.
+    /**
+     * Crea un objeto Dinero a partir de texto.
+     * Usar texto evita algunos errores de precisión que pueden ocurrir al crear
+     * dinero desde un número decimal de tipo double.
+     *
+     * @param valor cantidad decimal, por ejemplo "125.50"
+     * @return un nuevo objeto Dinero con dos decimales
+     */
     public static Dinero de(String valor) {
+        // Convierte el texto a BigDecimal y lo pasa al constructor para redondearlo.
         return new Dinero(new BigDecimal(valor));
     }
 
-    // Sobreescribir toString el valor de BigDecimal.
+    /**
+     * Devuelve la cantidad como texto.
+     *
+     * @return el valor con dos decimales, por ejemplo "125.50"
+     */
     @Override
     public String toString() {
-        // toPlainString para que no aparezca en notación científica.
+        // toPlainString evita mostrar la cantidad con notación científica.
         return valor.toPlainString();
     }
 
-    // Método de suma.
+    /**
+     * Suma otra cantidad a esta y devuelve el resultado como un objeto nuevo.
+     *
+     * @param dinero cantidad que se sumará
+     * @return la suma de ambas cantidades
+     */
     public Dinero sumar(Dinero dinero) {
+        // BigDecimal.add suma sin modificar ninguno de los dos valores originales.
         BigDecimal nuevoValor = this.valor.add(dinero.valor);
 
+        // El constructor crea el nuevo Dinero y asegura que tenga dos decimales.
         return new Dinero(nuevoValor);
     }
 
-    // Método de resta.
+    /**
+     * Resta otra cantidad de esta y devuelve el resultado como un objeto nuevo.
+     *
+     * @param dinero cantidad que se restará
+     * @return la diferencia entre esta cantidad y la recibida
+     */
     public Dinero restar(Dinero dinero) {
+        // subtract resta el valor recibido del valor de este objeto.
         BigDecimal nuevoValor = this.valor.subtract(dinero.valor);
 
+        // Se devuelve un objeto nuevo; este Dinero conserva su valor original.
         return new Dinero(nuevoValor);
+    }
+
+    /**
+     * Compara este Dinero con otro objeto para determinar si representan
+     * la misma cantidad.
+     *
+     * @param objeto objeto con el que se comparará este Dinero
+     * @return true si ambos son Dinero con el mismo valor; false en otro caso
+     */
+    @Override
+    public boolean equals(Object objeto) {
+        // Si ambos nombres apuntan al mismo objeto en memoria, son iguales.
+        if (this == objeto) {
+            return true;
+        }
+
+        // Si el otro objeto no es Dinero, no puede representar la misma cantidad.
+        // "otro" queda definido aquí y permite acceder al valor del segundo Dinero.
+        if (!(objeto instanceof Dinero otro)) {
+            return false;
+        }
+
+        // Ambos valores se guardan con escala 2, así que equals compara sus cifras
+        // decimales: por ejemplo, 1.00 es igual a 1.00.
+        return valor.equals(otro.valor);
+    }
+
+    /**
+     * Calcula un código hash a partir del valor.
+     * Java lo usa para organizar objetos en colecciones como HashSet y HashMap.
+     * Objetos iguales según equals deben tener el mismo código hash.
+     *
+     * @return código hash correspondiente a la cantidad guardada
+     */
+    @Override
+    public int hashCode() {
+        // Usa el mismo dato que equals, manteniendo coherentes ambos métodos.
+        return Objects.hash(valor);
     }
 }

@@ -29,4 +29,20 @@ public class DineroTest {
 
         assertEquals("1.24", valor.toString());
     }
+
+    @Test
+    public void testDosCantidadesIguales() {
+        Dinero valor1 = Dinero.de("1");
+        Dinero valor2 = Dinero.de("1.00");
+
+        assertEquals(valor1, valor2);
+    }
+
+    @Test
+    public void testCantidadesIgualesTienenElMismoHashCode() {
+        Dinero valor1 = Dinero.de("1");
+        Dinero valor2 = Dinero.de("1.00");
+
+        assertEquals(valor1.hashCode(), valor2.hashCode());
+    }
 }
