@@ -1,4 +1,4 @@
-package com.suarezdigitalsolutions.sirca.core.util;
+package com.larrysuarez.sirca.core.util;
 
 public class PruebaDinero {
     static void main() {

@@ -1,4 +1,4 @@
-package com.suarezdigitalsolutions.sirca.core.util;
+package com.larrysuarez.sirca.core.util;
 
 // BigDecimal representa decimales con precisión; es adecuado para cantidades de dinero.
 import java.math.BigDecimal;
