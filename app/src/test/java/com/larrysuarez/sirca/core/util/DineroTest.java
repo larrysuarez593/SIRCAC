@@ -110,4 +110,11 @@ public class DineroTest {
 
         assertEquals("10.00", original.toString());
     }
+
+    @Test
+    public void testIdentificaSiLaCantidadEsPositiva() {
+        assertEquals(true, Dinero.de("0.01").esPositivo());
+        assertEquals(false, Dinero.de("0.00").esPositivo());
+        assertEquals(false, Dinero.de("-0.01").esPositivo());
+    }
 }

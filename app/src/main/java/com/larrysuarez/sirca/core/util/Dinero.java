@@ -117,6 +117,15 @@ public final class Dinero {
     }
 
     /**
+     * Indica si la cantidad representa un valor mayor que cero.
+     *
+     * @return true cuando la cantidad es positiva
+     */
+    public boolean esPositivo() {
+        return valor.signum() > 0;
+    }
+
+    /**
      * Compara este Dinero con otro objeto para determinar si representan
      * la misma cantidad.
      *
