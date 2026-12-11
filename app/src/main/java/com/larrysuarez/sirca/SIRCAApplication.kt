@@ -129,6 +129,7 @@ class SIRCAApplication : Application() {
             repositorioPrestamos,
             repositorioSocios,
             gestorSesion,
+            autenticarPinUseCase,
             DevengoMora(ReglasCaja.ESTANDAR),
             ImputadorPago()
         )

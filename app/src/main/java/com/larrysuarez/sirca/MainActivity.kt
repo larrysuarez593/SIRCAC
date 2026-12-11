@@ -75,6 +75,12 @@ class MainActivity : ComponentActivity() {
     private var cargandoDesembolsoPrestamoId by mutableStateOf<String?>(null)
     private var mensajeDesembolsoPrestamo by mutableStateOf<String?>(null)
     private var errorDesembolsoPrestamo by mutableStateOf(false)
+    private var prestamosParaCobro by mutableStateOf<List<Prestamo>>(emptyList())
+    private var cargandoPrestamosParaCobro by mutableStateOf(true)
+    private var errorPrestamosParaCobro by mutableStateOf(false)
+    private var cargandoPagoPrestamoId by mutableStateOf<String?>(null)
+    private var mensajePagoPrestamo by mutableStateOf<String?>(null)
+    private var errorPagoPrestamo by mutableStateOf(false)
     private var movimientos by mutableStateOf<List<MovimientoCaja>>(emptyList())
     private var socioIdActivo: String? = null
     private var errorCaja by mutableStateOf<String?>(null)
@@ -155,6 +161,13 @@ class MainActivity : ComponentActivity() {
                             mensajeDesembolsoPrestamo = mensajeDesembolsoPrestamo,
                             errorDesembolsoPrestamo = errorDesembolsoPrestamo,
                             onDesembolsarPrestamo = ::desembolsarPrestamo,
+                            prestamosParaCobro = prestamosParaCobro,
+                            cargandoPrestamosParaCobro = cargandoPrestamosParaCobro,
+                            errorPrestamosParaCobro = errorPrestamosParaCobro,
+                            cargandoPagoPrestamoId = cargandoPagoPrestamoId,
+                            mensajePagoPrestamo = mensajePagoPrestamo,
+                            errorPagoPrestamo = errorPagoPrestamo,
+                            onRegistrarPago = ::registrarPagoPrestamo,
                             movimientos = movimientos,
                             error = errorCaja,
                             modifier = Modifier.padding(innerPadding),
@@ -291,6 +304,12 @@ class MainActivity : ComponentActivity() {
         cargandoDesembolsoPrestamoId = null
         mensajeDesembolsoPrestamo = null
         errorDesembolsoPrestamo = false
+        prestamosParaCobro = emptyList()
+        cargandoPrestamosParaCobro = false
+        errorPrestamosParaCobro = false
+        cargandoPagoPrestamoId = null
+        mensajePagoPrestamo = null
+        errorPagoPrestamo = false
         movimientos = emptyList()
         errorCaja = null
         errorLiquidez = false
@@ -387,6 +406,12 @@ class MainActivity : ComponentActivity() {
         cargandoDesembolsoPrestamoId = null
         mensajeDesembolsoPrestamo = null
         errorDesembolsoPrestamo = false
+        prestamosParaCobro = emptyList()
+        cargandoPrestamosParaCobro = true
+        errorPrestamosParaCobro = false
+        cargandoPagoPrestamoId = null
+        mensajePagoPrestamo = null
+        errorPagoPrestamo = false
         movimientos = emptyList()
         errorCaja = null
         errorLiquidez = false
@@ -430,6 +455,8 @@ class MainActivity : ComponentActivity() {
             var errorExpedientes = false
             var prestamosListosParaDesembolso = emptyList<Prestamo>()
             var errorDesembolsos = false
+            var prestamosDesembolsados = emptyList<Prestamo>()
+            var errorPagos = false
             var nombresSocios = emptyMap<String, String>()
             val errores = mutableListOf<String>()
             try {
@@ -477,10 +504,13 @@ class MainActivity : ComponentActivity() {
                     if (puedeDesembolsar) {
                         prestamosListosParaDesembolso = prestamosCaja
                             .filter { it.estado == EstadoPrestamo.EN_PAPELEO }
+                        prestamosDesembolsados = prestamosCaja
+                            .filter { it.estado == EstadoPrestamo.DESEMBOLSADO }
                     }
                     val prestamosARevisar = solicitudesPorAprobar +
                         prestamosAprobados +
-                        prestamosListosParaDesembolso
+                        prestamosListosParaDesembolso +
+                        prestamosDesembolsados
                     nombresSocios = prestamosARevisar.associate { prestamo ->
                         val nombre = try {
                             aplicacion.repositorioSocios.obtenerPorId(prestamo.socioId)
@@ -502,6 +532,7 @@ class MainActivity : ComponentActivity() {
                     }
                     if (puedeDesembolsar) {
                         errorDesembolsos = true
+                        errorPagos = true
                         errores.add("No se pudieron cargar los préstamos listos para desembolso.")
                     }
                 }
@@ -539,6 +570,9 @@ class MainActivity : ComponentActivity() {
                     prestamosEnPapeleo = prestamosListosParaDesembolso
                     cargandoPrestamosEnPapeleo = false
                     errorPrestamosEnPapeleo = errorDesembolsos
+                    prestamosParaCobro = prestamosDesembolsados
+                    cargandoPrestamosParaCobro = false
+                    errorPrestamosParaCobro = errorPagos
                     if (errorLiquidez) {
                         errores.add("No se pudo actualizar la información de caja.")
                     }
@@ -703,6 +737,53 @@ class MainActivity : ComponentActivity() {
                     else -> "No se pudo registrar el desembolso. Intenta de nuevo."
                 }
                 errorDesembolsoPrestamo = true
+            }
+        }
+    }
+
+    private fun registrarPagoPrestamo(prestamoId: String, montoTexto: String, pinTexto: String) {
+        if (cargandoPagoPrestamoId != null || !puedeDesembolsarPrestamos) return
+        val socioId = socioIdActivo ?: return
+        val caja = nombreCaja ?: return
+        cargandoPagoPrestamoId = prestamoId
+        mensajePagoPrestamo = null
+        errorPagoPrestamo = false
+        lifecycleScope.launch {
+            var resultado: com.larrysuarez.sirca.domain.finanzas.ResultadoPago? = null
+            val error = try {
+                withContext(Dispatchers.IO) {
+                    val pin = pinTexto.toCharArray()
+                    try {
+                        resultado = aplicacion.registrarPagoPrestamoUseCase.ejecutar(
+                            prestamoId,
+                            Dinero.de(montoTexto.trim().replace(',', '.')),
+                            pin,
+                            System.currentTimeMillis(),
+                            SystemClock.elapsedRealtime()
+                        )
+                    } finally {
+                        pin.fill('\u0000')
+                    }
+                }
+                null
+            } catch (exception: RuntimeException) {
+                exception
+            }
+            if (socioIdActivo != socioId || nombreCaja != caja) return@launch
+            cargandoPagoPrestamoId = null
+            val pagoResultado = resultado
+            if (error == null && pagoResultado != null) {
+                val imputacion = pagoResultado.imputacion
+                mensajePagoPrestamo = "Pago registrado: mora L ${imputacion.enMora}, " +
+                    "interés L ${imputacion.enInteres}, capital L ${imputacion.enCapital}."
+                cargarDatosCaja(caja, socioId)
+            } else {
+                mensajePagoPrestamo = when (error) {
+                    is SecurityException -> "No se pudo validar el PIN o el permiso para cobrar."
+                    is IllegalArgumentException -> "El monto no es válido o supera la deuda pendiente."
+                    else -> "No se pudo registrar el pago. Intenta de nuevo."
+                }
+                errorPagoPrestamo = true
             }
         }
     }

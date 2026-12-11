@@ -28,11 +28,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.larrysuarez.sirca.domain.model.MovimientoCaja
 import com.larrysuarez.sirca.domain.model.EstadoPrestamo
 import com.larrysuarez.sirca.domain.model.Prestamo
 import com.larrysuarez.sirca.domain.model.VotoAprobacionPrestamo
+import com.larrysuarez.sirca.domain.model.RegistrarPagoPrestamoUseCase
+import com.larrysuarez.sirca.core.util.Dinero
 import java.text.DateFormat
 import java.util.Calendar
 import java.util.Date
@@ -81,6 +84,13 @@ fun PantallaPrincipal(
     mensajeDesembolsoPrestamo: String?,
     errorDesembolsoPrestamo: Boolean,
     onDesembolsarPrestamo: (String, Long) -> Unit,
+    prestamosParaCobro: List<Prestamo>,
+    cargandoPrestamosParaCobro: Boolean,
+    errorPrestamosParaCobro: Boolean,
+    cargandoPagoPrestamoId: String?,
+    mensajePagoPrestamo: String?,
+    errorPagoPrestamo: Boolean,
+    onRegistrarPago: (String, String, String) -> Unit,
     movimientos: List<MovimientoCaja>,
     error: String?,
     modifier: Modifier = Modifier,
@@ -272,6 +282,38 @@ fun PantallaPrincipal(
             }
         }
 
+        if (puedeDesembolsarPrestamos) {
+            item { Text("Registrar pagos", style = MaterialTheme.typography.titleMedium) }
+            if (mensajePagoPrestamo != null) {
+                item {
+                    Text(
+                        mensajePagoPrestamo,
+                        color = if (errorPagoPrestamo) MaterialTheme.colorScheme.error
+                        else MaterialTheme.colorScheme.primary
+                    )
+                }
+            }
+            when {
+                cargandoPrestamosParaCobro -> item { CircularProgressIndicator() }
+                errorPrestamosParaCobro -> item {
+                    Text("No se pudieron consultar los préstamos para cobro.",
+                        color = MaterialTheme.colorScheme.error)
+                }
+                prestamosParaCobro.isEmpty() -> item {
+                    Text("No hay préstamos desembolsados pendientes de pago.")
+                }
+                else -> items(prestamosParaCobro, key = { "pago-${it.id}" }) { prestamo ->
+                    TarjetaPagoPrestamo(
+                        prestamo = prestamo,
+                        nombreSocio = nombresSociosPorPrestamo[prestamo.id] ?: "Socio sin nombre",
+                        cargando = cargandoPagoPrestamoId != null,
+                        yaEstaCargando = cargandoPagoPrestamoId == prestamo.id,
+                        onRegistrarPago = onRegistrarPago
+                    )
+                }
+            }
+        }
+
         item { Text("Mis préstamos", style = MaterialTheme.typography.titleMedium) }
         when {
             cargandoPrestamos -> item { CircularProgressIndicator() }
@@ -313,6 +355,89 @@ fun PantallaPrincipal(
         }
     }
 }
+
+@Composable
+private fun TarjetaPagoPrestamo(
+    prestamo: Prestamo,
+    nombreSocio: String,
+    cargando: Boolean,
+    yaEstaCargando: Boolean,
+    onRegistrarPago: (String, String, String) -> Unit
+) {
+    var monto by remember(prestamo.id, prestamo.saldoPendiente.toString()) {
+        mutableStateOf("")
+    }
+    var pin by remember(prestamo.id, prestamo.saldoPendiente.toString()) {
+        mutableStateOf("")
+    }
+    val requierePin = try {
+        val cantidad = Dinero.de(monto.trim().replace(',', '.'))
+        cantidad.minimo(RegistrarPagoPrestamoUseCase.PIN_PAGO_MINIMO)
+            .equals(RegistrarPagoPrestamoUseCase.PIN_PAGO_MINIMO)
+    } catch (exception: IllegalArgumentException) {
+        false
+    }
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(nombreSocio, style = MaterialTheme.typography.titleSmall)
+            Text("Saldo de capital: L ${prestamo.saldoPendiente}")
+            val vencimiento = DateFormat.getDateInstance(DateFormat.MEDIUM)
+                .format(Date(prestamo.proximoVencimiento))
+            Text("Próximo vencimiento: $vencimiento")
+            OutlinedTextField(
+                value = monto,
+                onValueChange = {
+                    monto = it
+                    pin = ""
+                },
+                modifier = Modifier.fillMaxWidth(),
+                label = { Text("Monto recibido en lempiras") },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
+            )
+            if (requierePin) {
+                OutlinedTextField(
+                    value = pin,
+                    onValueChange = { pin = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text("Confirma el PIN del Tesorero") },
+                    singleLine = true,
+                    visualTransformation = PasswordVisualTransformation(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword)
+                )
+            }
+            Button(
+                onClick = {
+                    onRegistrarPago(prestamo.id, monto, pin)
+                    pin = ""
+                },
+                enabled = !cargando && monto.isNotBlank() && (!requierePin || pin.isNotBlank())
+            ) {
+                if (yaEstaCargando) CircularProgressIndicator()
+                else Text("Registrar pago")
+            }
+        }
+    }
+}
+
+private fun fechaUnMesDespues(): Long = Calendar.getInstance().apply {
+    add(Calendar.MONTH, 1)
+    set(Calendar.HOUR_OF_DAY, 12)
+    set(Calendar.MINUTE, 0)
+    set(Calendar.SECOND, 0)
+    set(Calendar.MILLISECOND, 0)
+}.timeInMillis
+
+private fun inicioDeManana(): Long = Calendar.getInstance().apply {
+    add(Calendar.DAY_OF_MONTH, 1)
+    set(Calendar.HOUR_OF_DAY, 0)
+    set(Calendar.MINUTE, 0)
+    set(Calendar.SECOND, 0)
+    set(Calendar.MILLISECOND, 0)
+}.timeInMillis
 
 @Composable
 private fun TarjetaPrestamoEnPapeleo(
@@ -397,22 +522,6 @@ private fun TarjetaPrestamoEnPapeleo(
         )
     }
 }
-
-private fun fechaUnMesDespues(): Long = Calendar.getInstance().apply {
-    add(Calendar.MONTH, 1)
-    set(Calendar.HOUR_OF_DAY, 12)
-    set(Calendar.MINUTE, 0)
-    set(Calendar.SECOND, 0)
-    set(Calendar.MILLISECOND, 0)
-}.timeInMillis
-
-private fun inicioDeManana(): Long = Calendar.getInstance().apply {
-    add(Calendar.DAY_OF_MONTH, 1)
-    set(Calendar.HOUR_OF_DAY, 0)
-    set(Calendar.MINUTE, 0)
-    set(Calendar.SECOND, 0)
-    set(Calendar.MILLISECOND, 0)
-}.timeInMillis
 
 @Composable
 private fun TarjetaExpedienteAprobado(
