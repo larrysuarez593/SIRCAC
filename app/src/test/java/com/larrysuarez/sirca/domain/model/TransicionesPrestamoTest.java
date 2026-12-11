@@ -4,10 +4,10 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertThrows;
 
 import com.larrysuarez.sirca.core.util.Dinero;
+import com.larrysuarez.sirca.domain.security.Cargo;
 
-import java.util.Arrays;
-import java.util.HashSet;
-import java.util.Set;
+import java.util.ArrayList;
+import java.util.List;
 
 import org.junit.Test;
 
@@ -100,14 +100,13 @@ public class TransicionesPrestamoTest {
     }
 
     @Test
-    public void rechazaDesembolsoConMontoCero() {
-        Prestamo enPapeleo = TransicionesPrestamo.pasarAPapeleo(
-                TransicionesPrestamo.aprobar(solicitud("0.00"), aprobadores("socio-1", "socio-2"))
-        );
-
+    public void noApruebaUnaSolicitudSinMontoAprobable() {
         assertThrows(
                 IllegalArgumentException.class,
-                () -> TransicionesPrestamo.desembolsar(enPapeleo, 123456L)
+                () -> TransicionesPrestamo.aprobar(
+                        solicitud("0.00"),
+                        aprobadores("socio-1", "socio-2")
+                )
         );
     }
 
@@ -143,8 +142,16 @@ public class TransicionesPrestamoTest {
         );
     }
 
-    /** Crea un conjunto de identidades únicas para simular los votos del comité. */
-    private static Set<String> aprobadores(String... identificadores) {
-        return new HashSet<>(Arrays.asList(identificadores));
+    /** Crea votos de prueba con cargo y monto explícitos para cada miembro. */
+    private static List<VotoAprobacionPrestamo> aprobadores(String... identificadores) {
+        List<VotoAprobacionPrestamo> votos = new ArrayList<>();
+        for (String identificador : identificadores) {
+            votos.add(new VotoAprobacionPrestamo(
+                    identificador,
+                    Cargo.COMITE_CREDITO,
+                    Dinero.de("1000.00")
+            ));
+        }
+        return votos;
     }
 }

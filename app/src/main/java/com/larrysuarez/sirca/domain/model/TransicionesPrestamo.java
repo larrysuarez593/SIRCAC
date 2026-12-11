@@ -1,7 +1,12 @@
 package com.larrysuarez.sirca.domain.model;
 
 import com.larrysuarez.sirca.core.util.Dinero;
+import com.larrysuarez.sirca.domain.security.PoliticaDeAcceso;
 
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
@@ -11,43 +16,53 @@ import java.util.Set;
  */
 public final class TransicionesPrestamo {
 
-    /** Cantidad mínima de votos distintos que necesita una aprobación. */
-    private static final int VOTOS_MINIMOS_PARA_APROBAR = 2;
-
     /** No se instancia: las transiciones son operaciones independientes. */
     private TransicionesPrestamo() {
     }
 
     /**
-     * Aprueba una solicitud cuando alcanza el quórum del comité de crédito.
+     * Aprueba una solicitud con votos válidos de miembros distintos del comité.
+     * El principal autorizado será el menor de los montos propuestos.
      *
      * @param prestamo préstamo que se aprobará
-     * @param identificadoresAprobadores identificadores únicos de quienes votaron a favor
-     * @return copia del préstamo en estado APROBADO
+     * @param votos votos del comité, cada uno asociado a su miembro y monto propuesto
+     * @return copia aprobada que conserva el monto solicitado y registra el principal aprobado
      */
     public static Prestamo aprobar(
             Prestamo prestamo,
-            Set<String> identificadoresAprobadores
+            Collection<VotoAprobacionPrestamo> votos
     ) {
         validarEstado(prestamo, EstadoPrestamo.SOLICITADO, "aprobar");
-        Objects.requireNonNull(
-                identificadoresAprobadores,
-                "identificadoresAprobadores no puede ser null"
-        );
+        Objects.requireNonNull(votos, "votos no puede ser null");
+        List<VotoAprobacionPrestamo> votosCopia = new ArrayList<>(votos);
 
-        for (String identificador : identificadoresAprobadores) {
-            if (identificador == null || identificador.trim().isEmpty()) {
-                throw new IllegalArgumentException("Cada voto debe tener un identificador válido");
+        Set<String> miembrosQueVotaron = new HashSet<>();
+        Dinero montoAprobado = null;
+        for (VotoAprobacionPrestamo voto : votosCopia) {
+            if (voto == null) {
+                throw new IllegalArgumentException("La lista de votos no puede contener valores null");
             }
+            if (!miembrosQueVotaron.add(voto.getMiembroId())) {
+                throw new IllegalArgumentException("Cada miembro del comité solo puede votar una vez");
+            }
+            if (!voto.getMontoPropuesto().minimo(prestamo.getMontoSolicitado())
+                    .equals(voto.getMontoPropuesto())) {
+                throw new IllegalArgumentException(
+                        "El monto propuesto no puede superar el monto solicitado"
+                );
+            }
+            montoAprobado = montoAprobado == null
+                    ? voto.getMontoPropuesto()
+                    : montoAprobado.minimo(voto.getMontoPropuesto());
         }
 
-        if (identificadoresAprobadores.size() < VOTOS_MINIMOS_PARA_APROBAR) {
+        if (miembrosQueVotaron.size() < PoliticaDeAcceso.APROBACIONES_REQUERIDAS) {
             throw new IllegalArgumentException(
-                    "Se requieren al menos dos votos distintos para aprobar el préstamo"
+                    "Se requieren al menos dos votos de miembros distintos del comité de crédito"
             );
         }
 
-        return copiarConEstado(prestamo, EstadoPrestamo.APROBADO);
+        return prestamo.conAprobacion(montoAprobado, votosCopia);
     }
 
     /**
@@ -58,7 +73,7 @@ public final class TransicionesPrestamo {
      */
     public static Prestamo pasarAPapeleo(Prestamo prestamo) {
         validarEstado(prestamo, EstadoPrestamo.APROBADO, "pasar a papeleo");
-        return copiarConEstado(prestamo, EstadoPrestamo.EN_PAPELEO);
+        return prestamo.conEstado(EstadoPrestamo.EN_PAPELEO);
     }
 
     /**
@@ -80,13 +95,15 @@ public final class TransicionesPrestamo {
 
         return new Prestamo(
                 prestamo.getId(),
+                prestamo.getMontoSolicitado(),
                 prestamo.getMontoBase(),
                 prestamo.getPlazoMeses(),
                 EstadoPrestamo.DESEMBOLSADO,
                 prestamo.getMontoBase(),
                 primerVencimientoMillis,
                 Dinero.de("0.00"),
-                Dinero.de("0.00")
+                Dinero.de("0.00"),
+                prestamo.getAprobaciones()
         );
     }
 
@@ -130,13 +147,15 @@ public final class TransicionesPrestamo {
     private static Prestamo copiarConEstado(Prestamo prestamo, EstadoPrestamo nuevoEstado) {
         return new Prestamo(
                 prestamo.getId(),
+                prestamo.getMontoSolicitado(),
                 prestamo.getMontoBase(),
                 prestamo.getPlazoMeses(),
                 nuevoEstado,
                 prestamo.getSaldoPendiente(),
                 prestamo.getProximoVencimiento(),
                 prestamo.getMoraPendiente(),
-                prestamo.getInteresPendiente()
+                prestamo.getInteresPendiente(),
+                prestamo.getAprobaciones()
         );
     }
 }

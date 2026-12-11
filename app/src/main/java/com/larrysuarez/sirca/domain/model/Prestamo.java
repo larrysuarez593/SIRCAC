@@ -2,6 +2,9 @@ package com.larrysuarez.sirca.domain.model;
 
 import com.larrysuarez.sirca.core.util.Dinero;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import java.util.Objects;
 
 /**
@@ -13,8 +16,11 @@ public final class Prestamo {
     /** Identificador estable del préstamo. */
     private final String id;
 
-    /** Principal originalmente financiado. */
+    /** Principal vigente: solicitado antes de aprobarse y autorizado después. */
     private final Dinero montoBase;
+
+    /** Importe que el socio pidió antes de la decisión del comité. */
+    private final Dinero montoSolicitado;
 
     /** Cantidad de cuotas mensuales acordadas. */
     private final int plazoMeses;
@@ -34,11 +40,14 @@ public final class Prestamo {
     /** Interés acumulado que todavía no se ha pagado. */
     private final Dinero interesPendiente;
 
+    /** Votos que justifican la aprobación del préstamo. */
+    private final List<VotoAprobacionPrestamo> aprobaciones;
+
     /**
      * Crea una copia completa del estado financiero del préstamo.
      *
      * @param id identificador estable del préstamo
-     * @param montoBase principal originalmente financiado
+     * @param montoBase monto solicitado, que se usa también como principal inicial
      * @param plazoMeses cantidad de cuotas mensuales acordadas
      * @param estado estado actual del préstamo
      * @param saldoPendiente capital que aún debe el socio
@@ -56,6 +65,70 @@ public final class Prestamo {
             Dinero moraPendiente,
             Dinero interesPendiente
     ) {
+        this(
+                id,
+                montoBase,
+                montoBase,
+                plazoMeses,
+                estado,
+                saldoPendiente,
+                proximoVencimiento,
+                moraPendiente,
+                interesPendiente
+        );
+    }
+
+    /**
+     * Crea un préstamo conservando tanto lo solicitado como el principal aprobado.
+     *
+     * @param id identificador estable del préstamo
+     * @param montoSolicitado importe que pidió el socio
+     * @param montoBase principal aprobado o financiado
+     * @param plazoMeses cantidad de cuotas acordadas
+     * @param estado estado actual del préstamo
+     * @param saldoPendiente capital pendiente
+     * @param proximoVencimiento próximo vencimiento en milisegundos
+     * @param moraPendiente mora acumulada todavía no pagada
+     * @param interesPendiente interés acumulado todavía no pagado
+     */
+    public Prestamo(
+            String id,
+            Dinero montoSolicitado,
+            Dinero montoBase,
+            int plazoMeses,
+            EstadoPrestamo estado,
+            Dinero saldoPendiente,
+            long proximoVencimiento,
+            Dinero moraPendiente,
+            Dinero interesPendiente
+    ) {
+        this(
+                id,
+                montoSolicitado,
+                montoBase,
+                plazoMeses,
+                estado,
+                saldoPendiente,
+                proximoVencimiento,
+                moraPendiente,
+                interesPendiente,
+                Collections.emptyList()
+        );
+    }
+
+    /** Construye un estado completo incluyendo el historial inmutable de votos. */
+    Prestamo(
+            String id,
+            Dinero montoSolicitado,
+            Dinero montoBase,
+            int plazoMeses,
+            EstadoPrestamo estado,
+            Dinero saldoPendiente,
+            long proximoVencimiento,
+            Dinero moraPendiente,
+            Dinero interesPendiente,
+            List<VotoAprobacionPrestamo> aprobaciones
+    ) {
         if (id == null || id.trim().isEmpty()) {
             throw new IllegalArgumentException("El identificador no puede estar vacío");
         }
@@ -64,6 +137,10 @@ public final class Prestamo {
         }
 
         this.id = id;
+        this.montoSolicitado = Objects.requireNonNull(
+                montoSolicitado,
+                "montoSolicitado no puede ser null"
+        );
         this.montoBase = Objects.requireNonNull(montoBase, "montoBase no puede ser null");
         this.plazoMeses = plazoMeses;
         this.estado = Objects.requireNonNull(estado, "estado no puede ser null");
@@ -80,12 +157,22 @@ public final class Prestamo {
                 interesPendiente,
                 "interesPendiente no puede ser null"
         );
+        Objects.requireNonNull(aprobaciones, "aprobaciones no puede ser null");
+        List<VotoAprobacionPrestamo> copiaAprobaciones = new ArrayList<>(aprobaciones);
+        if (copiaAprobaciones.contains(null)) {
+            throw new IllegalArgumentException("La lista de aprobaciones no puede contener null");
+        }
+        this.aprobaciones = Collections.unmodifiableList(copiaAprobaciones);
 
-        if (this.montoBase.esNegativo()
+        if (this.montoSolicitado.esNegativo()
+                || this.montoBase.esNegativo()
                 || this.saldoPendiente.esNegativo()
                 || this.moraPendiente.esNegativo()
                 || this.interesPendiente.esNegativo()) {
             throw new IllegalArgumentException("Los importes del préstamo no pueden ser negativos");
+        }
+        if (!this.montoBase.minimo(this.montoSolicitado).equals(this.montoBase)) {
+            throw new IllegalArgumentException("El principal no puede superar el monto solicitado");
         }
     }
 
@@ -94,9 +181,14 @@ public final class Prestamo {
         return id;
     }
 
-    /** @return principal originalmente financiado */
+    /** @return principal solicitado o aprobado según el estado del préstamo */
     public Dinero getMontoBase() {
         return montoBase;
+    }
+
+    /** @return importe que pidió el socio antes de la decisión del comité */
+    public Dinero getMontoSolicitado() {
+        return montoSolicitado;
     }
 
     /** @return cantidad de cuotas mensuales acordadas */
@@ -129,6 +221,11 @@ public final class Prestamo {
         return interesPendiente;
     }
 
+    /** @return votos asociados a la aprobación, como lista inmutable */
+    public List<VotoAprobacionPrestamo> getAprobaciones() {
+        return aprobaciones;
+    }
+
     /**
      * Devuelve una nueva instancia con los importes y la fecha actualizados
      * por el proceso de devengo. Solo se permite para préstamos desembolsados.
@@ -149,13 +246,15 @@ public final class Prestamo {
 
         return new Prestamo(
                 id,
+                montoSolicitado,
                 montoBase,
                 plazoMeses,
                 estado,
                 saldoPendiente,
                 nuevoProximoVencimiento,
                 nuevaMora,
-                nuevoInteres
+                nuevoInteres,
+                aprobaciones
         );
     }
 
@@ -185,13 +284,67 @@ public final class Prestamo {
 
         return new Prestamo(
                 id,
+                montoSolicitado,
                 montoBase,
                 plazoMeses,
                 nuevoEstado,
                 nuevoSaldo,
                 proximoVencimiento,
                 nuevaMora,
-                nuevoInteres
+                nuevoInteres,
+                aprobaciones
+        );
+    }
+
+    /**
+     * Devuelve una copia aprobada con el principal elegido por el comité.
+     * El monto solicitado se conserva para el historial.
+     *
+     * @param montoAprobado principal que se autorizó
+     * @return préstamo aprobado con el principal seleccionado
+     */
+    Prestamo conAprobacion(
+            Dinero montoAprobado,
+            List<VotoAprobacionPrestamo> votos
+    ) {
+        if (estado != EstadoPrestamo.SOLICITADO) {
+            throw new IllegalStateException("Solo se puede aprobar un préstamo solicitado");
+        }
+        Objects.requireNonNull(montoAprobado, "montoAprobado no puede ser null");
+        if (!montoAprobado.esPositivo()) {
+            throw new IllegalArgumentException("El monto aprobado debe ser mayor que cero");
+        }
+        if (!montoAprobado.minimo(montoSolicitado).equals(montoAprobado)) {
+            throw new IllegalArgumentException("El monto aprobado no puede superar lo solicitado");
+        }
+
+        return new Prestamo(
+                id,
+                montoSolicitado,
+                montoAprobado,
+                plazoMeses,
+                EstadoPrestamo.APROBADO,
+                saldoPendiente,
+                proximoVencimiento,
+                moraPendiente,
+                interesPendiente,
+                votos
+        );
+    }
+
+    /** Devuelve una copia con estado nuevo y conserva el historial de votos. */
+    Prestamo conEstado(EstadoPrestamo nuevoEstado) {
+        return new Prestamo(
+                id,
+                montoSolicitado,
+                montoBase,
+                plazoMeses,
+                nuevoEstado,
+                saldoPendiente,
+                proximoVencimiento,
+                moraPendiente,
+                interesPendiente,
+                aprobaciones
         );
     }
 }
