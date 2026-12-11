@@ -1,0 +1,32 @@
+package com.larrysuarez.sirca.domain.security;
+
+/** Operaciones administrativas que la política de acceso puede autorizar. */
+public enum Permiso {
+
+    /** Registrar, editar o desactivar socios. */
+    GESTIONAR_SOCIOS,
+
+    /** Registrar depósitos de ahorro o aportaciones. */
+    REGISTRAR_AHORROS,
+
+    /** Crear solicitudes de crédito. */
+    GESTIONAR_PRESTAMOS,
+
+    /** Emitir un voto en el comité de crédito. */
+    APROBAR_CREDITO,
+
+    /** Exportar o restaurar copias de seguridad. */
+    RESPALDAR_DATOS,
+
+    /** Modificar los datos institucionales de la caja. */
+    CONFIGURAR_CAJA,
+
+    /** Validar un expediente o anular una aprobación antes del desembolso. */
+    VALIDAR_EXPEDIENTE,
+
+    /** Autorizar la entrega de efectivo de un crédito. */
+    DESEMBOLSAR,
+
+    /** Consultar reportes financieros y arqueos. */
+    VER_REPORTES
+}
