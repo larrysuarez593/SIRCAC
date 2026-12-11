@@ -17,6 +17,7 @@ import com.larrysuarez.sirca.domain.model.RegistrarVotoAprobacionUseCase
 import com.larrysuarez.sirca.domain.model.PasarPrestamoAPapeleoUseCase
 import com.larrysuarez.sirca.domain.model.DesembolsarPrestamoUseCase
 import com.larrysuarez.sirca.domain.model.RegistrarPagoPrestamoUseCase
+import com.larrysuarez.sirca.domain.model.RechazarPrestamoUseCase
 import com.larrysuarez.sirca.domain.finanzas.DevengoMora
 import com.larrysuarez.sirca.domain.finanzas.ImputadorPago
 import com.larrysuarez.sirca.domain.finanzas.ReglasCaja
@@ -105,5 +106,10 @@ class SIRCAApplication : Application() {
             DevengoMora(ReglasCaja.ESTANDAR),
             ImputadorPago()
         )
+    }
+
+    /** Permite anular solicitudes y aprobaciones con validación directiva vigente. */
+    val rechazarPrestamoUseCase: RechazarPrestamoUseCase by lazy {
+        RechazarPrestamoUseCase(repositorioPrestamos, repositorioSocios, gestorSesion)
     }
 }
