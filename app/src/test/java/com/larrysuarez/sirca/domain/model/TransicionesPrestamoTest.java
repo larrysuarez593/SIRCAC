@@ -67,6 +67,7 @@ public class TransicionesPrestamoTest {
         assertThrows(
                 IllegalArgumentException.class,
                 () -> new VotoAprobacionPrestamo(
+                        "solicitud-test",
                         "socio-1",
                         Cargo.TESORERO,
                         Dinero.de("700.00")
@@ -210,6 +211,7 @@ public class TransicionesPrestamoTest {
     /** Crea un voto del comité con el monto sugerido por su miembro. */
     private static VotoAprobacionPrestamo voto(String identificador, String monto) {
         return new VotoAprobacionPrestamo(
+                "solicitud-test",
                 identificador,
                 Cargo.COMITE_CREDITO,
                 Dinero.de(monto)

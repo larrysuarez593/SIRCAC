@@ -44,7 +44,8 @@ public final class AutenticarPinUseCase {
             if (limitador.estaBloqueado(socioId, ahoraMillis)) {
                 return new ResultadoAutenticacionPin(
                         ResultadoAutenticacionPin.Tipo.BLOQUEADO,
-                        limitador.tiempoRestanteMillis(socioId, ahoraMillis)
+                        limitador.tiempoRestanteMillis(socioId, ahoraMillis),
+                        null
                 );
             }
 
@@ -54,7 +55,8 @@ public final class AutenticarPinUseCase {
                 limitador.registrarExito(socioId);
                 return new ResultadoAutenticacionPin(
                         ResultadoAutenticacionPin.Tipo.AUTENTICADO,
-                        0L
+                        0L,
+                        new SesionAutenticada(socioId)
                 );
             }
 
@@ -62,13 +64,15 @@ public final class AutenticarPinUseCase {
             if (estado.estaBloqueado(ahoraMillis)) {
                 return new ResultadoAutenticacionPin(
                         ResultadoAutenticacionPin.Tipo.BLOQUEADO,
-                        estado.tiempoRestanteMillis(ahoraMillis)
+                        estado.tiempoRestanteMillis(ahoraMillis),
+                        null
                 );
             }
 
             return new ResultadoAutenticacionPin(
                     ResultadoAutenticacionPin.Tipo.PIN_INCORRECTO,
-                    0L
+                    0L,
+                    null
             );
         } finally {
             if (pin != null) {

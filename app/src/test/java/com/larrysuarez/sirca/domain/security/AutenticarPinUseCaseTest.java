@@ -1,6 +1,8 @@
 package com.larrysuarez.sirca.domain.security;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertThrows;
 
 import java.security.SecureRandom;
@@ -24,6 +26,8 @@ public class AutenticarPinUseCaseTest {
         ResultadoAutenticacionPin resultado = contexto.caso.ejecutar("socio-1", pin, 2_000L);
 
         assertEquals(ResultadoAutenticacionPin.Tipo.AUTENTICADO, resultado.getTipo());
+        assertNotNull(resultado.getSesion());
+        assertEquals("socio-1", resultado.getSesion().getSocioId());
         assertEquals(0, contexto.almacenIntentos.cargar("socio-1").getFallosConsecutivos());
         assertArrayLimpiado(pin);
     }
@@ -36,6 +40,7 @@ public class AutenticarPinUseCaseTest {
         ResultadoAutenticacionPin resultado = contexto.caso.ejecutar("socio-1", pin, 3_000L);
 
         assertEquals(ResultadoAutenticacionPin.Tipo.PIN_INCORRECTO, resultado.getTipo());
+        assertNull(resultado.getSesion());
         assertEquals(1, contexto.almacenIntentos.cargar("socio-1").getFallosConsecutivos());
         assertArrayLimpiado(pin);
     }

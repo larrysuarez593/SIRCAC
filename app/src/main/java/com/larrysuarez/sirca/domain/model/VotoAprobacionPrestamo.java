@@ -10,6 +10,9 @@ import java.util.Objects;
 /** Voto individual de un miembro del comité con el monto de crédito que propone. */
 public final class VotoAprobacionPrestamo {
 
+    /** Identificador estable de la solicitud que recibe el voto. */
+    private final String prestamoId;
+
     /** Identificador estable del miembro que emitió el voto. */
     private final String miembroId;
 
@@ -26,7 +29,15 @@ public final class VotoAprobacionPrestamo {
      * @param cargo cargo del miembro
      * @param montoPropuesto importe que propone aprobar
      */
-    public VotoAprobacionPrestamo(String miembroId, Cargo cargo, Dinero montoPropuesto) {
+    VotoAprobacionPrestamo(
+            String prestamoId,
+            String miembroId,
+            Cargo cargo,
+            Dinero montoPropuesto
+    ) {
+        if (prestamoId == null || prestamoId.trim().isEmpty()) {
+            throw new IllegalArgumentException("El identificador del préstamo no puede estar vacío");
+        }
         if (miembroId == null || miembroId.trim().isEmpty()) {
             throw new IllegalArgumentException("El identificador del miembro no puede estar vacío");
         }
@@ -34,6 +45,7 @@ public final class VotoAprobacionPrestamo {
             throw new IllegalArgumentException("Solo puede votar un miembro del comité de crédito");
         }
 
+        this.prestamoId = prestamoId.trim();
         this.miembroId = miembroId.trim();
         this.cargo = cargo;
         this.montoPropuesto = Objects.requireNonNull(
@@ -43,6 +55,11 @@ public final class VotoAprobacionPrestamo {
         if (!montoPropuesto.esPositivo()) {
             throw new IllegalArgumentException("El monto propuesto debe ser mayor que cero");
         }
+    }
+
+    /** @return identificador de la solicitud asociada */
+    public String getPrestamoId() {
+        return prestamoId;
     }
 
     /** @return identificador del miembro que emitió el voto */

@@ -1,6 +1,7 @@
 package com.larrysuarez.sirca.domain.model;
 
 import com.larrysuarez.sirca.core.util.Dinero;
+import com.larrysuarez.sirca.domain.security.Permiso;
 import com.larrysuarez.sirca.domain.security.PoliticaDeAcceso;
 
 import java.util.ArrayList;
@@ -41,6 +42,12 @@ public final class TransicionesPrestamo {
         for (VotoAprobacionPrestamo voto : votosCopia) {
             if (voto == null) {
                 throw new IllegalArgumentException("La lista de votos no puede contener valores null");
+            }
+            if (!prestamo.getId().equals(voto.getPrestamoId())) {
+                throw new IllegalArgumentException("El voto pertenece a otra solicitud de préstamo");
+            }
+            if (!PoliticaDeAcceso.puede(voto.getCargo(), Permiso.APROBAR_CREDITO)) {
+                throw new SecurityException("El cargo del voto no puede aprobar créditos");
             }
             if (!miembrosQueVotaron.add(voto.getMiembroId())) {
                 throw new IllegalArgumentException("Cada miembro del comité solo puede votar una vez");
