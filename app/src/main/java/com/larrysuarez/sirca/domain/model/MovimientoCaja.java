@@ -9,25 +9,34 @@ import java.util.UUID;
 public final class MovimientoCaja {
 
     public static final String TIPO_DESEMBOLSO = "DESEMBOLSO";
+    public static final String TIPO_PAGO_CUOTA = "PAGO_CUOTA";
 
     private final String id;
     private final String socioId;
     private final String nombreCaja;
     private final Dinero monto;
     private final String referenciaId;
+    private final String prestamoId;
+    private final String tipo;
     private final String registradoPor;
     private final long fechaMillis;
 
     private MovimientoCaja(String id, String socioId, String nombreCaja, Dinero monto,
-                           String referenciaId, String registradoPor, long fechaMillis) {
+                           String referenciaId, String prestamoId, String tipo,
+                           String registradoPor, long fechaMillis) {
         this.id = texto(id, "id");
         this.socioId = texto(socioId, "socioId");
         this.nombreCaja = texto(nombreCaja, "nombreCaja");
         this.referenciaId = texto(referenciaId, "referenciaId");
+        this.prestamoId = texto(prestamoId, "prestamoId");
+        this.tipo = texto(tipo, "tipo");
         this.registradoPor = texto(registradoPor, "registradoPor");
         this.monto = Objects.requireNonNull(monto, "monto no puede ser null");
-        if (!monto.esNegativo() || fechaMillis <= 0L) {
-            throw new IllegalArgumentException("El egreso debe ser negativo y tener fecha válida");
+        boolean signoValido = TIPO_DESEMBOLSO.equals(tipo)
+                ? monto.esNegativo()
+                : TIPO_PAGO_CUOTA.equals(tipo) && monto.esPositivo();
+        if (!signoValido || fechaMillis <= 0L) {
+            throw new IllegalArgumentException("El tipo de movimiento, su signo o fecha no son válidos");
         }
         this.fechaMillis = fechaMillis;
     }
@@ -40,7 +49,19 @@ public final class MovimientoCaja {
             throw new IllegalArgumentException("El principal debe ser mayor que cero");
         }
         return new MovimientoCaja(UUID.randomUUID().toString(), socioId, nombreCaja,
-                Dinero.de("0.00").restar(principal), prestamoId, registradoPor, fechaMillis);
+                Dinero.de("0.00").restar(principal), prestamoId, prestamoId,
+                TIPO_DESEMBOLSO, registradoPor, fechaMillis);
+    }
+
+    public static MovimientoCaja pagoCuota(String socioId, String nombreCaja, Dinero monto,
+                                            String prestamoId, String registradoPor,
+                                            long fechaMillis) {
+        if (monto == null || !monto.esPositivo()) {
+            throw new IllegalArgumentException("El pago debe ser mayor que cero");
+        }
+        return new MovimientoCaja(UUID.randomUUID().toString(), socioId, nombreCaja, monto,
+                UUID.randomUUID().toString(), prestamoId, TIPO_PAGO_CUOTA,
+                registradoPor, fechaMillis);
     }
 
     private static String texto(String valor, String campo) {
@@ -55,6 +76,8 @@ public final class MovimientoCaja {
     public String getNombreCaja() { return nombreCaja; }
     public Dinero getMonto() { return monto; }
     public String getReferenciaId() { return referenciaId; }
+    public String getPrestamoId() { return prestamoId; }
+    public String getTipo() { return tipo; }
     public String getRegistradoPor() { return registradoPor; }
     public long getFechaMillis() { return fechaMillis; }
 }

@@ -16,6 +16,10 @@ import com.larrysuarez.sirca.domain.model.SolicitarPrestamoUseCase
 import com.larrysuarez.sirca.domain.model.RegistrarVotoAprobacionUseCase
 import com.larrysuarez.sirca.domain.model.PasarPrestamoAPapeleoUseCase
 import com.larrysuarez.sirca.domain.model.DesembolsarPrestamoUseCase
+import com.larrysuarez.sirca.domain.model.RegistrarPagoPrestamoUseCase
+import com.larrysuarez.sirca.domain.finanzas.DevengoMora
+import com.larrysuarez.sirca.domain.finanzas.ImputadorPago
+import com.larrysuarez.sirca.domain.finanzas.ReglasCaja
 
 /** Punto de composición de dependencias que deben vivir mientras se ejecuta la app. */
 class SIRCAApplication : Application() {
@@ -90,5 +94,16 @@ class SIRCAApplication : Application() {
     /** Desembolsa créditos y concilia el egreso con el libro de caja atómicamente. */
     val desembolsarPrestamoUseCase: DesembolsarPrestamoUseCase by lazy {
         DesembolsarPrestamoUseCase(repositorioPrestamos, repositorioSocios, gestorSesion)
+    }
+
+    /** Procesa mora, prelación de pago e ingreso de caja con las reglas estándar. */
+    val registrarPagoPrestamoUseCase: RegistrarPagoPrestamoUseCase by lazy {
+        RegistrarPagoPrestamoUseCase(
+            repositorioPrestamos,
+            repositorioSocios,
+            gestorSesion,
+            DevengoMora(ReglasCaja.ESTANDAR),
+            ImputadorPago()
+        )
     }
 }

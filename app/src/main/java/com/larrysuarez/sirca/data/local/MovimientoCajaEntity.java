@@ -1,6 +1,7 @@
 package com.larrysuarez.sirca.data.local;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.room.ColumnInfo;
 import androidx.room.Entity;
 import androidx.room.ForeignKey;
@@ -16,7 +17,7 @@ import androidx.room.PrimaryKey;
                         childColumns = "referenciaId", onDelete = ForeignKey.RESTRICT)
         },
         indices = {@Index("socioId"), @Index("nombreCaja"),
-                @Index(value = "referenciaId", unique = true)})
+                @Index("prestamoId"), @Index(value = "referenciaId", unique = true)})
 public final class MovimientoCajaEntity {
     @PrimaryKey @NonNull public String id;
     @NonNull public String socioId;
@@ -24,6 +25,7 @@ public final class MovimientoCajaEntity {
     @NonNull public String monto;
     @NonNull public String tipo;
     @NonNull public String referenciaId;
+    @Nullable public String prestamoId;
     @NonNull public String registradoPor;
     public long fecha;
     @ColumnInfo(name = "actualizado_en") public long actualizadoEn;

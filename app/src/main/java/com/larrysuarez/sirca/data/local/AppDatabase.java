@@ -18,7 +18,7 @@ import java.util.Arrays;
 @Database(
         entities = {SocioEntity.class, PrestamoEntity.class, VotoAprobacionEntity.class,
                 MovimientoCajaEntity.class},
-        version = 3,
+        version = 4,
         exportSchema = true
 )
 public abstract class AppDatabase extends RoomDatabase {
@@ -90,6 +90,19 @@ public abstract class AppDatabase extends RoomDatabase {
         }
     };
 
+    /** Asocia cada movimiento con su préstamo y conserva el ID de referencia propio. */
+    private static final Migration MIGRACION_3_4 = new Migration(3, 4) {
+        @Override
+        public void migrate(SupportSQLiteDatabase db) {
+            db.execSQL("ALTER TABLE `movimientos_caja` ADD COLUMN `prestamoId` TEXT "
+                    + "REFERENCES `prestamos`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT");
+            db.execSQL("UPDATE `movimientos_caja` SET `prestamoId` = `referenciaId` "
+                    + "WHERE `tipo` = 'DESEMBOLSO'");
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_movimientos_caja_prestamoId` "
+                    + "ON `movimientos_caja` (`prestamoId`)");
+        }
+    };
+
     /** Devuelve la instancia cifrada compartida por el proceso. */
     public static AppDatabase obtener(Context context) {
         if (context == null) {
@@ -114,6 +127,7 @@ public abstract class AppDatabase extends RoomDatabase {
                 ).openHelperFactory(factory)
                         .addMigrations(MIGRACION_1_2)
                         .addMigrations(MIGRACION_2_3)
+                        .addMigrations(MIGRACION_3_4)
                         .build();
             }
             return instancia;

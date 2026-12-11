@@ -94,8 +94,9 @@ final class PrestamoMapper {
         entity.socioId = movimiento.getSocioId();
         entity.nombreCaja = movimiento.getNombreCaja();
         entity.monto = movimiento.getMonto().toString();
-        entity.tipo = MovimientoCaja.TIPO_DESEMBOLSO;
+        entity.tipo = movimiento.getTipo();
         entity.referenciaId = movimiento.getReferenciaId();
+        entity.prestamoId = movimiento.getPrestamoId();
         entity.registradoPor = movimiento.getRegistradoPor();
         entity.fecha = movimiento.getFechaMillis();
         entity.actualizadoEn = actualizadoEn;

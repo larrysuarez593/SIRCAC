@@ -20,4 +20,7 @@ public interface RepositorioPrestamos {
 
     /** Actualiza el préstamo e inserta su egreso en una única transacción. */
     void guardarDesembolso(Prestamo prestamo, MovimientoCaja movimiento);
+
+    /** Actualiza saldos e inserta el ingreso del pago en una única transacción. */
+    void guardarPago(Prestamo prestamo, MovimientoCaja movimiento);
 }

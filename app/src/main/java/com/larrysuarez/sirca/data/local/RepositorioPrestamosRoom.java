@@ -112,6 +112,8 @@ public final class RepositorioPrestamosRoom implements RepositorioPrestamos {
             throw new IllegalArgumentException("El préstamo y el movimiento son obligatorios");
         }
         if (!prestamo.getId().equals(movimiento.getReferenciaId())
+                || !prestamo.getId().equals(movimiento.getPrestamoId())
+                || !MovimientoCaja.TIPO_DESEMBOLSO.equals(movimiento.getTipo())
                 || !prestamo.getSocioId().equals(movimiento.getSocioId())
                 || !prestamo.getNombreCaja().equalsIgnoreCase(movimiento.getNombreCaja())
                 || !Dinero.de("0.00").restar(prestamo.getMontoBase()).equals(movimiento.getMonto())
@@ -126,6 +128,35 @@ public final class RepositorioPrestamosRoom implements RepositorioPrestamos {
             }
             if (prestamoDao.actualizar(PrestamoMapper.deDominio(prestamo, System.currentTimeMillis())) != 1) {
                 throw new IllegalStateException("No se encontró el préstamo que debía desembolsarse");
+            }
+            prestamoDao.insertarMovimiento(
+                    PrestamoMapper.movimientoDeDominio(movimiento, System.currentTimeMillis())
+            );
+        });
+    }
+
+    @Override
+    public synchronized void guardarPago(Prestamo prestamo, MovimientoCaja movimiento) {
+        if (prestamo == null || movimiento == null) {
+            throw new IllegalArgumentException("El préstamo y el movimiento son obligatorios");
+        }
+        if (!prestamo.getId().equals(movimiento.getPrestamoId())
+                || !MovimientoCaja.TIPO_PAGO_CUOTA.equals(movimiento.getTipo())
+                || !prestamo.getSocioId().equals(movimiento.getSocioId())
+                || !prestamo.getNombreCaja().equalsIgnoreCase(movimiento.getNombreCaja())
+                || !movimiento.getMonto().esPositivo()
+                || (prestamo.getEstado() != EstadoPrestamo.DESEMBOLSADO
+                && prestamo.getEstado() != EstadoPrestamo.CANCELADO)) {
+            throw new IllegalArgumentException("El movimiento no coincide con el pago registrado");
+        }
+        baseDatos.runInTransaction(() -> {
+            PrestamoEntity existente = prestamoDao.buscarFilaPorId(prestamo.getId());
+            if (existente == null || existente.eliminado
+                    || !EstadoPrestamo.DESEMBOLSADO.name().equals(existente.estado)) {
+                throw new IllegalStateException("Solo se puede registrar un pago de préstamo desembolsado");
+            }
+            if (prestamoDao.actualizar(PrestamoMapper.deDominio(prestamo, System.currentTimeMillis())) != 1) {
+                throw new IllegalStateException("No se encontró el préstamo que debía actualizarse");
             }
             prestamoDao.insertarMovimiento(
                     PrestamoMapper.movimientoDeDominio(movimiento, System.currentTimeMillis())
