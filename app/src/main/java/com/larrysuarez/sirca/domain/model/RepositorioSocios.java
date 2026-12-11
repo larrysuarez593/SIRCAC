@@ -19,6 +19,9 @@ public interface RepositorioSocios extends RepositorioCargosSocio {
     /** Busca un socio habilitado por documento y caja para iniciar sesión. */
     Optional<Socio> obtenerActivoPorDniYCaja(String dni, String nombreCaja);
 
+    /** Indica si ya hay perfiles que impidan registrar otra caja como instalación inicial. */
+    boolean haySociosRegistrados();
+
     /**
      * Busca el cargo solo cuando el socio está activo y no se eliminó.
      * La implementación debe consultar el catálogo persistente, no el cargo enviado por UI.

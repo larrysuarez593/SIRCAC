@@ -20,6 +20,10 @@ public interface SocioDao {
             + "AND eliminado = 0 LIMIT 1")
     SocioEntity buscarActivoPorDniYCaja(String dni, String nombreCaja);
 
+    /** Cuenta perfiles históricos, incluso eliminados, para bloquear un segundo alta inicial. */
+    @Query("SELECT COUNT(*) FROM socios")
+    int contarSociosNoEliminados();
+
     /** Busca cualquier fila con el mismo identificador para permitir actualizarla. */
     @Query("SELECT * FROM socios WHERE id = :socioId LIMIT 1")
     SocioEntity buscarFilaPorId(String socioId);

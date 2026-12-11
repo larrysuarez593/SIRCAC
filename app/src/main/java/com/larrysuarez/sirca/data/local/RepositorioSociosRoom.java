@@ -37,6 +37,11 @@ public final class RepositorioSociosRoom implements RepositorioSocios {
     }
 
     @Override
+    public boolean haySociosRegistrados() {
+        return dao.contarSociosNoEliminados() > 0;
+    }
+
+    @Override
     public Optional<Cargo> obtenerCargoActivo(String socioId) {
         String id = validarId(socioId);
         String cargoGuardado = dao.obtenerCargoActivo(id);

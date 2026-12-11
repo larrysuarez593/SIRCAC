@@ -25,8 +25,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.lifecycleScope
 import com.larrysuarez.sirca.domain.security.AutenticarSocioUseCase
+import com.larrysuarez.sirca.domain.model.DatosCaja
 import com.larrysuarez.sirca.ui.theme.SIRCATheme
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -36,6 +39,9 @@ class MainActivity : ComponentActivity() {
     private var nombreCaja by mutableStateOf<String?>(null)
     private var cargando by mutableStateOf(false)
     private var mensaje by mutableStateOf<String?>(null)
+    private var modoRegistro by mutableStateOf(false)
+    private var mensajeEsExito by mutableStateOf(false)
+    private var vigilanciaSesion: Job? = null
 
     private val aplicacion: SIRCAApplication
         get() = application as SIRCAApplication
@@ -48,7 +54,19 @@ class MainActivity : ComponentActivity() {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     val socio = nombreSocio
                     val caja = nombreCaja
-                    if (socio != null && caja != null) {
+                    if (modoRegistro) {
+                        PantallaRegistroCaja(
+                            cargando = cargando,
+                            mensaje = mensaje,
+                            modifier = Modifier.padding(innerPadding),
+                            onCancelar = {
+                                modoRegistro = false
+                                mensaje = null
+                                mensajeEsExito = false
+                            },
+                            onRegistrar = ::registrarCajaInicial
+                        )
+                    } else if (socio != null && caja != null) {
                         Column(
                             modifier = Modifier
                                 .fillMaxSize()
@@ -69,12 +87,28 @@ class MainActivity : ComponentActivity() {
                         PantallaLogin(
                             cargando = cargando,
                             mensaje = mensaje,
+                            mensajeEsExito = mensajeEsExito,
                             modifier = Modifier.padding(innerPadding),
-                            onIngresar = ::iniciarSesion
+                            onIngresar = ::iniciarSesion,
+                            onMostrarRegistro = {
+                                modoRegistro = true
+                                mensaje = null
+                                mensajeEsExito = false
+                            }
                         )
                     }
                 }
             }
+        }
+    }
+
+    override fun onUserInteraction() {
+        super.onUserInteraction()
+        if (nombreSocio != null
+            && !aplicacion.gestorSesion.registrarActividad(SystemClock.elapsedRealtime())
+        ) {
+            cerrarSesion()
+            mensaje = "La sesión se cerró por inactividad. Ingresa de nuevo."
         }
     }
 
@@ -85,6 +119,7 @@ class MainActivity : ComponentActivity() {
         }
         cargando = true
         mensaje = null
+        mensajeEsExito = false
         lifecycleScope.launch {
             val resultado = try {
                 withContext(Dispatchers.IO) {
@@ -109,6 +144,7 @@ class MainActivity : ComponentActivity() {
                 AutenticarSocioUseCase.TipoResultado.AUTENTICADO -> {
                     nombreSocio = resultado.nombreSocio
                     nombreCaja = resultado.nombreCaja
+                    vigilarVencimientoSesion()
                 }
                 AutenticarSocioUseCase.TipoResultado.BLOQUEADO -> {
                     val segundos = (resultado.esperaRestanteMillis + 999L) / 1000L
@@ -122,9 +158,68 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun cerrarSesion() {
+        vigilanciaSesion?.cancel()
+        vigilanciaSesion = null
         aplicacion.gestorSesion.cerrar()
         nombreSocio = null
         nombreCaja = null
         mensaje = null
+        mensajeEsExito = false
+    }
+
+    private fun registrarCajaInicial(
+        datos: DatosCaja,
+        dni: String,
+        nombrePresidente: String,
+        telefonoPresidente: String,
+        pin: CharArray
+    ) {
+        if (cargando) {
+            pin.fill('\u0000')
+            return
+        }
+        cargando = true
+        mensaje = null
+        mensajeEsExito = false
+        lifecycleScope.launch {
+            val error = try {
+                withContext(Dispatchers.IO) {
+                    aplicacion.registrarCajaInicialUseCase.ejecutar(
+                        datos,
+                        dni,
+                        nombrePresidente,
+                        telefonoPresidente,
+                        pin,
+                        System.currentTimeMillis()
+                    )
+                }
+                null
+            } catch (exception: RuntimeException) {
+                pin.fill('\u0000')
+                exception
+            }
+            cargando = false
+            if (error == null) {
+                modoRegistro = false
+                mensaje = "Caja creada. Ingresa con el documento, nombre de caja y PIN registrados."
+                mensajeEsExito = true
+            } else {
+                mensaje = error.message ?: "No se pudo completar el registro inicial."
+            }
+        }
+    }
+
+    private fun vigilarVencimientoSesion() {
+        vigilanciaSesion?.cancel()
+        vigilanciaSesion = lifecycleScope.launch {
+            while (true) {
+                delay(10_000L)
+                if (aplicacion.gestorSesion.obtenerSesionActiva(SystemClock.elapsedRealtime()).isEmpty) {
+                    cerrarSesion()
+                    mensaje = "La sesión se cerró por inactividad. Ingresa de nuevo."
+                    break
+                }
+            }
+        }
     }
 }

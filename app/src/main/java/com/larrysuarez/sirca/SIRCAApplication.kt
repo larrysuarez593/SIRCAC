@@ -6,6 +6,7 @@ import com.larrysuarez.sirca.data.local.RepositorioMovimientosCajaRoom
 import com.larrysuarez.sirca.data.local.RepositorioPrestamosRoom
 import com.larrysuarez.sirca.data.local.RepositorioSociosRoom
 import com.larrysuarez.sirca.data.security.AlmacenIntentosPinCifrado
+import com.larrysuarez.sirca.data.security.DatosCajaManager
 import com.larrysuarez.sirca.data.security.RepositorioCredencialesPinCifrado
 import com.larrysuarez.sirca.domain.security.AutenticarPinUseCase
 import com.larrysuarez.sirca.domain.security.AutenticarSocioUseCase
@@ -21,6 +22,8 @@ import com.larrysuarez.sirca.domain.model.DesembolsarPrestamoUseCase
 import com.larrysuarez.sirca.domain.model.RegistrarPagoPrestamoUseCase
 import com.larrysuarez.sirca.domain.model.RechazarPrestamoUseCase
 import com.larrysuarez.sirca.domain.model.RepositorioMovimientosCaja
+import com.larrysuarez.sirca.domain.model.RepositorioDatosCaja
+import com.larrysuarez.sirca.domain.model.RegistrarCajaInicialUseCase
 import com.larrysuarez.sirca.domain.finanzas.DevengoMora
 import com.larrysuarez.sirca.domain.finanzas.ImputadorPago
 import com.larrysuarez.sirca.domain.finanzas.ReglasCaja
@@ -41,6 +44,11 @@ class SIRCAApplication : Application() {
     /** Repositorio local que consulta cargos desde la tabla de socios. */
     val repositorioSocios: RepositorioSociosRoom by lazy {
         RepositorioSociosRoom(baseDatos.socioDao())
+    }
+
+    /** Datos institucionales cifrados de la caja configurada en este dispositivo. */
+    val repositorioDatosCaja: RepositorioDatosCaja by lazy {
+        DatosCajaManager(this)
     }
 
     /** Repositorio cifrado que conserva saldos y votos de aprobación de préstamos. */
@@ -78,6 +86,11 @@ class SIRCAApplication : Application() {
             RepositorioCredencialesPinCifrado(this),
             HashPin()
         )
+    }
+
+    /** Alta única de la caja local y de su cuenta fundadora presidencial. */
+    val registrarCajaInicialUseCase: RegistrarCajaInicialUseCase by lazy {
+        RegistrarCajaInicialUseCase(repositorioSocios, repositorioDatosCaja, configurarPinUseCase)
     }
 
     /** Autoriza votos con sesión vigente y cargo leído de la base cifrada. */
