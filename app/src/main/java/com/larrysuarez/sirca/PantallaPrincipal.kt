@@ -30,6 +30,9 @@ fun PantallaPrincipal(
     nombreCaja: String,
     saldoCaja: String?,
     carteraActiva: String?,
+    proximoVencimiento: Long?,
+    cargandoProximoVencimiento: Boolean,
+    errorProximoVencimiento: Boolean,
     movimientos: List<MovimientoCaja>,
     error: String?,
     modifier: Modifier = Modifier,
@@ -68,6 +71,30 @@ fun PantallaPrincipal(
                     Text(
                         "L $saldoCaja",
                         style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+            }
+        }
+
+        Card(modifier = Modifier.fillMaxWidth()) {
+            Column(
+                modifier = Modifier.padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text("Próximo vencimiento", style = MaterialTheme.typography.titleMedium)
+                if (cargandoProximoVencimiento) {
+                    CircularProgressIndicator()
+                } else if (errorProximoVencimiento) {
+                    Text("No disponible", style = MaterialTheme.typography.bodyLarge)
+                } else if (proximoVencimiento == null) {
+                    Text("No hay cuotas pendientes.", style = MaterialTheme.typography.bodyLarge)
+                } else {
+                    val fecha = DateFormat.getDateInstance(DateFormat.MEDIUM)
+                        .format(Date(proximoVencimiento))
+                    Text(
+                        "Vence el $fecha",
+                        style = MaterialTheme.typography.bodyLarge,
                         fontWeight = FontWeight.SemiBold
                     )
                 }

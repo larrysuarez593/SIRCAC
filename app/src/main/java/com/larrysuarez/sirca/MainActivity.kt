@@ -39,8 +39,13 @@ class MainActivity : ComponentActivity() {
     private var mensajeEsExito by mutableStateOf(false)
     private var saldoCaja by mutableStateOf<String?>(null)
     private var carteraActiva by mutableStateOf<String?>(null)
+    private var proximoVencimiento by mutableStateOf<Long?>(null)
+    private var cargandoProximoVencimiento by mutableStateOf(true)
+    private var errorProximoVencimiento by mutableStateOf(false)
     private var movimientos by mutableStateOf<List<MovimientoCaja>>(emptyList())
+    private var socioIdActivo: String? = null
     private var errorCaja by mutableStateOf<String?>(null)
+    private var errorLiquidez by mutableStateOf(false)
     private var vigilanciaSesion: Job? = null
     private var suscripcionLiquidez: AutoCloseable? = null
     private var actividadDestruida = false
@@ -79,6 +84,9 @@ class MainActivity : ComponentActivity() {
                             nombreCaja = caja,
                             saldoCaja = saldoCaja,
                             carteraActiva = carteraActiva,
+                            proximoVencimiento = proximoVencimiento,
+                            cargandoProximoVencimiento = cargandoProximoVencimiento,
+                            errorProximoVencimiento = errorProximoVencimiento,
                             movimientos = movimientos,
                             error = errorCaja,
                             modifier = Modifier.padding(innerPadding),
@@ -152,7 +160,12 @@ class MainActivity : ComponentActivity() {
                 AutenticarSocioUseCase.TipoResultado.AUTENTICADO -> {
                     nombreSocio = resultado.nombreSocio
                     nombreCaja = resultado.nombreCaja
-                    observarCajaActiva(resultado.nombreCaja)
+                    val socioId = aplicacion.gestorSesion
+                        .obtenerSesionActiva(SystemClock.elapsedRealtime())
+                        .orElseThrow { IllegalStateException("La sesión no está disponible") }
+                        .getSocioId()
+                    socioIdActivo = socioId
+                    observarCajaActiva(resultado.nombreCaja, socioId)
                     vigilarVencimientoSesion()
                 }
                 AutenticarSocioUseCase.TipoResultado.BLOQUEADO -> {
@@ -173,12 +186,17 @@ class MainActivity : ComponentActivity() {
         aplicacion.gestorSesion.cerrar()
         nombreSocio = null
         nombreCaja = null
+        socioIdActivo = null
         mensaje = null
         mensajeEsExito = false
         saldoCaja = null
         carteraActiva = null
+        proximoVencimiento = null
+        cargandoProximoVencimiento = false
+        errorProximoVencimiento = false
         movimientos = emptyList()
         errorCaja = null
+        errorLiquidez = false
     }
 
     private fun registrarCajaInicial(
@@ -237,36 +255,44 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun observarCajaActiva(caja: String) {
+    private fun observarCajaActiva(caja: String, socioId: String) {
         cerrarObservacionLiquidez()
         saldoCaja = null
         carteraActiva = null
+        proximoVencimiento = null
+        cargandoProximoVencimiento = true
+        errorProximoVencimiento = false
         movimientos = emptyList()
         errorCaja = null
+        errorLiquidez = false
         suscripcionLiquidez = aplicacion.repositorioMovimientosCaja.observarLiquidezCaja(
             caja,
             ejecutorConsultas,
             ejecutorPrincipal,
             object : RepositorioMovimientosCaja.ObservadorLiquidezCaja {
                 override fun alActualizar(saldo: Dinero) {
-                    if (actividadDestruida || nombreCaja != caja || nombreSocio == null) return
+                    if (actividadDestruida || nombreCaja != caja || socioIdActivo != socioId) return
                     saldoCaja = saldo.toString()
-                    cargarDatosCaja(caja)
+                    errorLiquidez = false
+                    cargarDatosCaja(caja, socioId)
                 }
 
                 override fun alError(error: RuntimeException) {
-                    if (!actividadDestruida && nombreCaja == caja && nombreSocio != null) {
-                        errorCaja = "No se pudo actualizar la información de caja."
+                    if (!actividadDestruida && nombreCaja == caja && socioIdActivo == socioId) {
+                        errorLiquidez = true
+                        cargarDatosCaja(caja, socioId)
                     }
                 }
             }
         )
     }
 
-    private fun cargarDatosCaja(caja: String) {
+    private fun cargarDatosCaja(caja: String, socioId: String) {
         ejecutorConsultas.execute {
             var historial = emptyList<MovimientoCaja>()
             var saldoCartera: String? = null
+            var siguienteFecha: Long? = null
+            var errorProximo = false
             val errores = mutableListOf<String>()
             try {
                 historial = aplicacion.repositorioMovimientosCaja.listarPorCaja(caja, 30)
@@ -280,10 +306,25 @@ class MainActivity : ComponentActivity() {
             } catch (exception: RuntimeException) {
                 errores.add("No se pudo calcular la cartera activa.")
             }
+            try {
+                siguienteFecha = aplicacion.repositorioPrestamos
+                    .obtenerProximoVencimientoPorSocio(socioId)
+                    .map { it.proximoVencimiento }
+                    .orElse(null)
+            } catch (exception: RuntimeException) {
+                errorProximo = true
+                errores.add("No se pudo consultar el próximo vencimiento.")
+            }
             ejecutorPrincipal.execute {
-                if (!actividadDestruida && nombreCaja == caja && nombreSocio != null) {
+                if (!actividadDestruida && nombreCaja == caja && socioIdActivo == socioId) {
                     movimientos = historial
                     carteraActiva = saldoCartera
+                    proximoVencimiento = siguienteFecha
+                    cargandoProximoVencimiento = false
+                    errorProximoVencimiento = errorProximo
+                    if (errorLiquidez) {
+                        errores.add("No se pudo actualizar la información de caja.")
+                    }
                     errorCaja = errores.takeIf { it.isNotEmpty() }?.joinToString(" ")
                 }
             }

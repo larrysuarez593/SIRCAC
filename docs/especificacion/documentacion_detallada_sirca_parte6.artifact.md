@@ -39,7 +39,7 @@ Combina en tiempo real métricas de múltiples fuentes:
 - `estaConectado`: Monitorea el estado de la interfaz de red con `NetworkConnectivityObserver`.
 - `saldoCaja`: Emisión reactiva del saldo total en efectivo.
 - `totalPrestado`: Suma de cartera activa desembolsada.
-- `proximoPago`: Identifica la cuota más cercana por vencer para el socio en sesión.
+- `proximoPago`: Identifica el vencimiento más cercano de los préstamos activos del socio en sesión. En la versión 1, el panel muestra la fecha del vencimiento.
 
 ### 2. Gestión de Créditos (`PrestamosViewModel.kt`)
 Orquesta la lógica del ciclo de vida de los préstamos:

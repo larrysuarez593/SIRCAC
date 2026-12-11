@@ -14,6 +14,9 @@ public interface RepositorioPrestamos {
     /** Lista los préstamos no eliminados de un socio, del más reciente al más antiguo. */
     List<Prestamo> listarPorSocio(String socioId);
 
+    /** Encuentra el vencimiento más cercano de un préstamo activo del socio. */
+    Optional<Prestamo> obtenerProximoVencimientoPorSocio(String socioId);
+
     /** Lista los préstamos no eliminados de una caja rural. */
     List<Prestamo> listarPorCaja(String nombreCaja);
 

@@ -42,6 +42,23 @@ public final class RepositorioPrestamosRoom implements RepositorioPrestamos {
     }
 
     @Override
+    public Optional<Prestamo> obtenerProximoVencimientoPorSocio(String socioId) {
+        Prestamo proximo = null;
+        for (Prestamo prestamo : listarPorSocio(socioId)) {
+            if (prestamo.getEstado() != EstadoPrestamo.DESEMBOLSADO
+                    || !prestamo.getSaldoPendiente().esPositivo()
+                    || prestamo.getProximoVencimiento() <= 0L) {
+                continue;
+            }
+            if (proximo == null || prestamo.getProximoVencimiento()
+                    < proximo.getProximoVencimiento()) {
+                proximo = prestamo;
+            }
+        }
+        return Optional.ofNullable(proximo);
+    }
+
+    @Override
     public List<Prestamo> listarPorCaja(String nombreCaja) {
         return convertir(prestamoDao.listarPorCaja(validarTexto(nombreCaja, "nombreCaja")));
     }
