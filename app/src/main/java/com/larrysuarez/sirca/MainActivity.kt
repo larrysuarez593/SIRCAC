@@ -18,6 +18,7 @@ import androidx.lifecycle.lifecycleScope
 import com.larrysuarez.sirca.domain.security.AutenticarSocioUseCase
 import com.larrysuarez.sirca.domain.model.DatosCaja
 import com.larrysuarez.sirca.domain.model.MovimientoCaja
+import com.larrysuarez.sirca.domain.model.Prestamo
 import com.larrysuarez.sirca.domain.model.RepositorioMovimientosCaja
 import com.larrysuarez.sirca.core.util.Dinero
 import com.larrysuarez.sirca.ui.theme.SIRCATheme
@@ -42,6 +43,9 @@ class MainActivity : ComponentActivity() {
     private var proximoVencimiento by mutableStateOf<Long?>(null)
     private var cargandoProximoVencimiento by mutableStateOf(true)
     private var errorProximoVencimiento by mutableStateOf(false)
+    private var prestamosSocio by mutableStateOf<List<Prestamo>>(emptyList())
+    private var cargandoPrestamos by mutableStateOf(true)
+    private var errorPrestamos by mutableStateOf(false)
     private var movimientos by mutableStateOf<List<MovimientoCaja>>(emptyList())
     private var socioIdActivo: String? = null
     private var errorCaja by mutableStateOf<String?>(null)
@@ -87,6 +91,9 @@ class MainActivity : ComponentActivity() {
                             proximoVencimiento = proximoVencimiento,
                             cargandoProximoVencimiento = cargandoProximoVencimiento,
                             errorProximoVencimiento = errorProximoVencimiento,
+                            prestamos = prestamosSocio,
+                            cargandoPrestamos = cargandoPrestamos,
+                            errorPrestamos = errorPrestamos,
                             movimientos = movimientos,
                             error = errorCaja,
                             modifier = Modifier.padding(innerPadding),
@@ -194,6 +201,9 @@ class MainActivity : ComponentActivity() {
         proximoVencimiento = null
         cargandoProximoVencimiento = false
         errorProximoVencimiento = false
+        prestamosSocio = emptyList()
+        cargandoPrestamos = false
+        errorPrestamos = false
         movimientos = emptyList()
         errorCaja = null
         errorLiquidez = false
@@ -262,6 +272,9 @@ class MainActivity : ComponentActivity() {
         proximoVencimiento = null
         cargandoProximoVencimiento = true
         errorProximoVencimiento = false
+        prestamosSocio = emptyList()
+        cargandoPrestamos = true
+        errorPrestamos = false
         movimientos = emptyList()
         errorCaja = null
         errorLiquidez = false
@@ -293,6 +306,8 @@ class MainActivity : ComponentActivity() {
             var saldoCartera: String? = null
             var siguienteFecha: Long? = null
             var errorProximo = false
+            var prestamos = emptyList<Prestamo>()
+            var errorPrestamosLocal = false
             val errores = mutableListOf<String>()
             try {
                 historial = aplicacion.repositorioMovimientosCaja.listarPorCaja(caja, 30)
@@ -305,6 +320,12 @@ class MainActivity : ComponentActivity() {
                     .toString()
             } catch (exception: RuntimeException) {
                 errores.add("No se pudo calcular la cartera activa.")
+            }
+            try {
+                prestamos = aplicacion.repositorioPrestamos.listarPorSocio(socioId)
+            } catch (exception: RuntimeException) {
+                errorPrestamosLocal = true
+                errores.add("No se pudieron consultar tus préstamos.")
             }
             try {
                 siguienteFecha = aplicacion.repositorioPrestamos
@@ -322,6 +343,9 @@ class MainActivity : ComponentActivity() {
                     proximoVencimiento = siguienteFecha
                     cargandoProximoVencimiento = false
                     errorProximoVencimiento = errorProximo
+                    prestamosSocio = prestamos
+                    cargandoPrestamos = false
+                    errorPrestamos = errorPrestamosLocal
                     if (errorLiquidez) {
                         errores.add("No se pudo actualizar la información de caja.")
                     }
