@@ -10,11 +10,13 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -52,6 +54,7 @@ fun PantallaPrincipal(
     onEditarSolicitudPrestamo: () -> Unit,
     puedeAprobarPrestamos: Boolean,
     solicitudesPendientes: List<Prestamo>,
+    nombresSociosPorPrestamo: Map<String, String>,
     cargandoSolicitudesPendientes: Boolean,
     errorSolicitudesPendientes: Boolean,
     socioIdActivo: String?,
@@ -59,6 +62,14 @@ fun PantallaPrincipal(
     mensajeVotoPrestamo: String?,
     errorVotoPrestamo: Boolean,
     onRegistrarVoto: (String, String) -> Unit,
+    puedeValidarExpedientes: Boolean,
+    expedientesAprobados: List<Prestamo>,
+    cargandoExpedientesAprobados: Boolean,
+    errorExpedientesAprobados: Boolean,
+    cargandoPapeleoPrestamoId: String?,
+    mensajePapeleoPrestamo: String?,
+    errorPapeleoPrestamo: Boolean,
+    onPasarAPapeleo: (String) -> Unit,
     movimientos: List<MovimientoCaja>,
     error: String?,
     modifier: Modifier = Modifier,
@@ -176,10 +187,43 @@ fun PantallaPrincipal(
                 else -> items(solicitudesPendientes, key = { "solicitud-${it.id}" }) { solicitud ->
                     TarjetaSolicitudPendiente(
                         prestamo = solicitud,
+                        nombreSocio = nombresSociosPorPrestamo[solicitud.id] ?: "Socio sin nombre",
                         socioId = socioIdActivo,
                         cargando = cargandoVotoPrestamoId != null,
                         yaEstaCargando = cargandoVotoPrestamoId == solicitud.id,
                         onRegistrarVoto = onRegistrarVoto
+                    )
+                }
+            }
+        }
+
+        if (puedeValidarExpedientes) {
+            item { Text("Expedientes aprobados", style = MaterialTheme.typography.titleMedium) }
+            if (mensajePapeleoPrestamo != null) {
+                item {
+                    Text(
+                        mensajePapeleoPrestamo,
+                        color = if (errorPapeleoPrestamo) MaterialTheme.colorScheme.error
+                        else MaterialTheme.colorScheme.primary
+                    )
+                }
+            }
+            when {
+                cargandoExpedientesAprobados -> item { CircularProgressIndicator() }
+                errorExpedientesAprobados -> item {
+                    Text("No se pudieron consultar los expedientes aprobados.",
+                        color = MaterialTheme.colorScheme.error)
+                }
+                expedientesAprobados.isEmpty() -> item {
+                    Text("No hay expedientes aprobados por validar.")
+                }
+                else -> items(expedientesAprobados, key = { "expediente-${it.id}" }) { prestamo ->
+                    TarjetaExpedienteAprobado(
+                        prestamo = prestamo,
+                        nombreSocio = nombresSociosPorPrestamo[prestamo.id] ?: "Socio sin nombre",
+                        cargando = cargandoPapeleoPrestamoId != null,
+                        yaEstaCargando = cargandoPapeleoPrestamoId == prestamo.id,
+                        onPasarAPapeleo = onPasarAPapeleo
                     )
                 }
             }
@@ -228,8 +272,62 @@ fun PantallaPrincipal(
 }
 
 @Composable
+private fun TarjetaExpedienteAprobado(
+    prestamo: Prestamo,
+    nombreSocio: String,
+    cargando: Boolean,
+    yaEstaCargando: Boolean,
+    onPasarAPapeleo: (String) -> Unit
+) {
+    var confirmarPaso by remember(prestamo.id) { mutableStateOf(false) }
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(nombreSocio, style = MaterialTheme.typography.titleSmall)
+            Text("Monto aprobado: L ${prestamo.montoBase}")
+            Text("Plazo: ${prestamo.plazoMeses} meses")
+            Text("Votos recibidos: ${prestamo.aprobaciones.size} de 2")
+            Button(
+                onClick = { confirmarPaso = true },
+                enabled = !cargando
+            ) {
+                if (yaEstaCargando) CircularProgressIndicator()
+                else Text("Pasar a papeleo")
+            }
+        }
+    }
+    if (confirmarPaso) {
+        AlertDialog(
+            onDismissRequest = { confirmarPaso = false },
+            title = { Text("Confirmar expediente") },
+            text = {
+                Text("¿Confirmas que el expediente está listo para pasar a papeleo?")
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        confirmarPaso = false
+                        onPasarAPapeleo(prestamo.id)
+                    }
+                ) {
+                    Text("Confirmar")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmarPaso = false }) {
+                    Text("Cancelar")
+                }
+            }
+        )
+    }
+}
+
+@Composable
 private fun TarjetaSolicitudPendiente(
     prestamo: Prestamo,
+    nombreSocio: String,
     socioId: String?,
     cargando: Boolean,
     yaEstaCargando: Boolean,
@@ -244,6 +342,7 @@ private fun TarjetaSolicitudPendiente(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
+            Text(nombreSocio, style = MaterialTheme.typography.titleSmall)
             Text("Monto solicitado: L ${prestamo.montoSolicitado}")
             Text("Plazo: ${prestamo.plazoMeses} meses")
             Text("Votos recibidos: ${prestamo.aprobaciones.size} de 2")

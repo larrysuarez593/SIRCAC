@@ -46,7 +46,8 @@ Orquesta la lógica del ciclo de vida de los préstamos:
 - **Exigencia de PIN por Monto Elevado**: Si un cobro o abono iguala o supera el umbral configurado (`PIN_PAGO_MINIMO = L 5,000.00`), la función `registrarPagoCuota` exige obligatoriamente la confirmación del PIN de la directiva antes de invocar la transacción en Room.
 - **Consulta personal de créditos**: El socio puede revisar sus solicitudes y préstamos, su estado, el monto solicitado y el saldo pendiente cuando el crédito fue desembolsado.
 - **Registro de solicitudes**: Los cargos con permiso `GESTIONAR_PRESTAMOS` pueden registrar una solicitud para el socio autenticado, indicando monto y plazo en meses. El caso de uso valida el permiso antes de persistirla.
-- **Bandeja del Comité de Crédito**: Los miembros con permiso `APROBAR_CREDITO` consultan las solicitudes pendientes y emiten un voto con el monto propuesto. La interfaz muestra los votos recibidos y evita ofrecer el voto cuando el miembro actual ya participó; el dominio aplica el quórum de dos miembros distintos.
+- **Bandeja del Comité de Crédito**: Los miembros con permiso `APROBAR_CREDITO` consultan las solicitudes pendientes, identifican al socio titular y emiten un voto con el monto propuesto. La interfaz muestra los votos recibidos y evita ofrecer el voto cuando el miembro actual ya participó; el dominio aplica el quórum de dos miembros distintos.
+- **Validación de expedientes**: Los cargos con permiso `VALIDAR_EXPEDIENTE` consultan los créditos aprobados, identifican al socio titular y pueden confirmar su pase a `EN_PAPELEO`. La transición requiere confirmación explícita y el caso de uso vuelve a validar el permiso y el estado.
 
 ---
 

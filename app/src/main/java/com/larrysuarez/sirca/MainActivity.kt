@@ -55,11 +55,19 @@ class MainActivity : ComponentActivity() {
     private var errorSolicitudPrestamo by mutableStateOf(false)
     private var puedeAprobarPrestamos by mutableStateOf(false)
     private var solicitudesPendientes by mutableStateOf<List<Prestamo>>(emptyList())
+    private var nombresSociosPorPrestamo by mutableStateOf<Map<String, String>>(emptyMap())
     private var cargandoSolicitudesPendientes by mutableStateOf(true)
     private var errorSolicitudesPendientes by mutableStateOf(false)
     private var cargandoVotoPrestamoId by mutableStateOf<String?>(null)
     private var mensajeVotoPrestamo by mutableStateOf<String?>(null)
     private var errorVotoPrestamo by mutableStateOf(false)
+    private var puedeValidarExpedientes by mutableStateOf(false)
+    private var expedientesAprobados by mutableStateOf<List<Prestamo>>(emptyList())
+    private var cargandoExpedientesAprobados by mutableStateOf(true)
+    private var errorExpedientesAprobados by mutableStateOf(false)
+    private var cargandoPapeleoPrestamoId by mutableStateOf<String?>(null)
+    private var mensajePapeleoPrestamo by mutableStateOf<String?>(null)
+    private var errorPapeleoPrestamo by mutableStateOf(false)
     private var movimientos by mutableStateOf<List<MovimientoCaja>>(emptyList())
     private var socioIdActivo: String? = null
     private var errorCaja by mutableStateOf<String?>(null)
@@ -116,6 +124,7 @@ class MainActivity : ComponentActivity() {
                             onEditarSolicitudPrestamo = ::limpiarMensajeSolicitudPrestamo,
                             puedeAprobarPrestamos = puedeAprobarPrestamos,
                             solicitudesPendientes = solicitudesPendientes,
+                            nombresSociosPorPrestamo = nombresSociosPorPrestamo,
                             cargandoSolicitudesPendientes = cargandoSolicitudesPendientes,
                             errorSolicitudesPendientes = errorSolicitudesPendientes,
                             socioIdActivo = socioIdActivo,
@@ -123,6 +132,14 @@ class MainActivity : ComponentActivity() {
                             mensajeVotoPrestamo = mensajeVotoPrestamo,
                             errorVotoPrestamo = errorVotoPrestamo,
                             onRegistrarVoto = ::registrarVotoPrestamo,
+                            puedeValidarExpedientes = puedeValidarExpedientes,
+                            expedientesAprobados = expedientesAprobados,
+                            cargandoExpedientesAprobados = cargandoExpedientesAprobados,
+                            errorExpedientesAprobados = errorExpedientesAprobados,
+                            cargandoPapeleoPrestamoId = cargandoPapeleoPrestamoId,
+                            mensajePapeleoPrestamo = mensajePapeleoPrestamo,
+                            errorPapeleoPrestamo = errorPapeleoPrestamo,
+                            onPasarAPapeleo = ::pasarPrestamoAPapeleo,
                             movimientos = movimientos,
                             error = errorCaja,
                             modifier = Modifier.padding(innerPadding),
@@ -239,11 +256,19 @@ class MainActivity : ComponentActivity() {
         errorSolicitudPrestamo = false
         puedeAprobarPrestamos = false
         solicitudesPendientes = emptyList()
+        nombresSociosPorPrestamo = emptyMap()
         cargandoSolicitudesPendientes = false
         errorSolicitudesPendientes = false
         cargandoVotoPrestamoId = null
         mensajeVotoPrestamo = null
         errorVotoPrestamo = false
+        puedeValidarExpedientes = false
+        expedientesAprobados = emptyList()
+        cargandoExpedientesAprobados = false
+        errorExpedientesAprobados = false
+        cargandoPapeleoPrestamoId = null
+        mensajePapeleoPrestamo = null
+        errorPapeleoPrestamo = false
         movimientos = emptyList()
         errorCaja = null
         errorLiquidez = false
@@ -320,11 +345,19 @@ class MainActivity : ComponentActivity() {
         errorSolicitudPrestamo = false
         puedeAprobarPrestamos = false
         solicitudesPendientes = emptyList()
+        nombresSociosPorPrestamo = emptyMap()
         cargandoSolicitudesPendientes = true
         errorSolicitudesPendientes = false
         cargandoVotoPrestamoId = null
         mensajeVotoPrestamo = null
         errorVotoPrestamo = false
+        puedeValidarExpedientes = false
+        expedientesAprobados = emptyList()
+        cargandoExpedientesAprobados = true
+        errorExpedientesAprobados = false
+        cargandoPapeleoPrestamoId = null
+        mensajePapeleoPrestamo = null
+        errorPapeleoPrestamo = false
         movimientos = emptyList()
         errorCaja = null
         errorLiquidez = false
@@ -360,8 +393,12 @@ class MainActivity : ComponentActivity() {
             var errorPrestamosLocal = false
             var puedeSolicitar = false
             var puedeAprobar = false
+            var puedeValidar = false
             var solicitudesPorAprobar = emptyList<Prestamo>()
             var errorSolicitudes = false
+            var prestamosAprobados = emptyList<Prestamo>()
+            var errorExpedientes = false
+            var nombresSocios = emptyMap<String, String>()
             val errores = mutableListOf<String>()
             try {
                 historial = aplicacion.repositorioMovimientosCaja.listarPorCaja(caja, 30)
@@ -385,19 +422,44 @@ class MainActivity : ComponentActivity() {
                 val cargo = aplicacion.repositorioSocios.obtenerCargoActivo(socioId).orElse(null)
                 puedeSolicitar = PoliticaDeAcceso.puede(cargo, Permiso.GESTIONAR_PRESTAMOS)
                 puedeAprobar = PoliticaDeAcceso.puede(cargo, Permiso.APROBAR_CREDITO)
+                puedeValidar = PoliticaDeAcceso.puede(cargo, Permiso.VALIDAR_EXPEDIENTE)
             } catch (exception: RuntimeException) {
                 puedeSolicitar = false
                 puedeAprobar = false
+                puedeValidar = false
                 errores.add("No se pudieron verificar tus permisos.")
             }
-            if (puedeAprobar) {
+            if (puedeAprobar || puedeValidar) {
                 try {
-                    solicitudesPorAprobar = aplicacion.repositorioPrestamos
-                        .listarPorCaja(caja)
-                        .filter { it.estado == EstadoPrestamo.SOLICITADO }
+                    val prestamosCaja = aplicacion.repositorioPrestamos.listarPorCaja(caja)
+                    if (puedeAprobar) {
+                        solicitudesPorAprobar = prestamosCaja
+                            .filter { it.estado == EstadoPrestamo.SOLICITADO }
+                    }
+                    if (puedeValidar) {
+                        prestamosAprobados = prestamosCaja
+                            .filter { it.estado == EstadoPrestamo.APROBADO }
+                    }
+                    val prestamosARevisar = solicitudesPorAprobar + prestamosAprobados
+                    nombresSocios = prestamosARevisar.associate { prestamo ->
+                        val nombre = try {
+                            aplicacion.repositorioSocios.obtenerPorId(prestamo.socioId)
+                                .map { it.nombre }
+                                .orElse("Socio sin nombre")
+                        } catch (exception: RuntimeException) {
+                            "Socio sin nombre"
+                        }
+                        prestamo.id to nombre
+                    }
                 } catch (exception: RuntimeException) {
-                    errorSolicitudes = true
-                    errores.add("No se pudieron cargar las solicitudes del comité.")
+                    if (puedeAprobar) {
+                        errorSolicitudes = true
+                        errores.add("No se pudieron cargar las solicitudes del comité.")
+                    }
+                    if (puedeValidar) {
+                        errorExpedientes = true
+                        errores.add("No se pudieron cargar los expedientes aprobados.")
+                    }
                 }
             }
             try {
@@ -421,9 +483,14 @@ class MainActivity : ComponentActivity() {
                     errorPrestamos = errorPrestamosLocal
                     puedeSolicitarPrestamo = puedeSolicitar
                     puedeAprobarPrestamos = puedeAprobar
+                    puedeValidarExpedientes = puedeValidar
                     solicitudesPendientes = solicitudesPorAprobar
+                    nombresSociosPorPrestamo = nombresSocios
                     cargandoSolicitudesPendientes = false
                     errorSolicitudesPendientes = errorSolicitudes
+                    expedientesAprobados = prestamosAprobados
+                    cargandoExpedientesAprobados = false
+                    errorExpedientesAprobados = errorExpedientes
                     if (errorLiquidez) {
                         errores.add("No se pudo actualizar la información de caja.")
                     }
@@ -516,6 +583,41 @@ class MainActivity : ComponentActivity() {
                     else -> "No se pudo registrar el voto. Intenta de nuevo."
                 }
                 errorVotoPrestamo = true
+            }
+        }
+    }
+
+    private fun pasarPrestamoAPapeleo(prestamoId: String) {
+        if (cargandoPapeleoPrestamoId != null || !puedeValidarExpedientes) return
+        val socioId = socioIdActivo ?: return
+        val caja = nombreCaja ?: return
+        cargandoPapeleoPrestamoId = prestamoId
+        mensajePapeleoPrestamo = null
+        errorPapeleoPrestamo = false
+        lifecycleScope.launch {
+            val error = try {
+                withContext(Dispatchers.IO) {
+                    aplicacion.pasarPrestamoAPapeleoUseCase.ejecutar(
+                        prestamoId,
+                        SystemClock.elapsedRealtime()
+                    )
+                }
+                null
+            } catch (exception: RuntimeException) {
+                exception
+            }
+            if (socioIdActivo != socioId || nombreCaja != caja) return@launch
+            cargandoPapeleoPrestamoId = null
+            if (error == null) {
+                mensajePapeleoPrestamo = "Expediente enviado a papeleo."
+                cargarDatosCaja(caja, socioId)
+            } else {
+                mensajePapeleoPrestamo = when (error) {
+                    is SecurityException -> "Tu perfil no tiene permiso para validar expedientes."
+                    is IllegalStateException -> "El préstamo ya no está aprobado. Actualiza e intenta de nuevo."
+                    else -> "No se pudo actualizar el expediente. Intenta de nuevo."
+                }
+                errorPapeleoPrestamo = true
             }
         }
     }
