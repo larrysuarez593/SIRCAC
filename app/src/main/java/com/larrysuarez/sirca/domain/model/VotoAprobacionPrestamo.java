@@ -57,6 +57,16 @@ public final class VotoAprobacionPrestamo {
         }
     }
 
+    /** Reconstruye un voto local y vuelve a validar cargo e importe persistidos. */
+    public static VotoAprobacionPrestamo restaurarPersistido(
+            String prestamoId,
+            String miembroId,
+            Cargo cargo,
+            Dinero montoPropuesto
+    ) {
+        return new VotoAprobacionPrestamo(prestamoId, miembroId, cargo, montoPropuesto);
+    }
+
     /** @return identificador de la solicitud asociada */
     public String getPrestamoId() {
         return prestamoId;

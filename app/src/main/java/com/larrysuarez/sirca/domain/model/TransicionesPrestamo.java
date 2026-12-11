@@ -100,18 +100,7 @@ public final class TransicionesPrestamo {
             throw new IllegalArgumentException("El primer vencimiento debe ser una fecha válida");
         }
 
-        return new Prestamo(
-                prestamo.getId(),
-                prestamo.getMontoSolicitado(),
-                prestamo.getMontoBase(),
-                prestamo.getPlazoMeses(),
-                EstadoPrestamo.DESEMBOLSADO,
-                prestamo.getMontoBase(),
-                primerVencimientoMillis,
-                Dinero.de("0.00"),
-                Dinero.de("0.00"),
-                prestamo.getAprobaciones()
-        );
+        return prestamo.conDesembolso(primerVencimientoMillis);
     }
 
     /**
@@ -152,17 +141,6 @@ public final class TransicionesPrestamo {
 
     /** Crea una copia del préstamo conservando sus importes y cambiando su estado. */
     private static Prestamo copiarConEstado(Prestamo prestamo, EstadoPrestamo nuevoEstado) {
-        return new Prestamo(
-                prestamo.getId(),
-                prestamo.getMontoSolicitado(),
-                prestamo.getMontoBase(),
-                prestamo.getPlazoMeses(),
-                nuevoEstado,
-                prestamo.getSaldoPendiente(),
-                prestamo.getProximoVencimiento(),
-                prestamo.getMoraPendiente(),
-                prestamo.getInteresPendiente(),
-                prestamo.getAprobaciones()
-        );
+        return prestamo.conEstado(nuevoEstado);
     }
 }

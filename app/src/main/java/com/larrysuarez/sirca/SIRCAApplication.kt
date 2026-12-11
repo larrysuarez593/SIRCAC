@@ -2,6 +2,7 @@ package com.larrysuarez.sirca
 
 import android.app.Application
 import com.larrysuarez.sirca.data.local.AppDatabase
+import com.larrysuarez.sirca.data.local.RepositorioPrestamosRoom
 import com.larrysuarez.sirca.data.local.RepositorioSociosRoom
 import com.larrysuarez.sirca.data.security.AlmacenIntentosPinCifrado
 import com.larrysuarez.sirca.data.security.RepositorioCredencialesPinCifrado
@@ -28,6 +29,11 @@ class SIRCAApplication : Application() {
     /** Repositorio local que consulta cargos desde la tabla de socios. */
     val repositorioSocios: RepositorioSociosRoom by lazy {
         RepositorioSociosRoom(baseDatos.socioDao())
+    }
+
+    /** Repositorio cifrado que conserva saldos y votos de aprobación de préstamos. */
+    val repositorioPrestamos: RepositorioPrestamosRoom by lazy {
+        RepositorioPrestamosRoom(baseDatos)
     }
 
     /** Se comparte el mismo limitador entre las pantallas que autentican socios. */

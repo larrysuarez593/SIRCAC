@@ -2,10 +2,11 @@ package com.larrysuarez.sirca.data.local;
 
 import android.content.Context;
 
-import androidx.annotation.NonNull;
 import androidx.room.Database;
 import androidx.room.Room;
 import androidx.room.RoomDatabase;
+import androidx.room.migration.Migration;
+import androidx.sqlite.db.SupportSQLiteDatabase;
 
 import net.zetetic.database.sqlcipher.SupportOpenHelperFactory;
 
@@ -13,8 +14,12 @@ import com.larrysuarez.sirca.data.security.ClaveSqlCipherCifrada;
 
 import java.util.Arrays;
 
-/** Base de datos local cifrada que aloja perfiles sin credenciales PIN. */
-@Database(entities = {SocioEntity.class}, version = 1, exportSchema = true)
+/** Base de datos cifrada que aloja perfiles, préstamos y aprobaciones; los PIN van aparte. */
+@Database(
+        entities = {SocioEntity.class, PrestamoEntity.class, VotoAprobacionEntity.class},
+        version = 2,
+        exportSchema = true
+)
 public abstract class AppDatabase extends RoomDatabase {
 
     private static final String NOMBRE_BASE_DATOS = "sirca.db";
@@ -25,6 +30,40 @@ public abstract class AppDatabase extends RoomDatabase {
 
     /** Da acceso tipado a las consultas de socios. */
     public abstract SocioDao socioDao();
+
+    /** Da acceso tipado a las consultas de préstamos y votos. */
+    public abstract PrestamoDao prestamoDao();
+
+    /** Añade préstamos sin alterar los perfiles existentes en la base de versión 1. */
+    private static final Migration MIGRACION_1_2 = new Migration(1, 2) {
+        @Override
+        public void migrate(SupportSQLiteDatabase db) {
+            db.execSQL("CREATE TABLE IF NOT EXISTS `prestamos` ("
+                    + "`id` TEXT NOT NULL, `socioId` TEXT NOT NULL, "
+                    + "`nombreCaja` TEXT NOT NULL COLLATE NOCASE, "
+                    + "`montoSolicitado` TEXT NOT NULL, `montoBase` TEXT NOT NULL, "
+                    + "`plazoMeses` INTEGER NOT NULL, `fechaSolicitud` INTEGER NOT NULL, "
+                    + "`estado` TEXT NOT NULL, `saldoPendiente` TEXT NOT NULL, "
+                    + "`proximoVencimiento` INTEGER NOT NULL, `moraPendiente` TEXT NOT NULL, "
+                    + "`interesPendiente` TEXT NOT NULL, `actualizado_en` INTEGER NOT NULL, "
+                    + "`eliminado` INTEGER NOT NULL, `estado_sync` TEXT NOT NULL, "
+                    + "PRIMARY KEY(`id`), FOREIGN KEY(`socioId`) REFERENCES `socios`(`id`) "
+                    + "ON UPDATE NO ACTION ON DELETE RESTRICT)");
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_prestamos_socioId` ON `prestamos` (`socioId`)");
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_prestamos_nombreCaja` ON `prestamos` (`nombreCaja`)");
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_prestamos_estado` ON `prestamos` (`estado`)");
+            db.execSQL("CREATE TABLE IF NOT EXISTS `aprobaciones_prestamo` ("
+                    + "`prestamoId` TEXT NOT NULL, `miembroId` TEXT NOT NULL, "
+                    + "`cargo` TEXT NOT NULL, `montoPropuesto` TEXT NOT NULL, "
+                    + "PRIMARY KEY(`prestamoId`, `miembroId`), "
+                    + "FOREIGN KEY(`prestamoId`) REFERENCES `prestamos`(`id`) "
+                    + "ON UPDATE NO ACTION ON DELETE CASCADE, "
+                    + "FOREIGN KEY(`miembroId`) REFERENCES `socios`(`id`) "
+                    + "ON UPDATE NO ACTION ON DELETE RESTRICT)");
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_aprobaciones_prestamo_miembroId` "
+                    + "ON `aprobaciones_prestamo` (`miembroId`)");
+        }
+    };
 
     /** Devuelve la instancia cifrada compartida por el proceso. */
     public static AppDatabase obtener(Context context) {
@@ -47,7 +86,9 @@ public abstract class AppDatabase extends RoomDatabase {
                         contextoAplicacion,
                         AppDatabase.class,
                         NOMBRE_BASE_DATOS
-                ).openHelperFactory(factory).build();
+                ).openHelperFactory(factory)
+                        .addMigrations(MIGRACION_1_2)
+                        .build();
             }
             return instancia;
         }

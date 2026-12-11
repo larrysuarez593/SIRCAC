@@ -1,0 +1,20 @@
+package com.larrysuarez.sirca.domain.model;
+
+import java.util.List;
+import java.util.Optional;
+
+/** Puerto de dominio para conservar y consultar solicitudes y saldos de préstamos. */
+public interface RepositorioPrestamos {
+
+    /** Obtiene un préstamo no eliminado por su identificador estable. */
+    Optional<Prestamo> obtenerPorId(String prestamoId);
+
+    /** Lista los préstamos no eliminados de un socio, del más reciente al más antiguo. */
+    List<Prestamo> listarPorSocio(String socioId);
+
+    /** Lista los préstamos no eliminados de una caja rural. */
+    List<Prestamo> listarPorCaja(String nombreCaja);
+
+    /** Inserta o actualiza el préstamo y su historial de votos de forma atómica. */
+    void guardar(Prestamo prestamo);
+}

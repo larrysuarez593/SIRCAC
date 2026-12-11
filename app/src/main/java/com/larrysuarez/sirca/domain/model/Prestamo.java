@@ -16,6 +16,15 @@ public final class Prestamo {
     /** Identificador estable del préstamo. */
     private final String id;
 
+    /** Identificador del socio titular; vacío en préstamos financieros aislados. */
+    private final String socioId;
+
+    /** Caja rural propietaria del préstamo; vacío en préstamos financieros aislados. */
+    private final String nombreCaja;
+
+    /** Fecha de solicitud en milisegundos desde epoch. */
+    private final long fechaSolicitudMillis;
+
     /** Principal vigente: solicitado antes de aprobarse y autorizado después. */
     private final Dinero montoBase;
 
@@ -104,6 +113,9 @@ public final class Prestamo {
     ) {
         this(
                 id,
+                "",
+                "",
+                0L,
                 montoSolicitado,
                 montoBase,
                 plazoMeses,
@@ -129,6 +141,26 @@ public final class Prestamo {
             Dinero interesPendiente,
             List<VotoAprobacionPrestamo> aprobaciones
     ) {
+        this(id, "", "", 0L, montoSolicitado, montoBase, plazoMeses, estado,
+                saldoPendiente, proximoVencimiento, moraPendiente, interesPendiente, aprobaciones);
+    }
+
+    /** Construye un préstamo completo asociado a un socio y una caja rural. */
+    private Prestamo(
+            String id,
+            String socioId,
+            String nombreCaja,
+            long fechaSolicitudMillis,
+            Dinero montoSolicitado,
+            Dinero montoBase,
+            int plazoMeses,
+            EstadoPrestamo estado,
+            Dinero saldoPendiente,
+            long proximoVencimiento,
+            Dinero moraPendiente,
+            Dinero interesPendiente,
+            List<VotoAprobacionPrestamo> aprobaciones
+    ) {
         if (id == null || id.trim().isEmpty()) {
             throw new IllegalArgumentException("El identificador no puede estar vacío");
         }
@@ -136,7 +168,13 @@ public final class Prestamo {
             throw new IllegalArgumentException("El plazo debe ser mayor que cero");
         }
 
-        this.id = id;
+        if (socioId == null || nombreCaja == null || fechaSolicitudMillis < 0L) {
+            throw new IllegalArgumentException("Los datos de titular y fecha no son válidos");
+        }
+        this.id = id.trim();
+        this.socioId = socioId.trim();
+        this.nombreCaja = nombreCaja.trim();
+        this.fechaSolicitudMillis = fechaSolicitudMillis;
         this.montoSolicitado = Objects.requireNonNull(
                 montoSolicitado,
                 "montoSolicitado no puede ser null"
@@ -176,9 +214,75 @@ public final class Prestamo {
         }
     }
 
+    /** Crea una solicitud nueva lista para persistir y asociada a su titular. */
+    public static Prestamo solicitar(
+            String id,
+            String socioId,
+            String nombreCaja,
+            Dinero montoSolicitado,
+            int plazoMeses,
+            long fechaSolicitudMillis
+    ) {
+        if (socioId == null || socioId.trim().isEmpty()) {
+            throw new IllegalArgumentException("El socio titular no puede estar vacío");
+        }
+        if (nombreCaja == null || nombreCaja.trim().isEmpty()) {
+            throw new IllegalArgumentException("La caja rural no puede estar vacía");
+        }
+        Objects.requireNonNull(montoSolicitado, "montoSolicitado no puede ser null");
+        if (!montoSolicitado.esPositivo()) {
+            throw new IllegalArgumentException("El monto solicitado debe ser mayor que cero");
+        }
+        if (fechaSolicitudMillis <= 0L) {
+            throw new IllegalArgumentException("La fecha de solicitud debe ser válida");
+        }
+        Dinero cero = Dinero.de("0.00");
+        return new Prestamo(
+                id, socioId, nombreCaja, fechaSolicitudMillis, montoSolicitado, montoSolicitado,
+                plazoMeses, EstadoPrestamo.SOLICITADO, cero, 0L, cero, cero,
+                Collections.emptyList()
+        );
+    }
+
+    /** Restaura un préstamo validado desde su almacenamiento local cifrado. */
+    public static Prestamo restaurarPersistido(
+            String id,
+            String socioId,
+            String nombreCaja,
+            long fechaSolicitudMillis,
+            Dinero montoSolicitado,
+            Dinero montoBase,
+            int plazoMeses,
+            EstadoPrestamo estado,
+            Dinero saldoPendiente,
+            long proximoVencimiento,
+            Dinero moraPendiente,
+            Dinero interesPendiente,
+            List<VotoAprobacionPrestamo> aprobaciones
+    ) {
+        return new Prestamo(id, socioId, nombreCaja, fechaSolicitudMillis, montoSolicitado,
+                montoBase, plazoMeses, estado, saldoPendiente, proximoVencimiento,
+                moraPendiente, interesPendiente, aprobaciones);
+    }
+
     /** @return identificador estable del préstamo */
     public String getId() {
         return id;
+    }
+
+    /** @return identificador del socio titular, o vacío si aún no se asoció */
+    public String getSocioId() {
+        return socioId;
+    }
+
+    /** @return caja rural propietaria, o vacío si aún no se asoció */
+    public String getNombreCaja() {
+        return nombreCaja;
+    }
+
+    /** @return fecha de solicitud en milisegundos desde epoch, o cero si se omitió */
+    public long getFechaSolicitudMillis() {
+        return fechaSolicitudMillis;
     }
 
     /** @return principal solicitado o aprobado según el estado del préstamo */
@@ -246,6 +350,9 @@ public final class Prestamo {
 
         return new Prestamo(
                 id,
+                socioId,
+                nombreCaja,
+                fechaSolicitudMillis,
                 montoSolicitado,
                 montoBase,
                 plazoMeses,
@@ -284,6 +391,9 @@ public final class Prestamo {
 
         return new Prestamo(
                 id,
+                socioId,
+                nombreCaja,
+                fechaSolicitudMillis,
                 montoSolicitado,
                 montoBase,
                 plazoMeses,
@@ -320,6 +430,9 @@ public final class Prestamo {
 
         return new Prestamo(
                 id,
+                socioId,
+                nombreCaja,
+                fechaSolicitudMillis,
                 montoSolicitado,
                 montoAprobado,
                 plazoMeses,
@@ -336,6 +449,9 @@ public final class Prestamo {
     Prestamo conEstado(EstadoPrestamo nuevoEstado) {
         return new Prestamo(
                 id,
+                socioId,
+                nombreCaja,
+                fechaSolicitudMillis,
                 montoSolicitado,
                 montoBase,
                 plazoMeses,
@@ -346,5 +462,19 @@ public final class Prestamo {
                 interesPendiente,
                 aprobaciones
         );
+    }
+
+    /** Produce una copia desembolsada conservando titular, caja y votos. */
+    Prestamo conDesembolso(long primerVencimientoMillis) {
+        if (estado != EstadoPrestamo.EN_PAPELEO) {
+            throw new IllegalStateException("Solo se puede desembolsar un préstamo en papeleo");
+        }
+        if (!montoBase.esPositivo() || primerVencimientoMillis <= 0L) {
+            throw new IllegalArgumentException("El monto y el vencimiento deben ser válidos");
+        }
+        Dinero cero = Dinero.de("0.00");
+        return new Prestamo(id, socioId, nombreCaja, fechaSolicitudMillis, montoSolicitado,
+                montoBase, plazoMeses, EstadoPrestamo.DESEMBOLSADO, montoBase,
+                primerVencimientoMillis, cero, cero, aprobaciones);
     }
 }
