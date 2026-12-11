@@ -8,13 +8,13 @@ import androidx.room.ForeignKey;
 import androidx.room.Index;
 import androidx.room.PrimaryKey;
 
-/** Egreso persistido para mantener conciliado el efectivo con el saldo del préstamo. */
+/** Ingreso o egreso persistido y vinculado a un préstamo. */
 @Entity(tableName = "movimientos_caja",
         foreignKeys = {
                 @ForeignKey(entity = SocioEntity.class, parentColumns = "id",
                         childColumns = "socioId", onDelete = ForeignKey.RESTRICT),
                 @ForeignKey(entity = PrestamoEntity.class, parentColumns = "id",
-                        childColumns = "referenciaId", onDelete = ForeignKey.RESTRICT)
+                        childColumns = "prestamoId", onDelete = ForeignKey.RESTRICT)
         },
         indices = {@Index("socioId"), @Index("nombreCaja"),
                 @Index("prestamoId"), @Index(value = "referenciaId", unique = true)})

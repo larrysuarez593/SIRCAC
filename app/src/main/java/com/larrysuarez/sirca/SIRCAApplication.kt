@@ -2,6 +2,7 @@ package com.larrysuarez.sirca
 
 import android.app.Application
 import com.larrysuarez.sirca.data.local.AppDatabase
+import com.larrysuarez.sirca.data.local.RepositorioMovimientosCajaRoom
 import com.larrysuarez.sirca.data.local.RepositorioPrestamosRoom
 import com.larrysuarez.sirca.data.local.RepositorioSociosRoom
 import com.larrysuarez.sirca.data.security.AlmacenIntentosPinCifrado
@@ -18,6 +19,7 @@ import com.larrysuarez.sirca.domain.model.PasarPrestamoAPapeleoUseCase
 import com.larrysuarez.sirca.domain.model.DesembolsarPrestamoUseCase
 import com.larrysuarez.sirca.domain.model.RegistrarPagoPrestamoUseCase
 import com.larrysuarez.sirca.domain.model.RechazarPrestamoUseCase
+import com.larrysuarez.sirca.domain.model.RepositorioMovimientosCaja
 import com.larrysuarez.sirca.domain.finanzas.DevengoMora
 import com.larrysuarez.sirca.domain.finanzas.ImputadorPago
 import com.larrysuarez.sirca.domain.finanzas.ReglasCaja
@@ -43,6 +45,11 @@ class SIRCAApplication : Application() {
     /** Repositorio cifrado que conserva saldos y votos de aprobación de préstamos. */
     val repositorioPrestamos: RepositorioPrestamosRoom by lazy {
         RepositorioPrestamosRoom(baseDatos)
+    }
+
+    /** Repositorio de historial de movimientos para caja y préstamo. */
+    val repositorioMovimientosCaja: RepositorioMovimientosCaja by lazy {
+        RepositorioMovimientosCajaRoom(baseDatos.movimientoCajaDao())
     }
 
     /** Se comparte el mismo limitador entre las pantallas que autentican socios. */

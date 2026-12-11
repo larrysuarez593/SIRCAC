@@ -5,7 +5,7 @@ import com.larrysuarez.sirca.core.util.Dinero;
 import java.util.Objects;
 import java.util.UUID;
 
-/** Egreso de caja vinculado al desembolso de un préstamo. */
+/** Ingreso o egreso de caja vinculado a un préstamo. */
 public final class MovimientoCaja {
 
     public static final String TIPO_DESEMBOLSO = "DESEMBOLSO";
@@ -62,6 +62,15 @@ public final class MovimientoCaja {
         return new MovimientoCaja(UUID.randomUUID().toString(), socioId, nombreCaja, monto,
                 UUID.randomUUID().toString(), prestamoId, TIPO_PAGO_CUOTA,
                 registradoPor, fechaMillis);
+    }
+
+    /** Reconstruye una fila local validando tipo, signo, referencias y fecha. */
+    public static MovimientoCaja restaurarPersistido(
+            String id, String socioId, String nombreCaja, Dinero monto, String referenciaId,
+            String prestamoId, String tipo, String registradoPor, long fechaMillis
+    ) {
+        return new MovimientoCaja(id, socioId, nombreCaja, monto, referenciaId, prestamoId,
+                tipo, registradoPor, fechaMillis);
     }
 
     private static String texto(String valor, String campo) {

@@ -1,6 +1,7 @@
 package com.larrysuarez.sirca.data.local;
 
 import android.content.Context;
+import android.database.Cursor;
 
 import androidx.room.Database;
 import androidx.room.Room;
@@ -34,6 +35,9 @@ public abstract class AppDatabase extends RoomDatabase {
 
     /** Da acceso tipado a las consultas de préstamos y votos. */
     public abstract PrestamoDao prestamoDao();
+
+    /** Da acceso al historial de ingresos y egresos de caja. */
+    public abstract MovimientoCajaDao movimientoCajaDao();
 
     /** Añade préstamos sin alterar los perfiles existentes en la base de versión 1. */
     private static final Migration MIGRACION_1_2 = new Migration(1, 2) {
@@ -74,6 +78,7 @@ public abstract class AppDatabase extends RoomDatabase {
                     + "`id` TEXT NOT NULL, `socioId` TEXT NOT NULL, "
                     + "`nombreCaja` TEXT NOT NULL COLLATE NOCASE, `monto` TEXT NOT NULL, "
                     + "`tipo` TEXT NOT NULL, `referenciaId` TEXT NOT NULL, "
+                    + "`prestamoId` TEXT, "
                     + "`registradoPor` TEXT NOT NULL, `fecha` INTEGER NOT NULL, "
                     + "`actualizado_en` INTEGER NOT NULL, `eliminado` INTEGER NOT NULL, "
                     + "`estado_sync` TEXT NOT NULL, PRIMARY KEY(`id`), "
@@ -87,6 +92,8 @@ public abstract class AppDatabase extends RoomDatabase {
                     + "ON `movimientos_caja` (`nombreCaja`)");
             db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_movimientos_caja_referenciaId` "
                     + "ON `movimientos_caja` (`referenciaId`)");
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_movimientos_caja_prestamoId` "
+                    + "ON `movimientos_caja` (`prestamoId`)");
         }
     };
 
@@ -94,14 +101,54 @@ public abstract class AppDatabase extends RoomDatabase {
     private static final Migration MIGRACION_3_4 = new Migration(3, 4) {
         @Override
         public void migrate(SupportSQLiteDatabase db) {
-            db.execSQL("ALTER TABLE `movimientos_caja` ADD COLUMN `prestamoId` TEXT "
-                    + "REFERENCES `prestamos`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT");
-            db.execSQL("UPDATE `movimientos_caja` SET `prestamoId` = `referenciaId` "
-                    + "WHERE `tipo` = 'DESEMBOLSO'");
-            db.execSQL("CREATE INDEX IF NOT EXISTS `index_movimientos_caja_prestamoId` "
+            String prestamoIdExistente = tieneColumna(db, "movimientos_caja", "prestamoId")
+                    ? "COALESCE(`prestamoId`, CASE WHEN `tipo` = 'DESEMBOLSO' "
+                    + "THEN `referenciaId` ELSE NULL END)"
+                    : "CASE WHEN `tipo` = 'DESEMBOLSO' THEN `referenciaId` ELSE NULL END";
+            db.execSQL("CREATE TABLE `movimientos_caja_nueva` ("
+                    + "`id` TEXT NOT NULL, `socioId` TEXT NOT NULL, "
+                    + "`nombreCaja` TEXT NOT NULL COLLATE NOCASE, `monto` TEXT NOT NULL, "
+                    + "`tipo` TEXT NOT NULL, `referenciaId` TEXT NOT NULL, `prestamoId` TEXT, "
+                    + "`registradoPor` TEXT NOT NULL, `fecha` INTEGER NOT NULL, "
+                    + "`actualizado_en` INTEGER NOT NULL, `eliminado` INTEGER NOT NULL, "
+                    + "`estado_sync` TEXT NOT NULL, PRIMARY KEY(`id`), "
+                    + "FOREIGN KEY(`socioId`) REFERENCES `socios`(`id`) "
+                    + "ON UPDATE NO ACTION ON DELETE RESTRICT, "
+                    + "FOREIGN KEY(`prestamoId`) REFERENCES `prestamos`(`id`) "
+                    + "ON UPDATE NO ACTION ON DELETE RESTRICT)");
+            db.execSQL("INSERT INTO `movimientos_caja_nueva` (`id`, `socioId`, `nombreCaja`, "
+                    + "`monto`, `tipo`, `referenciaId`, `prestamoId`, `registradoPor`, `fecha`, "
+                    + "`actualizado_en`, `eliminado`, `estado_sync`) "
+                    + "SELECT `id`, `socioId`, `nombreCaja`, `monto`, `tipo`, `referenciaId`, "
+                    + prestamoIdExistente + ", "
+                    + "`registradoPor`, `fecha`, `actualizado_en`, `eliminado`, `estado_sync` "
+                    + "FROM `movimientos_caja`");
+            db.execSQL("DROP TABLE `movimientos_caja`");
+            db.execSQL("ALTER TABLE `movimientos_caja_nueva` RENAME TO `movimientos_caja`");
+            db.execSQL("CREATE INDEX `index_movimientos_caja_socioId` "
+                    + "ON `movimientos_caja` (`socioId`)");
+            db.execSQL("CREATE INDEX `index_movimientos_caja_nombreCaja` "
+                    + "ON `movimientos_caja` (`nombreCaja`)");
+            db.execSQL("CREATE INDEX `index_movimientos_caja_prestamoId` "
                     + "ON `movimientos_caja` (`prestamoId`)");
+            db.execSQL("CREATE UNIQUE INDEX `index_movimientos_caja_referenciaId` "
+                    + "ON `movimientos_caja` (`referenciaId`)");
         }
     };
+
+    private static boolean tieneColumna(
+            SupportSQLiteDatabase db, String tabla, String columna
+    ) {
+        try (Cursor cursor = db.query("PRAGMA table_info(`" + tabla + "`)") ) {
+            int indiceNombre = cursor.getColumnIndex("name");
+            while (cursor.moveToNext()) {
+                if (indiceNombre >= 0 && columna.equals(cursor.getString(indiceNombre))) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
 
     /** Devuelve la instancia cifrada compartida por el proceso. */
     public static AppDatabase obtener(Context context) {
