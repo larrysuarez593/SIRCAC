@@ -8,4 +8,5 @@
 <full-backup-content>
     <!-- La clave del Android Keystore no se restaura en otro dispositivo. -->
     <exclude domain="sharedpref" path="intentos_pin_cifrados.xml" />
+    <exclude domain="sharedpref" path="credenciales_pin_cifradas.xml" />
 </full-backup-content>

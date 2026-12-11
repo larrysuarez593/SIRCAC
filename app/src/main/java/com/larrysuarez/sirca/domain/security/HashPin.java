@@ -86,6 +86,47 @@ public final class HashPin {
     }
 
     /**
+     * Comprueba solo la estructura y los límites de coste de un registro guardado.
+     * No confirma que el registro pertenezca a un PIN específico.
+     *
+     * @param registro texto almacenado
+     * @return true si el registro tiene algoritmo, versión, coste, sal y hash válidos
+     */
+    public static boolean tieneFormatoValido(String registro) {
+        if (registro == null) {
+            return false;
+        }
+
+        String[] partes = registro.split("\\$", -1);
+        if (partes.length != 5
+                || !ALGORITMO.equals(partes[0])
+                || !VERSION.equals(partes[1])) {
+            return false;
+        }
+
+        int iteracionesGuardadas;
+        try {
+            iteracionesGuardadas = Integer.parseInt(partes[2]);
+        } catch (NumberFormatException exception) {
+            return false;
+        }
+        if (iteracionesGuardadas < ITERACIONES_MINIMAS_ACEPTADAS
+                || iteracionesGuardadas > ITERACIONES_MAXIMAS_ACEPTADAS) {
+            return false;
+        }
+
+        byte[] sal = desdeHexadecimal(partes[3]);
+        byte[] hash = desdeHexadecimal(partes[4]);
+        boolean valido = sal != null
+                && sal.length == LONGITUD_SAL_BYTES
+                && hash != null
+                && hash.length == LONGITUD_HASH_BYTES;
+        if (sal != null) Arrays.fill(sal, (byte) 0);
+        if (hash != null) Arrays.fill(hash, (byte) 0);
+        return valido;
+    }
+
+    /**
      * Comprueba un PIN contra un registro previamente generado.
      * Los PIN inválidos y los registros malformados producen false.
      *
@@ -94,7 +135,7 @@ public final class HashPin {
      * @return true si el PIN coincide
      */
     public boolean verificar(char[] pin, String registro) {
-        if (!esPinValido(pin) || registro == null) {
+        if (!esPinValido(pin) || !tieneFormatoValido(registro)) {
             return false;
         }
 

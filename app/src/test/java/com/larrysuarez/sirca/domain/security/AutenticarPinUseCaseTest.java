@@ -17,7 +17,7 @@ public class AutenticarPinUseCaseTest {
     @Test
     public void permiteElAccesoConElPinCorrectoYReiniciaFallos() {
         ContextoPrueba contexto = new ContextoPrueba();
-        contexto.credenciales.guardarHash("socio-1", contexto.hasher.hash("4829".toCharArray()));
+        contexto.credenciales.guardarHashSiNoExiste("socio-1", contexto.hasher.hash("4829".toCharArray()));
         contexto.limitador.registrarFallo("socio-1", 1_000L);
 
         char[] pin = "4829".toCharArray();
@@ -105,7 +105,7 @@ public class AutenticarPinUseCaseTest {
 
     private static ContextoPrueba contextoConPin() {
         ContextoPrueba contexto = new ContextoPrueba();
-        contexto.credenciales.guardarHash("socio-1", contexto.hasher.hash("4829".toCharArray()));
+        contexto.credenciales.guardarHashSiNoExiste("socio-1", contexto.hasher.hash("4829".toCharArray()));
         return contexto;
     }
 
@@ -161,8 +161,12 @@ public class AutenticarPinUseCaseTest {
         }
 
         @Override
-        public void guardarHash(String socioId, String hash) {
+        public boolean guardarHashSiNoExiste(String socioId, String hash) {
+            if (hashes.containsKey(socioId)) {
+                return false;
+            }
             hashes.put(socioId, hash);
+            return true;
         }
     }
 }

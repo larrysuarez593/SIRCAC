@@ -15,10 +15,10 @@ public interface RepositorioCredencialesPin {
     String obtenerHash(String socioId);
 
     /**
-     * Guarda o reemplaza el registro de hash de un socio.
+     * Guarda el registro solo si el socio todavía no tiene PIN configurado.
      *
      * @param socioId identificador del socio
      * @param hash registro generado por HashPin
      */
-    void guardarHash(String socioId, String hash);
+    boolean guardarHashSiNoExiste(String socioId, String hash);
 }

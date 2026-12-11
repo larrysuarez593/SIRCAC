@@ -98,6 +98,8 @@ public class HashPinTest {
         String registro = nuevoHasher(false).hash("4829".toCharArray());
 
         assertTrue(registro.startsWith("pbkdf2-sha256$v1$100000$"));
+        assertTrue(HashPin.tieneFormatoValido(registro));
+        assertFalse(HashPin.tieneFormatoValido("4829"));
     }
 
     /** Crea un hasher ligero para pruebas sin reducir el coste de producción. */

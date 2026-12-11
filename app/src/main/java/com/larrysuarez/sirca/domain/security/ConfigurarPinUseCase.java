@@ -1,0 +1,42 @@
+package com.larrysuarez.sirca.domain.security;
+
+import java.util.Arrays;
+import java.util.Objects;
+
+/** Configura el primer PIN de un socio sin permitir reemplazos accidentales. */
+public final class ConfigurarPinUseCase {
+
+    private final RepositorioCredencialesPin credenciales;
+    private final HashPin hasher;
+
+    /** Crea el caso de uso para inicializar credenciales una sola vez. */
+    public ConfigurarPinUseCase(RepositorioCredencialesPin credenciales, HashPin hasher) {
+        this.credenciales = Objects.requireNonNull(credenciales, "credenciales no puede ser null");
+        this.hasher = Objects.requireNonNull(hasher, "hasher no puede ser null");
+    }
+
+    /**
+     * Guarda el primer PIN del socio. El arreglo se limpia incluso si falla la validación.
+     * Esta operación costosa debe ejecutarse fuera del hilo de interfaz.
+     *
+     * @param socioId identificador del socio
+     * @param pin PIN mutable de cuatro a seis dígitos
+     * @return true si la configuración se guardó; false si ya existía un PIN
+     */
+    public boolean ejecutar(String socioId, char[] pin) {
+        try {
+            if (socioId == null || socioId.trim().isEmpty()) {
+                throw new IllegalArgumentException("El identificador del socio no puede estar vacío");
+            }
+            if (credenciales.obtenerHash(socioId) != null) {
+                return false;
+            }
+            String hash = hasher.hash(pin);
+            return credenciales.guardarHashSiNoExiste(socioId, hash);
+        } finally {
+            if (pin != null) {
+                Arrays.fill(pin, '\0');
+            }
+        }
+    }
+}

@@ -7,9 +7,11 @@
     <cloud-backup>
         <!-- El archivo depende de una clave local que no se incluye en la copia. -->
         <exclude domain="sharedpref" path="intentos_pin_cifrados.xml" />
+        <exclude domain="sharedpref" path="credenciales_pin_cifradas.xml" />
     </cloud-backup>
     <device-transfer>
         <!-- Evita restaurar datos cifrados sin su clave del Android Keystore. -->
         <exclude domain="sharedpref" path="intentos_pin_cifrados.xml" />
+        <exclude domain="sharedpref" path="credenciales_pin_cifradas.xml" />
     </device-transfer>
 </data-extraction-rules>
