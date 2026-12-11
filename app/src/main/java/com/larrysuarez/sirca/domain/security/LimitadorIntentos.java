@@ -42,6 +42,18 @@ public final class LimitadorIntentos {
     }
 
     /**
+     * Devuelve el tiempo que falta para permitir otro intento.
+     *
+     * @param socioId identificador del socio
+     * @param ahoraMillis instante actual en milisegundos
+     * @return milisegundos restantes de bloqueo, o cero si puede intentar
+     */
+    public synchronized long tiempoRestanteMillis(String socioId, long ahoraMillis) {
+        validarTiempo(ahoraMillis);
+        return cargarEstado(socioId).tiempoRestanteMillis(ahoraMillis);
+    }
+
+    /**
      * Registra un fallo y activa un bloqueo al quinto fallo consecutivo.
      * Cada bloqueo posterior duplica su duración hasta alcanzar quince minutos.
      * Los intentos enviados durante un bloqueo no aumentan el contador.
