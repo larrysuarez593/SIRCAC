@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import com.larrysuarez.sirca.domain.model.MovimientoCaja
 import com.larrysuarez.sirca.domain.model.EstadoPrestamo
 import com.larrysuarez.sirca.domain.model.Prestamo
+import com.larrysuarez.sirca.domain.model.VotoAprobacionPrestamo
 import java.text.DateFormat
 import java.util.Date
 
@@ -49,6 +50,15 @@ fun PantallaPrincipal(
     errorSolicitudPrestamo: Boolean,
     onSolicitarPrestamo: (String, String) -> Unit,
     onEditarSolicitudPrestamo: () -> Unit,
+    puedeAprobarPrestamos: Boolean,
+    solicitudesPendientes: List<Prestamo>,
+    cargandoSolicitudesPendientes: Boolean,
+    errorSolicitudesPendientes: Boolean,
+    socioIdActivo: String?,
+    cargandoVotoPrestamoId: String?,
+    mensajeVotoPrestamo: String?,
+    errorVotoPrestamo: Boolean,
+    onRegistrarVoto: (String, String) -> Unit,
     movimientos: List<MovimientoCaja>,
     error: String?,
     modifier: Modifier = Modifier,
@@ -144,6 +154,37 @@ fun PantallaPrincipal(
             }
         }
 
+        if (puedeAprobarPrestamos) {
+            item { Text("Solicitudes del comité", style = MaterialTheme.typography.titleMedium) }
+            if (mensajeVotoPrestamo != null) {
+                item {
+                    Text(
+                        mensajeVotoPrestamo,
+                        color = if (errorVotoPrestamo) MaterialTheme.colorScheme.error
+                        else MaterialTheme.colorScheme.primary
+                    )
+                }
+            }
+            when {
+                cargandoSolicitudesPendientes -> item { CircularProgressIndicator() }
+                errorSolicitudesPendientes -> item {
+                    Text("No se pudieron consultar las solicitudes.", color = MaterialTheme.colorScheme.error)
+                }
+                solicitudesPendientes.isEmpty() -> item {
+                    Text("No hay solicitudes pendientes de aprobación.")
+                }
+                else -> items(solicitudesPendientes, key = { "solicitud-${it.id}" }) { solicitud ->
+                    TarjetaSolicitudPendiente(
+                        prestamo = solicitud,
+                        socioId = socioIdActivo,
+                        cargando = cargandoVotoPrestamoId != null,
+                        yaEstaCargando = cargandoVotoPrestamoId == solicitud.id,
+                        onRegistrarVoto = onRegistrarVoto
+                    )
+                }
+            }
+        }
+
         item { Text("Mis préstamos", style = MaterialTheme.typography.titleMedium) }
         when {
             cargandoPrestamos -> item { CircularProgressIndicator() }
@@ -181,6 +222,52 @@ fun PantallaPrincipal(
         } else {
             items(movimientos, key = { "movimiento-${it.id}" }) { movimiento ->
                 MovimientoFila(movimiento)
+            }
+        }
+    }
+}
+
+@Composable
+private fun TarjetaSolicitudPendiente(
+    prestamo: Prestamo,
+    socioId: String?,
+    cargando: Boolean,
+    yaEstaCargando: Boolean,
+    onRegistrarVoto: (String, String) -> Unit
+) {
+    var montoPropuesto by remember(prestamo.id) {
+        mutableStateOf(prestamo.montoSolicitado.toString())
+    }
+    val yaVoto = socioId != null && prestamo.aprobaciones.any { it.miembroId == socioId }
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text("Monto solicitado: L ${prestamo.montoSolicitado}")
+            Text("Plazo: ${prestamo.plazoMeses} meses")
+            Text("Votos recibidos: ${prestamo.aprobaciones.size} de 2")
+            prestamo.aprobaciones.forEach { voto: VotoAprobacionPrestamo ->
+                Text("Propuesta registrada: L ${voto.montoPropuesto}")
+            }
+            if (yaVoto) {
+                Text("Ya registraste tu voto para esta solicitud.")
+            } else {
+                OutlinedTextField(
+                    value = montoPropuesto,
+                    onValueChange = { montoPropuesto = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text("Monto que propones") },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
+                )
+                Button(
+                    onClick = { onRegistrarVoto(prestamo.id, montoPropuesto) },
+                    enabled = !cargando && montoPropuesto.isNotBlank()
+                ) {
+                    if (yaEstaCargando) CircularProgressIndicator()
+                    else Text("Registrar voto")
+                }
             }
         }
     }
