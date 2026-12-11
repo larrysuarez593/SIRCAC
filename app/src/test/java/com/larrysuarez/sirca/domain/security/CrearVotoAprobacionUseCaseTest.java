@@ -22,12 +22,13 @@ public class CrearVotoAprobacionUseCaseTest {
     public void obtieneElCargoDesdeElRepositorioYAsociaElVoto() {
         RepositorioCargosEnMemoria repositorio = new RepositorioCargosEnMemoria();
         repositorio.cargos.put("socio-comite", Cargo.COMITE_CREDITO);
-        CrearVotoAprobacionUseCase caso = new CrearVotoAprobacionUseCase(repositorio);
+        GestorSesion sesion = sesionActiva("socio-comite");
+        CrearVotoAprobacionUseCase caso = new CrearVotoAprobacionUseCase(repositorio, sesion);
 
         VotoAprobacionPrestamo voto = caso.ejecutar(
                 solicitud(),
-                new SesionAutenticada("socio-comite"),
-                Dinero.de("800.00")
+                Dinero.de("800.00"),
+                1L
         );
 
         assertEquals("solicitud-1", voto.getPrestamoId());
@@ -39,27 +40,29 @@ public class CrearVotoAprobacionUseCaseTest {
     @Test
     public void rechazaUnaSesionAusente() {
         CrearVotoAprobacionUseCase caso = new CrearVotoAprobacionUseCase(
-                new RepositorioCargosEnMemoria()
+                new RepositorioCargosEnMemoria(),
+                new GestorSesion()
         );
 
         assertThrows(
                 SecurityException.class,
-                () -> caso.ejecutar(solicitud(), null, Dinero.de("800.00"))
+                () -> caso.ejecutar(solicitud(), Dinero.de("800.00"), 1L)
         );
     }
 
     @Test
     public void rechazaUnSocioInexistenteOInactivo() {
         CrearVotoAprobacionUseCase caso = new CrearVotoAprobacionUseCase(
-                new RepositorioCargosEnMemoria()
+                new RepositorioCargosEnMemoria(),
+                sesionActiva("socio-inactivo")
         );
 
         assertThrows(
                 SecurityException.class,
                 () -> caso.ejecutar(
                         solicitud(),
-                        new SesionAutenticada("socio-inactivo"),
-                        Dinero.de("800.00")
+                        Dinero.de("800.00"),
+                        1L
                 )
         );
     }
@@ -68,14 +71,17 @@ public class CrearVotoAprobacionUseCaseTest {
     public void rechazaUnSocioSinPermisoDeAprobacion() {
         RepositorioCargosEnMemoria repositorio = new RepositorioCargosEnMemoria();
         repositorio.cargos.put("socio-tesorero", Cargo.TESORERO);
-        CrearVotoAprobacionUseCase caso = new CrearVotoAprobacionUseCase(repositorio);
+        CrearVotoAprobacionUseCase caso = new CrearVotoAprobacionUseCase(
+                repositorio,
+                sesionActiva("socio-tesorero")
+        );
 
         assertThrows(
                 SecurityException.class,
                 () -> caso.ejecutar(
                         solicitud(),
-                        new SesionAutenticada("socio-tesorero"),
-                        Dinero.de("800.00")
+                        Dinero.de("800.00"),
+                        1L
                 )
         );
     }
@@ -84,7 +90,10 @@ public class CrearVotoAprobacionUseCaseTest {
     public void soloPermiteVotarSolicitudesPendientes() {
         RepositorioCargosEnMemoria repositorio = new RepositorioCargosEnMemoria();
         repositorio.cargos.put("socio-comite", Cargo.COMITE_CREDITO);
-        CrearVotoAprobacionUseCase caso = new CrearVotoAprobacionUseCase(repositorio);
+        CrearVotoAprobacionUseCase caso = new CrearVotoAprobacionUseCase(
+                repositorio,
+                sesionActiva("socio-comite")
+        );
         Prestamo aprobado = new Prestamo(
                 "solicitud-1", Dinero.de("1000.00"), Dinero.de("800.00"), 10,
                 EstadoPrestamo.APROBADO, Dinero.de("0.00"), 0L,
@@ -95,8 +104,8 @@ public class CrearVotoAprobacionUseCaseTest {
                 IllegalStateException.class,
                 () -> caso.ejecutar(
                         aprobado,
-                        new SesionAutenticada("socio-comite"),
-                        Dinero.de("800.00")
+                        Dinero.de("800.00"),
+                        1L
                 )
         );
     }
@@ -112,6 +121,17 @@ public class CrearVotoAprobacionUseCaseTest {
                 Dinero.de("0.00"),
                 Dinero.de("0.00")
         );
+    }
+
+    private static GestorSesion sesionActiva(String socioId) {
+        GestorSesion gestor = new GestorSesion();
+        ResultadoAutenticacionPin resultado = new ResultadoAutenticacionPin(
+                ResultadoAutenticacionPin.Tipo.AUTENTICADO,
+                0L,
+                new SesionAutenticada(socioId)
+        );
+        gestor.iniciar(resultado, 0L);
+        return gestor;
     }
 
     private static final class RepositorioCargosEnMemoria implements RepositorioCargosSocio {

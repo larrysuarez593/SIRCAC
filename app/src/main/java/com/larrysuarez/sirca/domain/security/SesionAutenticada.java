@@ -4,6 +4,7 @@ package com.larrysuarez.sirca.domain.security;
 public final class SesionAutenticada {
 
     private final String socioId;
+    private boolean consumida;
 
     /** Solo la capa de seguridad puede crear una sesión autenticada. */
     SesionAutenticada(String socioId) {
@@ -16,5 +17,14 @@ public final class SesionAutenticada {
     /** @return identificador del socio autenticado */
     public String getSocioId() {
         return socioId;
+    }
+
+    /** Evita reutilizar el resultado de autenticación para reabrir una sesión cerrada. */
+    synchronized boolean consumir() {
+        if (consumida) {
+            return false;
+        }
+        consumida = true;
+        return true;
     }
 }
