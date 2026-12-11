@@ -21,6 +21,7 @@ import com.larrysuarez.sirca.domain.model.DatosCaja
 import com.larrysuarez.sirca.domain.model.EstadoPrestamo
 import com.larrysuarez.sirca.domain.model.MovimientoCaja
 import com.larrysuarez.sirca.domain.model.Aporte
+import com.larrysuarez.sirca.domain.model.ActividadCaja
 import com.larrysuarez.sirca.domain.model.Prestamo
 import com.larrysuarez.sirca.domain.model.TransferenciaEfectivo
 import com.larrysuarez.sirca.domain.model.ArqueoCaja
@@ -116,6 +117,12 @@ class MainActivity : ComponentActivity() {
     private var procesandoAporte by mutableStateOf(false)
     private var mensajeAporte by mutableStateOf<String?>(null)
     private var errorAporte by mutableStateOf(false)
+    private var puedeGestionarActividades by mutableStateOf(false)
+    private var actividadesCaja by mutableStateOf<List<ActividadCaja>>(emptyList())
+    private var cargandoActividades by mutableStateOf(true)
+    private var procesandoActividad by mutableStateOf(false)
+    private var mensajeActividad by mutableStateOf<String?>(null)
+    private var errorActividad by mutableStateOf(false)
     private var sociosCaja by mutableStateOf<List<Socio>>(emptyList())
     private var cargosAsignables by mutableStateOf<List<Cargo>>(emptyList())
     private var cargandoSociosCaja by mutableStateOf(true)
@@ -261,6 +268,13 @@ class MainActivity : ComponentActivity() {
                             mensajeAporte = mensajeAporte,
                             errorAporte = errorAporte,
                             onRegistrarAporte = ::registrarAporte,
+                            puedeGestionarActividades = puedeGestionarActividades,
+                            actividades = actividadesCaja,
+                            cargandoActividades = cargandoActividades,
+                            procesandoActividad = procesandoActividad,
+                            mensajeActividad = mensajeActividad,
+                            errorActividad = errorActividad,
+                            onCrearActividad = ::crearActividad,
                             puedeRespaldarDatos = puedeRespaldarDatos,
                             procesandoRespaldo = procesandoRespaldo,
                             mensajeRespaldo = mensajeRespaldo,
@@ -428,6 +442,12 @@ class MainActivity : ComponentActivity() {
         errorArqueo = false
         puedeGestionarSocios = false
         puedeRegistrarAhorros = false
+        puedeGestionarActividades = false
+        actividadesCaja = emptyList()
+        cargandoActividades = false
+        procesandoActividad = false
+        mensajeActividad = null
+        errorActividad = false
         aportesCaja = emptyList()
         totalAportesCaja = null
         cargandoAportes = false
@@ -565,6 +585,12 @@ class MainActivity : ComponentActivity() {
         errorArqueo = false
         puedeGestionarSocios = false
         puedeRegistrarAhorros = false
+        puedeGestionarActividades = false
+        actividadesCaja = emptyList()
+        cargandoActividades = true
+        procesandoActividad = false
+        mensajeActividad = null
+        errorActividad = false
         aportesCaja = emptyList()
         totalAportesCaja = null
         cargandoAportes = true
@@ -630,6 +656,9 @@ class MainActivity : ComponentActivity() {
             var errorArqueosLocal = false
             var puedeGestion = false
             var puedeAhorro = false
+            var puedeActividades = false
+            var actividades = emptyList<ActividadCaja>()
+            var errorActividadesLocal = false
             var puedeRespaldar = false
             var miembrosCaja = emptyList<Socio>()
             var cargosPermitidos = emptyList<Cargo>()
@@ -671,6 +700,7 @@ class MainActivity : ComponentActivity() {
                 puedeArqueo = PoliticaDeAcceso.puede(cargo, Permiso.VER_REPORTES)
                 puedeGestion = PoliticaDeAcceso.puede(cargo, Permiso.GESTIONAR_SOCIOS)
                 puedeAhorro = PoliticaDeAcceso.puede(cargo, Permiso.REGISTRAR_AHORROS)
+                puedeActividades = PoliticaDeAcceso.puede(cargo, Permiso.GESTIONAR_ACTIVIDADES)
                 puedeRespaldar = PoliticaDeAcceso.puede(cargo, Permiso.RESPALDAR_DATOS)
                 if (puedeGestion && cargo != null) {
                     cargosPermitidos = Cargo.values().filter {
@@ -683,6 +713,7 @@ class MainActivity : ComponentActivity() {
                 puedeValidar = false
                 puedeDesembolsar = false
                 puedeAhorro = false
+                puedeActividades = false
                 puedeRespaldar = false
                 errores.add("No se pudieron verificar tus permisos.")
             }
@@ -704,6 +735,14 @@ class MainActivity : ComponentActivity() {
                 } catch (exception: RuntimeException) {
                     errorAportesLocal = true
                     errores.add("No se pudo consultar el historial de ahorros.")
+                }
+            }
+            if (puedeActividades) {
+                try {
+                    actividades = aplicacion.repositorioActividades.listarPorCaja(caja)
+                } catch (exception: RuntimeException) {
+                    errorActividadesLocal = true
+                    errores.add("No se pudieron cargar las actividades.")
                 }
             }
             if (puedeArqueo) {
@@ -810,6 +849,13 @@ class MainActivity : ComponentActivity() {
                     puedeRegistrarArqueo = puedeArqueo
                     puedeGestionarSocios = puedeGestion
                     puedeRegistrarAhorros = puedeAhorro
+                    puedeGestionarActividades = puedeActividades
+                    actividadesCaja = actividades
+                    cargandoActividades = false
+                    if (errorActividadesLocal && !procesandoActividad) {
+                        mensajeActividad = "No se pudieron cargar las actividades."
+                        errorActividad = true
+                    }
                     aportesCaja = aportesRecientes
                     totalAportesCaja = totalAportes
                     cargandoAportes = false
@@ -1310,6 +1356,45 @@ class MainActivity : ComponentActivity() {
                     else -> "No se pudo registrar el aporte. Intenta de nuevo."
                 }
                 errorAporte = true
+            }
+        }
+    }
+
+    private fun crearActividad(
+        nombre: String,
+        tipo: ActividadCaja.Tipo,
+        descripcion: String,
+        fechaMillis: Long,
+        grupo: String
+    ) {
+        if (!puedeGestionarActividades || procesandoActividad) return
+        val caja = nombreCaja ?: return
+        val socioId = socioIdActivo ?: return
+        procesandoActividad = true
+        mensajeActividad = null
+        errorActividad = false
+        lifecycleScope.launch {
+            val fallo = try {
+                withContext(Dispatchers.IO) {
+                    aplicacion.repositorioActividades.crear(
+                        caja, nombre, tipo, descripcion, fechaMillis, grupo,
+                        socioId, System.currentTimeMillis()
+                    )
+                }
+                null
+            } catch (exception: Exception) {
+                exception
+            }
+            procesandoActividad = false
+            if (fallo == null) {
+                actividadesCaja = withContext(Dispatchers.IO) {
+                    aplicacion.repositorioActividades.listarPorCaja(caja)
+                }
+                mensajeActividad = "Actividad creada."
+                errorActividad = false
+            } else {
+                mensajeActividad = fallo.message ?: "No se pudo crear la actividad."
+                errorActividad = true
             }
         }
     }

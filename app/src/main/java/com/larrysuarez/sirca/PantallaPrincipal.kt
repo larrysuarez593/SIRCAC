@@ -38,6 +38,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.larrysuarez.sirca.domain.model.MovimientoCaja
 import com.larrysuarez.sirca.domain.model.Aporte
+import com.larrysuarez.sirca.domain.model.ActividadCaja
 import com.larrysuarez.sirca.domain.model.EstadoPrestamo
 import com.larrysuarez.sirca.domain.model.Prestamo
 import com.larrysuarez.sirca.domain.model.VotoAprobacionPrestamo
@@ -148,6 +149,13 @@ fun PantallaPrincipal(
     mensajeAporte: String?,
     errorAporte: Boolean,
     onRegistrarAporte: (String, String, String, String) -> Unit,
+    puedeGestionarActividades: Boolean,
+    actividades: List<ActividadCaja>,
+    cargandoActividades: Boolean,
+    procesandoActividad: Boolean,
+    mensajeActividad: String?,
+    errorActividad: Boolean,
+    onCrearActividad: (String, ActividadCaja.Tipo, String, Long, String) -> Unit,
     puedeRespaldarDatos: Boolean,
     procesandoRespaldo: Boolean,
     mensajeRespaldo: String?,
@@ -158,7 +166,8 @@ fun PantallaPrincipal(
     onCerrarSesion: () -> Unit
 ) {
     var destinoSeleccionado by remember(
-        puedeGestionarSocios, puedeRespaldarDatos, puedeRegistrarAhorros
+        puedeGestionarSocios, puedeRespaldarDatos, puedeRegistrarAhorros,
+        puedeGestionarActividades
     ) {
         mutableStateOf(DestinoPrincipal.INICIO)
     }
@@ -166,6 +175,7 @@ fun PantallaPrincipal(
         add(DestinoPrincipal.INICIO)
         add(DestinoPrincipal.CREDITOS)
         if (puedeRegistrarAhorros) add(DestinoPrincipal.AHORROS)
+        if (puedeGestionarActividades) add(DestinoPrincipal.ACTIVIDADES)
         add(DestinoPrincipal.CAJA)
         if (puedeGestionarSocios || puedeRespaldarDatos) add(DestinoPrincipal.GESTION)
     }
@@ -506,6 +516,19 @@ fun PantallaPrincipal(
             }
         }
 
+        if (destinoSeleccionado == DestinoPrincipal.ACTIVIDADES && puedeGestionarActividades) {
+            item {
+                PantallaActividades(
+                    actividades = actividades,
+                    cargando = cargandoActividades,
+                    procesando = procesandoActividad,
+                    mensaje = mensajeActividad,
+                    error = errorActividad,
+                    onCrear = onCrearActividad
+                )
+            }
+        }
+
         if (destinoSeleccionado == DestinoPrincipal.CAJA) item {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -550,6 +573,7 @@ private enum class DestinoPrincipal(val etiqueta: String, val simbolo: String) {
     INICIO("Inicio", "⌂"),
     CREDITOS("Créditos", "L"),
     AHORROS("Ahorros", "$"),
+    ACTIVIDADES("Actividades", "✦"),
     CAJA("Caja", "¤"),
     GESTION("Gestión", "⚙")
 }

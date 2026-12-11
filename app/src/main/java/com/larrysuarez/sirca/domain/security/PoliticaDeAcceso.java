@@ -14,6 +14,7 @@ public final class PoliticaDeAcceso {
     private static final Set<Permiso> PERMISOS_OPERATIVOS = conjuntoInmutable(EnumSet.of(
             Permiso.GESTIONAR_SOCIOS,
             Permiso.REGISTRAR_AHORROS,
+            Permiso.GESTIONAR_ACTIVIDADES,
             Permiso.GESTIONAR_PRESTAMOS,
             Permiso.RESPALDAR_DATOS,
             Permiso.CONFIGURAR_CAJA,

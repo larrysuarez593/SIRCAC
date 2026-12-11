@@ -9,6 +9,9 @@ public enum Permiso {
     /** Registrar depósitos de ahorro o aportaciones. */
     REGISTRAR_AHORROS,
 
+    /** Crear y administrar actividades independientes de préstamos y ahorros. */
+    GESTIONAR_ACTIVIDADES,
+
     /** Crear solicitudes de crédito. */
     GESTIONAR_PRESTAMOS,
 

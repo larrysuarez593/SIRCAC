@@ -1,0 +1,18 @@
+package com.larrysuarez.sirca.data.local;
+
+import androidx.room.Dao;
+import androidx.room.Insert;
+import androidx.room.OnConflictStrategy;
+import androidx.room.Query;
+
+import java.util.List;
+
+@Dao
+public interface ActividadCajaDao {
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    void insertar(ActividadCajaEntity actividad);
+
+    @Query("SELECT * FROM actividades_caja WHERE nombreCaja = :caja COLLATE NOCASE "
+            + "ORDER BY fechaMillis DESC, creadoEnMillis DESC")
+    List<ActividadCajaEntity> listarPorCaja(String caja);
+}
