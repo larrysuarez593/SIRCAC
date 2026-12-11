@@ -5,6 +5,8 @@ import android.content.Context;
 import com.larrysuarez.sirca.domain.security.HashPin;
 import com.larrysuarez.sirca.domain.security.RepositorioCredencialesPin;
 
+import java.util.Map;
+
 /** Guarda hashes de PIN cifrados con una clave independiente del almacén de intentos. */
 public final class RepositorioCredencialesPinCifrado implements RepositorioCredencialesPin {
 
@@ -39,5 +41,19 @@ public final class RepositorioCredencialesPinCifrado implements RepositorioCrede
             throw new IllegalArgumentException("Solo se pueden guardar hashes de PIN válidos");
         }
         return almacen.guardarSiAusente(socioId, hash);
+    }
+
+    /** Restaura hashes validados y los vuelve a cifrar con el Keystore del dispositivo actual. */
+    public synchronized void restaurarHashes(Map<String, String> hashes) {
+        if (hashes == null) throw new IllegalArgumentException("Los hashes son obligatorios");
+        for (Map.Entry<String, String> entrada : hashes.entrySet()) {
+            if (entrada.getKey() == null || entrada.getKey().trim().isEmpty()
+                    || !HashPin.tieneFormatoValido(entrada.getValue())) {
+                throw new IllegalArgumentException("La copia contiene una credencial de PIN inválida");
+            }
+        }
+        for (Map.Entry<String, String> entrada : hashes.entrySet()) {
+            almacen.guardar(entrada.getKey(), entrada.getValue());
+        }
     }
 }

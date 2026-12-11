@@ -13,6 +13,7 @@ import net.zetetic.database.sqlcipher.SupportOpenHelperFactory;
 
 import com.larrysuarez.sirca.data.security.ClaveSqlCipherCifrada;
 
+import java.io.File;
 import java.util.Arrays;
 
 /** Base cifrada para socios, préstamos, aprobaciones y movimientos; los PIN van aparte. */
@@ -222,6 +223,7 @@ public abstract class AppDatabase extends RoomDatabase {
             if (instancia == null) {
                 cargarBibliotecaCifrada();
                 Context contextoAplicacion = context.getApplicationContext();
+                recuperarRestauracionPendiente(contextoAplicacion);
                 claveEnMemoria = ClaveSqlCipherCifrada.obtener(contextoAplicacion);
                 SupportOpenHelperFactory factory = new SupportOpenHelperFactory(claveEnMemoria);
                 instancia = Room.databaseBuilder(
@@ -237,6 +239,28 @@ public abstract class AppDatabase extends RoomDatabase {
                         .build();
             }
             return instancia;
+        }
+    }
+
+    /** Abre una base temporal cifrada y aplica las mismas migraciones de la app. */
+    static AppDatabase abrirTemporal(Context context, String nombre, byte[] clave) {
+        cargarBibliotecaCifrada();
+        return Room.databaseBuilder(context.getApplicationContext(), AppDatabase.class, nombre)
+                .openHelperFactory(new SupportOpenHelperFactory(clave))
+                .addMigrations(MIGRACION_1_2, MIGRACION_2_3, MIGRACION_3_4,
+                        MIGRACION_4_5, MIGRACION_5_6)
+                .build();
+    }
+
+    /** Recupera la base anterior si el proceso se interrumpió durante el intercambio. */
+    static void recuperarRestauracionPendiente(Context context) {
+        File base = context.getDatabasePath(NOMBRE_BASE_DATOS);
+        File anterior = new File(base.getPath() + ".restauracion-anterior");
+        if (anterior.exists()) {
+            if (!base.exists() && !anterior.renameTo(base)) {
+                throw new IllegalStateException("No se pudo recuperar la base anterior");
+            }
+            if (base.exists()) anterior.delete();
         }
     }
 

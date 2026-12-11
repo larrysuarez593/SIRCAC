@@ -1,6 +1,9 @@
 package com.larrysuarez.sirca
 
+import android.net.Uri
 import android.os.SystemClock
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -15,10 +18,12 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Button
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -37,13 +42,28 @@ fun PantallaLogin(
     cargando: Boolean,
     mensaje: String?,
     mensajeEsExito: Boolean = false,
+    restaurando: Boolean,
     modifier: Modifier = Modifier,
     onIngresar: (dni: String, caja: String, pin: CharArray) -> Unit,
-    onMostrarRegistro: () -> Unit
+    onMostrarRegistro: () -> Unit,
+    onRestaurar: (Uri, CharArray) -> Unit
 ) {
     var dni by remember { mutableStateOf("") }
     var caja by remember { mutableStateOf("") }
     var pin by remember { mutableStateOf("") }
+    var mostrarDialogoRestauracion by remember { mutableStateOf(false) }
+    var archivoRespaldo by remember { mutableStateOf<Uri?>(null) }
+    var contrasenaRespaldo by remember { mutableStateOf("") }
+    var errorRespaldo by remember { mutableStateOf<String?>(null) }
+    val selectorRespaldo = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) {
+            archivoRespaldo = uri
+            mostrarDialogoRestauracion = true
+        }
+    }
+    val ocupado = cargando || restaurando
 
     Column(
         modifier = modifier
@@ -77,7 +97,7 @@ fun PantallaLogin(
             onValueChange = { dni = it },
             label = { Text("Documento de identidad") },
             singleLine = true,
-            enabled = !cargando,
+            enabled = !ocupado,
             modifier = Modifier.fillMaxWidth()
         )
         Spacer(Modifier.height(12.dp))
@@ -86,7 +106,7 @@ fun PantallaLogin(
             onValueChange = { caja = it },
             label = { Text("Nombre de la caja") },
             singleLine = true,
-            enabled = !cargando,
+            enabled = !ocupado,
             modifier = Modifier.fillMaxWidth()
         )
         Spacer(Modifier.height(12.dp))
@@ -97,7 +117,7 @@ fun PantallaLogin(
             },
             label = { Text("PIN") },
             singleLine = true,
-            enabled = !cargando,
+            enabled = !ocupado,
             visualTransformation = PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
             modifier = Modifier.fillMaxWidth()
@@ -110,10 +130,10 @@ fun PantallaLogin(
                 pin = ""
                 onIngresar(dni.trim(), caja.trim(), pinIngresado)
             },
-            enabled = !cargando && dni.isNotBlank() && caja.isNotBlank() && pin.length in 4..6,
+            enabled = !ocupado && dni.isNotBlank() && caja.isNotBlank() && pin.length in 4..6,
             modifier = Modifier.fillMaxWidth()
         ) {
-            if (cargando) {
+            if (ocupado) {
                 CircularProgressIndicator()
             } else {
                 Text("Ingresar")
@@ -132,6 +152,60 @@ fun PantallaLogin(
         Text(
             "Si aún no tienes una cuenta, solicita el registro a la administración de tu caja.",
             style = MaterialTheme.typography.bodySmall
+        )
+        Spacer(Modifier.height(12.dp))
+        TextButton(
+            onClick = { selectorRespaldo.launch(arrayOf("application/octet-stream", "*/*")) },
+            enabled = !ocupado
+        ) { Text("Restaurar copia cifrada") }
+    }
+
+    if (mostrarDialogoRestauracion) {
+        AlertDialog(
+            onDismissRequest = {
+                mostrarDialogoRestauracion = false
+                archivoRespaldo = null
+                contrasenaRespaldo = ""
+                errorRespaldo = null
+            },
+            title = { Text("Restaurar copia") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Ingresa la contraseña que se usó al crear el archivo.")
+                    OutlinedTextField(
+                        value = contrasenaRespaldo,
+                        onValueChange = { contrasenaRespaldo = it },
+                        label = { Text("Contraseña de la copia") },
+                        singleLine = true,
+                        visualTransformation = PasswordVisualTransformation()
+                    )
+                    if (errorRespaldo != null) {
+                        Text(errorRespaldo!!, color = MaterialTheme.colorScheme.error)
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = !restaurando && contrasenaRespaldo.length >= 12,
+                    onClick = {
+                        val uri = archivoRespaldo
+                        if (uri != null) onRestaurar(uri, contrasenaRespaldo.toCharArray())
+                        contrasenaRespaldo = ""
+                        archivoRespaldo = null
+                        mostrarDialogoRestauracion = false
+                    }
+                ) {
+                    if (restaurando) CircularProgressIndicator() else Text("Restaurar")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    mostrarDialogoRestauracion = false
+                    archivoRespaldo = null
+                    contrasenaRespaldo = ""
+                    errorRespaldo = null
+                }) { Text("Cancelar") }
+            }
         )
     }
 }

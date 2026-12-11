@@ -257,10 +257,12 @@ class MainActivity : ComponentActivity() {
                     } else {
                         PantallaLogin(
                             cargando = cargando,
+                            restaurando = procesandoRespaldo,
                             mensaje = mensaje,
                             mensajeEsExito = mensajeEsExito,
                             modifier = Modifier.padding(innerPadding),
                             onIngresar = ::iniciarSesion,
+                            onRestaurar = ::restaurarRespaldo,
                             onMostrarRegistro = {
                                 modoRegistro = true
                                 mensaje = null
@@ -1098,6 +1100,35 @@ class MainActivity : ComponentActivity() {
             } else {
                 mensajeRespaldo = "No se pudo crear la copia: $resultado"
                 errorRespaldo = true
+            }
+        }
+    }
+
+    private fun restaurarRespaldo(origen: Uri, contrasena: CharArray) {
+        if (procesandoRespaldo || nombreSocio != null) {
+            contrasena.fill('\u0000')
+            return
+        }
+        procesandoRespaldo = true
+        mensaje = "Validando y restaurando la copia…"
+        mensajeEsExito = false
+        lifecycleScope.launch {
+            val resultado = try {
+                withContext(Dispatchers.IO) {
+                    RespaldoDatosManager.importar(applicationContext, origen, contrasena)
+                }
+                null
+            } catch (exception: Exception) {
+                contrasena.fill('\u0000')
+                exception.message ?: "Error inesperado"
+            }
+            procesandoRespaldo = false
+            if (resultado == null) {
+                mensaje = "Copia restaurada. Ya puedes iniciar sesión."
+                mensajeEsExito = true
+            } else {
+                mensaje = "No se pudo restaurar la copia: $resultado"
+                mensajeEsExito = false
             }
         }
     }

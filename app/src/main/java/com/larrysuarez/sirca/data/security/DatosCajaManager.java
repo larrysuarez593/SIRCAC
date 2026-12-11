@@ -41,6 +41,17 @@ public final class DatosCajaManager implements RepositorioDatosCaja {
 
     @Override
     public synchronized boolean guardarSiNoExiste(DatosCaja datos) {
+        return guardar(datos, true);
+    }
+
+    /** Restaura datos previamente validados desde una copia protegida. */
+    public synchronized void restaurar(DatosCaja datos) {
+        if (!guardar(datos, false)) {
+            throw new IllegalStateException("No se pudieron restaurar los datos de la caja");
+        }
+    }
+
+    private boolean guardar(DatosCaja datos, boolean soloSiNoExiste) {
         if (datos == null) {
             throw new IllegalArgumentException("datos no puede ser null");
         }
@@ -53,6 +64,8 @@ public final class DatosCajaManager implements RepositorioDatosCaja {
         } catch (JSONException exception) {
             throw new IllegalStateException("No se pudieron serializar los datos de la caja", exception);
         }
-        return almacen.guardarSiAusente(IDENTIFICADOR, json.toString());
+        if (soloSiNoExiste) return almacen.guardarSiAusente(IDENTIFICADOR, json.toString());
+        almacen.guardar(IDENTIFICADOR, json.toString());
+        return true;
     }
 }
