@@ -53,11 +53,14 @@ public final class RepositorioMovimientosCajaRoom implements RepositorioMovimien
 
     @Override
     public AutoCloseable observarLiquidezCaja(
-            String nombreCaja, Executor ejecutor, ObservadorLiquidezCaja observador
+            String nombreCaja,
+            Executor ejecutorConsulta,
+            Executor ejecutorNotificacion,
+            ObservadorLiquidezCaja observador
     ) {
         String caja = validarTexto(nombreCaja, "nombreCaja");
-        if (ejecutor == null || observador == null) {
-            throw new IllegalArgumentException("El ejecutor y el observador son obligatorios");
+        if (ejecutorConsulta == null || ejecutorNotificacion == null || observador == null) {
+            throw new IllegalArgumentException("Los ejecutores y el observador son obligatorios");
         }
 
         AtomicBoolean activo = new AtomicBoolean(true);
@@ -65,11 +68,12 @@ public final class RepositorioMovimientosCajaRoom implements RepositorioMovimien
                 new InvalidationTracker.Observer("movimientos_caja") {
                     @Override
                     public void onInvalidated(Set<String> tablas) {
-                        publicarSaldo(caja, ejecutor, observador, activo);
+                        publicarSaldo(caja, ejecutorConsulta, ejecutorNotificacion,
+                                observador, activo);
                     }
                 };
         baseDatos.getInvalidationTracker().addObserver(invalidationObserver);
-        publicarSaldo(caja, ejecutor, observador, activo);
+        publicarSaldo(caja, ejecutorConsulta, ejecutorNotificacion, observador, activo);
 
         return () -> {
             activo.set(false);
@@ -79,19 +83,29 @@ public final class RepositorioMovimientosCajaRoom implements RepositorioMovimien
 
     private void publicarSaldo(
             String caja,
-            Executor ejecutor,
+            Executor ejecutorConsulta,
+            Executor ejecutorNotificacion,
             ObservadorLiquidezCaja observador,
             AtomicBoolean activo
     ) {
-        ejecutor.execute(() -> {
+        ejecutorConsulta.execute(() -> {
             if (!activo.get()) {
                 return;
             }
             try {
-                observador.alActualizar(calcularLiquidezCaja(caja));
+                Dinero saldo = calcularLiquidezCaja(caja);
+                ejecutorNotificacion.execute(() -> {
+                    if (activo.get()) {
+                        observador.alActualizar(saldo);
+                    }
+                });
             } catch (RuntimeException error) {
                 if (activo.get()) {
-                    observador.alError(error);
+                    ejecutorNotificacion.execute(() -> {
+                        if (activo.get()) {
+                            observador.alError(error);
+                        }
+                    });
                 }
             }
         });

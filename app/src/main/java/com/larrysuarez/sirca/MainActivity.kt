@@ -1,37 +1,33 @@
 package com.larrysuarez.sirca
 
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.os.SystemClock
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.lifecycleScope
 import com.larrysuarez.sirca.domain.security.AutenticarSocioUseCase
 import com.larrysuarez.sirca.domain.model.DatosCaja
+import com.larrysuarez.sirca.domain.model.MovimientoCaja
+import com.larrysuarez.sirca.domain.model.RepositorioMovimientosCaja
+import com.larrysuarez.sirca.core.util.Dinero
 import com.larrysuarez.sirca.ui.theme.SIRCATheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.util.concurrent.Executor
+import java.util.concurrent.Executors
 
 class MainActivity : ComponentActivity() {
 
@@ -41,7 +37,17 @@ class MainActivity : ComponentActivity() {
     private var mensaje by mutableStateOf<String?>(null)
     private var modoRegistro by mutableStateOf(false)
     private var mensajeEsExito by mutableStateOf(false)
+    private var saldoCaja by mutableStateOf<String?>(null)
+    private var movimientos by mutableStateOf<List<MovimientoCaja>>(emptyList())
+    private var errorCaja by mutableStateOf<String?>(null)
     private var vigilanciaSesion: Job? = null
+    private var suscripcionLiquidez: AutoCloseable? = null
+    private var actividadDestruida = false
+    private val ejecutorConsultas = Executors.newSingleThreadExecutor()
+    private val handlerPrincipal = Handler(Looper.getMainLooper())
+    private val ejecutorPrincipal = Executor { tarea ->
+        handlerPrincipal.post(tarea)
+    }
 
     private val aplicacion: SIRCAApplication
         get() = application as SIRCAApplication
@@ -67,22 +73,15 @@ class MainActivity : ComponentActivity() {
                             onRegistrar = ::registrarCajaInicial
                         )
                     } else if (socio != null && caja != null) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(innerPadding)
-                                .padding(24.dp),
-                            verticalArrangement = Arrangement.Center,
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Text("Bienvenido, $socio", style = MaterialTheme.typography.headlineSmall)
-                            Spacer(Modifier.height(8.dp))
-                            Text(caja, style = MaterialTheme.typography.bodyLarge)
-                            Spacer(Modifier.height(24.dp))
-                            Button(onClick = ::cerrarSesion) {
-                                Text("Cerrar sesión")
-                            }
-                        }
+                        PantallaPrincipal(
+                            nombreSocio = socio,
+                            nombreCaja = caja,
+                            saldoCaja = saldoCaja,
+                            movimientos = movimientos,
+                            error = errorCaja,
+                            modifier = Modifier.padding(innerPadding),
+                            onCerrarSesion = ::cerrarSesion
+                        )
                     } else {
                         PantallaLogin(
                             cargando = cargando,
@@ -110,6 +109,13 @@ class MainActivity : ComponentActivity() {
             cerrarSesion()
             mensaje = "La sesión se cerró por inactividad. Ingresa de nuevo."
         }
+    }
+
+    override fun onDestroy() {
+        actividadDestruida = true
+        cerrarObservacionLiquidez()
+        ejecutorConsultas.shutdownNow()
+        super.onDestroy()
     }
 
     private fun iniciarSesion(dni: String, caja: String, pin: CharArray) {
@@ -144,6 +150,7 @@ class MainActivity : ComponentActivity() {
                 AutenticarSocioUseCase.TipoResultado.AUTENTICADO -> {
                     nombreSocio = resultado.nombreSocio
                     nombreCaja = resultado.nombreCaja
+                    observarCajaActiva(resultado.nombreCaja)
                     vigilarVencimientoSesion()
                 }
                 AutenticarSocioUseCase.TipoResultado.BLOQUEADO -> {
@@ -158,6 +165,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun cerrarSesion() {
+        cerrarObservacionLiquidez()
         vigilanciaSesion?.cancel()
         vigilanciaSesion = null
         aplicacion.gestorSesion.cerrar()
@@ -165,6 +173,9 @@ class MainActivity : ComponentActivity() {
         nombreCaja = null
         mensaje = null
         mensajeEsExito = false
+        saldoCaja = null
+        movimientos = emptyList()
+        errorCaja = null
     }
 
     private fun registrarCajaInicial(
@@ -220,6 +231,59 @@ class MainActivity : ComponentActivity() {
                     break
                 }
             }
+        }
+    }
+
+    private fun observarCajaActiva(caja: String) {
+        cerrarObservacionLiquidez()
+        saldoCaja = null
+        movimientos = emptyList()
+        errorCaja = null
+        suscripcionLiquidez = aplicacion.repositorioMovimientosCaja.observarLiquidezCaja(
+            caja,
+            ejecutorConsultas,
+            ejecutorPrincipal,
+            object : RepositorioMovimientosCaja.ObservadorLiquidezCaja {
+                override fun alActualizar(saldo: Dinero) {
+                    if (actividadDestruida || nombreCaja != caja || nombreSocio == null) return
+                    saldoCaja = saldo.toString()
+                    cargarHistorialCaja(caja)
+                }
+
+                override fun alError(error: RuntimeException) {
+                    if (!actividadDestruida && nombreCaja == caja && nombreSocio != null) {
+                        errorCaja = "No se pudo actualizar la información de caja."
+                    }
+                }
+            }
+        )
+    }
+
+    private fun cargarHistorialCaja(caja: String) {
+        ejecutorConsultas.execute {
+            val resultado = try {
+                Pair(aplicacion.repositorioMovimientosCaja.listarPorCaja(caja, 30), null)
+            } catch (error: RuntimeException) {
+                Pair(emptyList<MovimientoCaja>(), error)
+            }
+            ejecutorPrincipal.execute {
+                if (!actividadDestruida && nombreCaja == caja && nombreSocio != null) {
+                    movimientos = resultado.first
+                    if (resultado.second != null) {
+                        errorCaja = "No se pudo cargar el historial de movimientos."
+                    }
+                }
+            }
+        }
+    }
+
+    private fun cerrarObservacionLiquidez() {
+        val suscripcion = suscripcionLiquidez ?: return
+        suscripcionLiquidez = null
+        try {
+            suscripcion.close()
+        } catch (error: Exception) {
+            errorCaja = "No se pudo cerrar la actualización de caja."
         }
     }
 }

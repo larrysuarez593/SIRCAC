@@ -23,8 +23,14 @@ public interface RepositorioMovimientosCaja {
     /** Calcula el efectivo neto de la caja con aritmética decimal exacta. */
     Dinero calcularLiquidezCaja(String nombreCaja);
 
-    /** Observa el saldo desde un ejecutor de fondo; el llamador debe cerrar la suscripción. */
+    /**
+     * Consulta desde un ejecutor de fondo y notifica desde el ejecutor de UI.
+     * El llamador debe cerrar la suscripción al salir de la pantalla.
+     */
     AutoCloseable observarLiquidezCaja(
-            String nombreCaja, Executor ejecutor, ObservadorLiquidezCaja observador
+            String nombreCaja,
+            Executor ejecutorConsulta,
+            Executor ejecutorNotificacion,
+            ObservadorLiquidezCaja observador
     );
 }
