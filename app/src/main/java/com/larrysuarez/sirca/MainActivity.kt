@@ -1,5 +1,6 @@
 package com.larrysuarez.sirca
 
+import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -27,6 +28,7 @@ import com.larrysuarez.sirca.domain.security.Cargo
 import com.larrysuarez.sirca.domain.model.RepositorioMovimientosCaja
 import com.larrysuarez.sirca.domain.security.Permiso
 import com.larrysuarez.sirca.domain.security.PoliticaDeAcceso
+import com.larrysuarez.sirca.data.local.RespaldoDatosManager
 import com.larrysuarez.sirca.core.util.Dinero
 import com.larrysuarez.sirca.ui.theme.SIRCATheme
 import kotlinx.coroutines.Dispatchers
@@ -110,6 +112,10 @@ class MainActivity : ComponentActivity() {
     private var procesandoSocio by mutableStateOf(false)
     private var mensajeGestionSocios by mutableStateOf<String?>(null)
     private var errorGestionSocios by mutableStateOf(false)
+    private var puedeRespaldarDatos by mutableStateOf(false)
+    private var procesandoRespaldo by mutableStateOf(false)
+    private var mensajeRespaldo by mutableStateOf<String?>(null)
+    private var errorRespaldo by mutableStateOf(false)
     private var movimientos by mutableStateOf<List<MovimientoCaja>>(emptyList())
     private var ultimoReciboGenerado by mutableStateOf<ReciboPago?>(null)
     private var ultimoPdfReciboGenerado by mutableStateOf<File?>(null)
@@ -237,6 +243,11 @@ class MainActivity : ComponentActivity() {
                             onCompartirReciboWhatsApp = ::compartirReciboWhatsApp,
                             onExportarLibroDiarioCsv = ::exportarLibroDiarioCsv,
                             onGenerarPagarePdf = ::generarPagarePdf,
+                            puedeRespaldarDatos = puedeRespaldarDatos,
+                            procesandoRespaldo = procesandoRespaldo,
+                            mensajeRespaldo = mensajeRespaldo,
+                            errorRespaldo = errorRespaldo,
+                            onExportarRespaldo = ::exportarRespaldo,
                             error = errorCaja,
                             modifier = Modifier.padding(innerPadding),
                             onCerrarSesion = ::cerrarSesion
@@ -402,6 +413,10 @@ class MainActivity : ComponentActivity() {
         procesandoSocio = false
         mensajeGestionSocios = null
         errorGestionSocios = false
+        puedeRespaldarDatos = false
+        procesandoRespaldo = false
+        mensajeRespaldo = null
+        errorRespaldo = false
         movimientos = emptyList()
         errorCaja = null
         errorLiquidez = false
@@ -528,6 +543,9 @@ class MainActivity : ComponentActivity() {
         procesandoSocio = false
         mensajeGestionSocios = null
         errorGestionSocios = false
+        puedeRespaldarDatos = false
+        mensajeRespaldo = null
+        errorRespaldo = false
         movimientos = emptyList()
         errorCaja = null
         errorLiquidez = false
@@ -577,6 +595,7 @@ class MainActivity : ComponentActivity() {
             var nombresOperadores = emptyMap<String, String>()
             var errorArqueosLocal = false
             var puedeGestion = false
+            var puedeRespaldar = false
             var miembrosCaja = emptyList<Socio>()
             var cargosPermitidos = emptyList<Cargo>()
             var errorSociosLocal = false
@@ -616,6 +635,7 @@ class MainActivity : ComponentActivity() {
                 puedeDesembolsar = PoliticaDeAcceso.puede(cargo, Permiso.CUSTODIAR_EFECTIVO)
                 puedeArqueo = PoliticaDeAcceso.puede(cargo, Permiso.VER_REPORTES)
                 puedeGestion = PoliticaDeAcceso.puede(cargo, Permiso.GESTIONAR_SOCIOS)
+                puedeRespaldar = PoliticaDeAcceso.puede(cargo, Permiso.RESPALDAR_DATOS)
                 if (puedeGestion && cargo != null) {
                     cargosPermitidos = Cargo.values().filter {
                         PoliticaDeAcceso.puedeAsignarCargo(cargo, it)
@@ -626,6 +646,7 @@ class MainActivity : ComponentActivity() {
                 puedeAprobar = false
                 puedeValidar = false
                 puedeDesembolsar = false
+                puedeRespaldar = false
                 errores.add("No se pudieron verificar tus permisos.")
             }
             if (puedeGestion) {
@@ -739,6 +760,7 @@ class MainActivity : ComponentActivity() {
                     puedeCustodiar = puedeDesembolsar
                     puedeRegistrarArqueo = puedeArqueo
                     puedeGestionarSocios = puedeGestion
+                    puedeRespaldarDatos = puedeRespaldar
                     sociosCaja = miembrosCaja
                     cargosAsignables = cargosPermitidos
                     cargandoSociosCaja = false
@@ -1041,6 +1063,40 @@ class MainActivity : ComponentActivity() {
         val mapaNombres = sociosCaja.associate { it.id to it.nombre }
         val archivoCsv = ExportadorReportes.exportarMovimientosCsv(this, listaMovimientos, mapaNombres)
         ExportadorReportes.compartirArchivo(this, archivoCsv, "text/csv", "Compartir Libro Diario (CSV)")
+    }
+
+    private fun exportarRespaldo(destino: Uri, contrasena: CharArray) {
+        if (!puedeRespaldarDatos || procesandoRespaldo) {
+            contrasena.fill('\u0000')
+            return
+        }
+        procesandoRespaldo = true
+        mensajeRespaldo = "Creando copia cifrada…"
+        errorRespaldo = false
+        lifecycleScope.launch {
+            val resultado = try {
+                withContext(Dispatchers.IO) {
+                    RespaldoDatosManager.exportar(
+                        applicationContext,
+                        aplicacion.baseDatos,
+                        destino,
+                        contrasena
+                    )
+                }
+                null
+            } catch (exception: Exception) {
+                contrasena.fill('\u0000')
+                exception.message ?: "Error inesperado"
+            }
+            procesandoRespaldo = false
+            if (resultado == null) {
+                mensajeRespaldo = "Copia creada. Consérvala junto con su contraseña."
+                errorRespaldo = false
+            } else {
+                mensajeRespaldo = "No se pudo crear la copia: $resultado"
+                errorRespaldo = true
+            }
+        }
     }
 
     private fun generarPagarePdf(prestamoId: String) {
