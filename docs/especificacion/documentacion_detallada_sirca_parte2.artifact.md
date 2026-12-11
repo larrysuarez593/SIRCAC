@@ -231,5 +231,19 @@ $$\text{SaldoEsperado} = \text{SaldoInicial} + (\text{Aportes} + \text{PagosCuot
 #### Regla de Discrepancias:
 Si la diferencia entre el efectivo contado y el saldo esperado es distinta de cero ($|\text{Diferencia}| > 0.001$), la aplicación exige **obligatoriamente** el ingreso de un texto de observaciones para poder registrar el arqueo.
 
+## 2.8 Custodia de efectivo por directivos
+
+El efectivo de una caja puede estar físicamente bajo custodia del Presidente, Vicepresidente o Tesorero. La persona que registra una entrada o salida de efectivo debe ser quien recibe o entrega ese dinero; su identidad queda asociada al movimiento.
+
+- El saldo disponible de cada custodio se calcula con sus movimientos de caja, las transferencias que envió y las que confirmó recibir.
+- Al habilitar el control, cada custodio registra una sola vez el efectivo físico inicial que tiene. Esa apertura establece el saldo actual de referencia; movimientos anteriores quedan dentro de la apertura y solo los movimientos posteriores la afectan. La liquidez de caja se calcula desde la primera apertura registrada. Para evitar diferencias, la directiva debe registrar sus aperturas antes de continuar con los cobros y desembolsos. Los saldos de apertura no se editan luego.
+- Un custodio puede enviar efectivo a otro directivo de la misma caja. Al iniciar la transferencia, el monto deja de estar disponible para quien lo envía y queda **en tránsito**.
+- El saldo del destinatario aumenta solo cuando este confirma la recepción. La transferencia registra quién la inició, quién la confirmó y sus fechas.
+- El remitente puede cancelar una transferencia pendiente solo si el efectivo no fue entregado; al cancelarla, el monto vuelve a su saldo disponible.
+- El saldo total de la caja no cambia al transferir efectivo entre custodios. El efectivo en tránsito se muestra por separado hasta que se confirma o cancela.
+- Para desembolsar un préstamo, el custodio que registra el egreso debe tener saldo suficiente. Los cobros recibidos aumentan el saldo del custodio que los registra.
+
+La suma de los saldos disponibles de los custodios y del efectivo en tránsito debe coincidir con la liquidez contable de la caja.
+
 ---
 *Fin de la Parte 2. Continúa en la Parte 3: Matriz de Seguridad, Autorización RBAC, Hashing de PIN y Biometría.*

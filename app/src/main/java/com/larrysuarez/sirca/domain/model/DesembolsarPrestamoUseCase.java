@@ -7,7 +7,7 @@ import com.larrysuarez.sirca.domain.security.SesionAutenticada;
 import java.util.Objects;
 import java.util.Optional;
 
-/** Desembolsa un préstamo con permiso de Tesorería y registra el egreso contable. */
+/** Desembolsa un préstamo con permiso de custodia y registra el egreso contable. */
 public final class DesembolsarPrestamoUseCase {
 
     private final RepositorioPrestamos prestamos;
@@ -47,8 +47,8 @@ public final class DesembolsarPrestamoUseCase {
             throw new SecurityException("Se requiere una sesión autenticada para desembolsar");
         }
         Socio operador = socios.obtenerPorId(sesion.get().getSocioId())
-                .orElseThrow(() -> new SecurityException("El tesorero no existe o está inactivo"));
-        if (!operador.esActivo() || !operador.puede(Permiso.DESEMBOLSAR)) {
+                .orElseThrow(() -> new SecurityException("El custodio no existe o está inactivo"));
+        if (!operador.esActivo() || !operador.puede(Permiso.CUSTODIAR_EFECTIVO)) {
             throw new SecurityException("El cargo actual no permite desembolsar préstamos");
         }
 

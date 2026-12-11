@@ -27,6 +27,9 @@ public enum Permiso {
     /** Autorizar la entrega de efectivo de un crédito. */
     DESEMBOLSAR,
 
+    /** Custodiar efectivo de caja y transferirlo entre miembros de la directiva. */
+    CUSTODIAR_EFECTIVO,
+
     /** Consultar reportes financieros y arqueos. */
     VER_REPORTES
 }

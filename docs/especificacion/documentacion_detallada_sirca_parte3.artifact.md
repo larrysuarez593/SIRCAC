@@ -18,6 +18,7 @@ enum class Permiso {
     CONFIGURAR_CAJA,      // Editar datos institucionales (nombre, RTN, dirección)
     VALIDAR_EXPEDIENTE,   // Pasar préstamos a estado EN_PAPELEO o anularlos
     DESEMBOLSAR,          // Entregar efectivo de créditos aprobados
+    CUSTODIAR_EFECTIVO,   // Registrar pagos y transferir efectivo bajo custodia
     VER_REPORTES          // Generar reportes PDF/CSV y consultar arqueos
 }
 ```
@@ -26,14 +27,16 @@ enum class Permiso {
 
 | Cargo | Permisos Asignados | Explicación Operativa |
 | :--- | :--- | :--- |
-| **Presidente** | `operativos` + `VALIDAR_EXPEDIENTE` | Acceso operativo total, gestión de socios y revisión de expedientes de crédito. |
-| **Vicepresidente**| `operativos` + `VALIDAR_EXPEDIENTE` | Apoyo directivo completo y validación de expedientes para pase a papeleo. |
-| **Tesorero** | `operativos` + `DESEMBOLSAR` | Manejo del flujo físico de efectivo, entrega de créditos, cobro de cuotas y arqueos. |
+| **Presidente** | `operativos` + `VALIDAR_EXPEDIENTE` | Acceso operativo, custodia de efectivo y revisión de expedientes de crédito. |
+| **Vicepresidente**| `operativos` + `VALIDAR_EXPEDIENTE` | Custodia de efectivo, apoyo directivo y validación de expedientes. |
+| **Tesorero** | `operativos` + `DESEMBOLSAR` | Custodia y control de efectivo, desembolsos y cobro de cuotas. |
 | **Comité de Crédito**| `APROBAR_CREDITO` | Evaluación de solicitudes de préstamo (emisión de votos). |
 | **Comité de Fiscalización**| `VER_REPORTES` | Auditar estados financieros, arqueos de caja y movimientos contables. |
 | **Secretario / Socio Común**| *Ninguno administrativo* | Consulta exclusiva de su perfil personal, saldo propio e historial de créditos. |
 
-*Definición de `operativos`*: Conjunto integrado por (`GESTIONAR_SOCIOS`, `REGISTRAR_AHORROS`, `GESTIONAR_PRESTAMOS`, `RESPALDAR_DATOS`, `CONFIGURAR_CAJA`, `VER_REPORTES`).
+*Definición de `operativos`*: Conjunto integrado por (`GESTIONAR_SOCIOS`, `REGISTRAR_AHORROS`, `GESTIONAR_PRESTAMOS`, `RESPALDAR_DATOS`, `CONFIGURAR_CAJA`, `VER_REPORTES`, `CUSTODIAR_EFECTIVO`).
+
+El Presidente, Vicepresidente y Tesorero registran una sola vez el saldo físico inicial que tienen bajo su custodia. Los pagos y desembolsos quedan asociados al usuario que recibió o entregó el efectivo. Una transferencia reduce el saldo disponible del remitente y queda en tránsito; solo el destinatario puede confirmar su recepción. El remitente puede cancelarla mientras siga pendiente, si aún no entregó el efectivo.
 
 ### 3. Reglas de Asignación Jerárquica de Cargos
 Para evitar la auto-elevación no autorizada de privilegios, la asignación de roles se rige por `puedeAsignarCargo`:

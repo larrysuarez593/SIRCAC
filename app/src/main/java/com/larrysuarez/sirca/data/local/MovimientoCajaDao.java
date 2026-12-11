@@ -20,4 +20,16 @@ public interface MovimientoCajaDao {
     @Query("SELECT monto FROM movimientos_caja WHERE nombreCaja = :nombreCaja "
             + "AND eliminado = 0")
     List<String> listarMontosActivosPorCaja(String nombreCaja);
+
+    @Query("SELECT monto FROM movimientos_caja WHERE nombreCaja = :nombreCaja "
+            + "AND registradoPor = :socioId AND eliminado = 0")
+    List<String> listarMontosRegistradosPorCustodio(String nombreCaja, String socioId);
+
+    @Query("SELECT monto FROM movimientos_caja WHERE nombreCaja = :nombreCaja "
+            + "AND registradoPor = :socioId AND fecha >= :desdeMillis AND eliminado = 0")
+    List<String> listarMontosRegistradosDesde(String nombreCaja, String socioId, long desdeMillis);
+
+    @Query("SELECT monto FROM movimientos_caja WHERE nombreCaja = :nombreCaja "
+            + "AND fecha >= :desdeMillis AND eliminado = 0")
+    List<String> listarMontosActivosDesde(String nombreCaja, long desdeMillis);
 }

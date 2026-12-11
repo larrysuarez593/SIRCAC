@@ -43,7 +43,7 @@ Combina en tiempo real métricas de múltiples fuentes:
 
 ### 2. Gestión de Créditos (`PrestamosViewModel.kt`)
 Orquesta la lógica del ciclo de vida de los préstamos:
-- **Exigencia de PIN por Monto Elevado**: Si un cobro o abono iguala o supera el umbral (`L 5,000.00`), el caso de uso exige confirmar nuevamente el PIN del Tesorero autenticado antes de invocar la transacción en Room.
+- **Exigencia de PIN por Monto Elevado**: Si un cobro o abono iguala o supera el umbral (`L 5,000.00`), el caso de uso exige confirmar nuevamente el PIN del custodio autenticado antes de invocar la transacción en Room.
 - **Consulta personal de créditos**: El socio puede revisar sus solicitudes y préstamos, su estado, el monto solicitado y el saldo pendiente cuando el crédito fue desembolsado.
 - **Registro de solicitudes**: Los cargos con permiso `GESTIONAR_PRESTAMOS` pueden registrar una solicitud para el socio autenticado, indicando monto y plazo en meses. El caso de uso valida el permiso antes de persistirla.
 - **Bandeja del Comité de Crédito**: Los miembros con permiso `APROBAR_CREDITO` consultan las solicitudes pendientes, identifican al socio titular y emiten un voto con el monto propuesto. La interfaz muestra los votos recibidos y evita ofrecer el voto cuando el miembro actual ya participó; el dominio aplica el quórum de dos miembros distintos.

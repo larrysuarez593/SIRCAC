@@ -1,0 +1,28 @@
+package com.larrysuarez.sirca.domain.model;
+
+import com.larrysuarez.sirca.core.util.Dinero;
+
+import java.util.List;
+import java.util.Optional;
+
+/** Consulta saldos individuales y registra traspasos de efectivo entre directivos. */
+public interface RepositorioCustodiaEfectivo {
+
+    Dinero calcularSaldoDisponible(String nombreCaja, String socioId);
+
+    Dinero calcularEfectivoEnTransito(String nombreCaja);
+
+    boolean tieneSaldoApertura(String nombreCaja, String socioId);
+
+    void registrarSaldoApertura(String nombreCaja, String socioId, Dinero monto, long fechaMillis);
+
+    List<TransferenciaEfectivo> listarPorCustodio(String nombreCaja, String socioId);
+
+    Optional<TransferenciaEfectivo> obtenerPorId(String transferenciaId);
+
+    void iniciar(TransferenciaEfectivo transferencia);
+
+    TransferenciaEfectivo confirmarRecepcion(String transferenciaId, String socioId, long ahoraMillis);
+
+    TransferenciaEfectivo cancelar(String transferenciaId, String socioId, long ahoraMillis);
+}

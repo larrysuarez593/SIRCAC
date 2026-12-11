@@ -5,6 +5,7 @@ import com.larrysuarez.sirca.data.local.AppDatabase
 import com.larrysuarez.sirca.data.local.RepositorioMovimientosCajaRoom
 import com.larrysuarez.sirca.data.local.RepositorioPrestamosRoom
 import com.larrysuarez.sirca.data.local.RepositorioSociosRoom
+import com.larrysuarez.sirca.data.local.RepositorioCustodiaEfectivoRoom
 import com.larrysuarez.sirca.data.security.AlmacenIntentosPinCifrado
 import com.larrysuarez.sirca.data.security.DatosCajaManager
 import com.larrysuarez.sirca.data.security.RepositorioCredencialesPinCifrado
@@ -21,6 +22,7 @@ import com.larrysuarez.sirca.domain.model.PasarPrestamoAPapeleoUseCase
 import com.larrysuarez.sirca.domain.model.DesembolsarPrestamoUseCase
 import com.larrysuarez.sirca.domain.model.RegistrarPagoPrestamoUseCase
 import com.larrysuarez.sirca.domain.model.RechazarPrestamoUseCase
+import com.larrysuarez.sirca.domain.model.GestionarCustodiaEfectivoUseCase
 import com.larrysuarez.sirca.domain.model.RepositorioMovimientosCaja
 import com.larrysuarez.sirca.domain.model.RepositorioDatosCaja
 import com.larrysuarez.sirca.domain.model.RegistrarCajaInicialUseCase
@@ -59,6 +61,14 @@ class SIRCAApplication : Application() {
     /** Repositorio de historial de movimientos para caja y préstamo. */
     val repositorioMovimientosCaja: RepositorioMovimientosCaja by lazy {
         RepositorioMovimientosCajaRoom(baseDatos)
+    }
+
+    val repositorioCustodiaEfectivo: RepositorioCustodiaEfectivoRoom by lazy {
+        RepositorioCustodiaEfectivoRoom(baseDatos)
+    }
+
+    val gestionarCustodiaEfectivoUseCase: GestionarCustodiaEfectivoUseCase by lazy {
+        GestionarCustodiaEfectivoUseCase(repositorioCustodiaEfectivo, repositorioSocios, gestorSesion)
     }
 
     /** Se comparte el mismo limitador entre las pantallas que autentican socios. */

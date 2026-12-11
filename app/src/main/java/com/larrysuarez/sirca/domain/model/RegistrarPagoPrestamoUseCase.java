@@ -17,7 +17,7 @@ import java.util.Optional;
 /** Cobra una cuota, distribuye el pago y registra el ingreso en caja atómicamente. */
 public final class RegistrarPagoPrestamoUseCase {
 
-    /** Pago mínimo que exige confirmar nuevamente el PIN del tesorero activo. */
+    /** Pago mínimo que exige confirmar nuevamente el PIN del custodio activo. */
     public static final Dinero PIN_PAGO_MINIMO = Dinero.de("5000.00");
 
     private final RepositorioPrestamos prestamos;
@@ -43,7 +43,7 @@ public final class RegistrarPagoPrestamoUseCase {
         this.imputador = Objects.requireNonNull(imputador, "imputador no puede ser null");
     }
 
-    /** Registra un pago de Tesorería, sin aceptar importes que excedan la deuda actual. */
+    /** Registra un pago recibido por el custodio, sin aceptar importes que excedan la deuda. */
     public synchronized ResultadoPago ejecutar(
             String prestamoId,
             Dinero montoRecibido,
@@ -65,8 +65,8 @@ public final class RegistrarPagoPrestamoUseCase {
                 throw new SecurityException("Se requiere una sesión autenticada para registrar pagos");
             }
             Socio operador = socios.obtenerPorId(sesion.get().getSocioId())
-                    .orElseThrow(() -> new SecurityException("El tesorero no existe o está inactivo"));
-            if (!operador.esActivo() || !operador.puede(Permiso.DESEMBOLSAR)) {
+                    .orElseThrow(() -> new SecurityException("El custodio no existe o está inactivo"));
+            if (!operador.esActivo() || !operador.puede(Permiso.CUSTODIAR_EFECTIVO)) {
                 throw new SecurityException("El cargo actual no permite cobrar cuotas");
             }
 

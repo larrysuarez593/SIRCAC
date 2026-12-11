@@ -20,6 +20,7 @@ import com.larrysuarez.sirca.domain.model.DatosCaja
 import com.larrysuarez.sirca.domain.model.EstadoPrestamo
 import com.larrysuarez.sirca.domain.model.MovimientoCaja
 import com.larrysuarez.sirca.domain.model.Prestamo
+import com.larrysuarez.sirca.domain.model.TransferenciaEfectivo
 import com.larrysuarez.sirca.domain.model.RepositorioMovimientosCaja
 import com.larrysuarez.sirca.domain.security.Permiso
 import com.larrysuarez.sirca.domain.security.PoliticaDeAcceso
@@ -81,6 +82,16 @@ class MainActivity : ComponentActivity() {
     private var cargandoPagoPrestamoId by mutableStateOf<String?>(null)
     private var mensajePagoPrestamo by mutableStateOf<String?>(null)
     private var errorPagoPrestamo by mutableStateOf(false)
+    private var saldoCustodia by mutableStateOf<String?>(null)
+    private var efectivoEnTransito by mutableStateOf<String?>(null)
+    private var transferenciasCustodia by mutableStateOf<List<TransferenciaEfectivo>>(emptyList())
+    private var nombresCustodios by mutableStateOf<Map<String, String>>(emptyMap())
+    private var custodiosActivos by mutableStateOf<List<Pair<String, String>>>(emptyList())
+    private var puedeCustodiar by mutableStateOf(false)
+    private var tieneSaldoApertura by mutableStateOf(false)
+    private var mensajeCustodia by mutableStateOf<String?>(null)
+    private var errorCustodia by mutableStateOf(false)
+    private var procesandoCustodia by mutableStateOf(false)
     private var movimientos by mutableStateOf<List<MovimientoCaja>>(emptyList())
     private var socioIdActivo: String? = null
     private var errorCaja by mutableStateOf<String?>(null)
@@ -168,6 +179,20 @@ class MainActivity : ComponentActivity() {
                             mensajePagoPrestamo = mensajePagoPrestamo,
                             errorPagoPrestamo = errorPagoPrestamo,
                             onRegistrarPago = ::registrarPagoPrestamo,
+                            puedeCustodiar = puedeCustodiar,
+                            tieneSaldoApertura = tieneSaldoApertura,
+                            saldoCustodia = saldoCustodia,
+                            efectivoEnTransito = efectivoEnTransito,
+                            transferenciasCustodia = transferenciasCustodia,
+                            nombresCustodios = nombresCustodios,
+                            custodiosActivos = custodiosActivos,
+                            mensajeCustodia = mensajeCustodia,
+                            errorCustodia = errorCustodia,
+                            procesandoCustodia = procesandoCustodia,
+                            onIniciarTransferencia = ::iniciarTransferenciaEfectivo,
+                            onRegistrarSaldoApertura = ::registrarSaldoAperturaEfectivo,
+                            onConfirmarTransferencia = ::confirmarTransferenciaEfectivo,
+                            onCancelarTransferencia = ::cancelarTransferenciaEfectivo,
                             movimientos = movimientos,
                             error = errorCaja,
                             modifier = Modifier.padding(innerPadding),
@@ -310,6 +335,16 @@ class MainActivity : ComponentActivity() {
         cargandoPagoPrestamoId = null
         mensajePagoPrestamo = null
         errorPagoPrestamo = false
+        saldoCustodia = null
+        efectivoEnTransito = null
+        transferenciasCustodia = emptyList()
+        nombresCustodios = emptyMap()
+        custodiosActivos = emptyList()
+        puedeCustodiar = false
+        tieneSaldoApertura = false
+        mensajeCustodia = null
+        errorCustodia = false
+        procesandoCustodia = false
         movimientos = emptyList()
         errorCaja = null
         errorLiquidez = false
@@ -412,6 +447,16 @@ class MainActivity : ComponentActivity() {
         cargandoPagoPrestamoId = null
         mensajePagoPrestamo = null
         errorPagoPrestamo = false
+        saldoCustodia = null
+        efectivoEnTransito = null
+        transferenciasCustodia = emptyList()
+        nombresCustodios = emptyMap()
+        custodiosActivos = emptyList()
+        puedeCustodiar = false
+        tieneSaldoApertura = false
+        mensajeCustodia = null
+        errorCustodia = false
+        procesandoCustodia = false
         movimientos = emptyList()
         errorCaja = null
         errorLiquidez = false
@@ -449,6 +494,13 @@ class MainActivity : ComponentActivity() {
             var puedeAprobar = false
             var puedeValidar = false
             var puedeDesembolsar = false
+            var saldoDeCustodia: String? = null
+            var enTransito: String? = null
+            var historialCustodia = emptyList<TransferenciaEfectivo>()
+            var custodios = emptyList<Pair<String, String>>()
+            var nombresCustodiosCaja = emptyMap<String, String>()
+            var aperturaRegistrada = false
+            var errorCustodiaLocal = false
             var solicitudesPorAprobar = emptyList<Prestamo>()
             var errorSolicitudes = false
             var prestamosAprobados = emptyList<Prestamo>()
@@ -482,13 +534,31 @@ class MainActivity : ComponentActivity() {
                 puedeSolicitar = PoliticaDeAcceso.puede(cargo, Permiso.GESTIONAR_PRESTAMOS)
                 puedeAprobar = PoliticaDeAcceso.puede(cargo, Permiso.APROBAR_CREDITO)
                 puedeValidar = PoliticaDeAcceso.puede(cargo, Permiso.VALIDAR_EXPEDIENTE)
-                puedeDesembolsar = PoliticaDeAcceso.puede(cargo, Permiso.DESEMBOLSAR)
+                puedeDesembolsar = PoliticaDeAcceso.puede(cargo, Permiso.CUSTODIAR_EFECTIVO)
             } catch (exception: RuntimeException) {
                 puedeSolicitar = false
                 puedeAprobar = false
                 puedeValidar = false
                 puedeDesembolsar = false
                 errores.add("No se pudieron verificar tus permisos.")
+            }
+            if (puedeDesembolsar) {
+                try {
+                    aperturaRegistrada = aplicacion.repositorioCustodiaEfectivo
+                        .tieneSaldoApertura(caja, socioId)
+                    saldoDeCustodia = aplicacion.repositorioCustodiaEfectivo
+                        .calcularSaldoDisponible(caja, socioId).toString()
+                    enTransito = aplicacion.repositorioCustodiaEfectivo
+                        .calcularEfectivoEnTransito(caja).toString()
+                    historialCustodia = aplicacion.repositorioCustodiaEfectivo
+                        .listarPorCustodio(caja, socioId)
+                    val activos = aplicacion.repositorioSocios.listarCustodiosActivosPorCaja(caja)
+                    custodios = activos.filter { it.id != socioId }.map { it.id to it.nombre }
+                    nombresCustodiosCaja = activos.associate { it.id to it.nombre }
+                } catch (exception: RuntimeException) {
+                    errorCustodiaLocal = true
+                    errores.add("No se pudo cargar la custodia de efectivo.")
+                }
             }
             if (puedeAprobar || puedeValidar || puedeDesembolsar) {
                 try {
@@ -560,6 +630,7 @@ class MainActivity : ComponentActivity() {
                     puedeAprobarPrestamos = puedeAprobar
                     puedeValidarExpedientes = puedeValidar
                     puedeDesembolsarPrestamos = puedeDesembolsar
+                    puedeCustodiar = puedeDesembolsar
                     solicitudesPendientes = solicitudesPorAprobar
                     nombresSociosPorPrestamo = nombresSocios
                     cargandoSolicitudesPendientes = false
@@ -571,6 +642,18 @@ class MainActivity : ComponentActivity() {
                     cargandoPrestamosEnPapeleo = false
                     errorPrestamosEnPapeleo = errorDesembolsos
                     prestamosParaCobro = prestamosDesembolsados
+                    saldoCustodia = saldoDeCustodia
+                    efectivoEnTransito = enTransito
+                    transferenciasCustodia = historialCustodia
+                    custodiosActivos = custodios
+                    tieneSaldoApertura = puedeDesembolsar && aperturaRegistrada
+                    nombresCustodios = nombresCustodiosCaja
+                    if (errorCustodiaLocal) {
+                        mensajeCustodia = "No se pudo consultar el saldo de custodia."
+                        errorCustodia = true
+                    } else if (!procesandoCustodia) {
+                        errorCustodia = false
+                    }
                     cargandoPrestamosParaCobro = false
                     errorPrestamosParaCobro = errorPagos
                     if (errorLiquidez) {
@@ -784,6 +867,77 @@ class MainActivity : ComponentActivity() {
                     else -> "No se pudo registrar el pago. Intenta de nuevo."
                 }
                 errorPagoPrestamo = true
+            }
+        }
+    }
+
+    private fun iniciarTransferenciaEfectivo(destinatarioId: String, montoTexto: String) {
+        ejecutarAccionCustodia {
+            aplicacion.gestionarCustodiaEfectivoUseCase.iniciar(
+                destinatarioId,
+                Dinero.de(montoTexto.trim().replace(',', '.')),
+                System.currentTimeMillis(),
+                SystemClock.elapsedRealtime()
+            )
+            "Transferencia enviada. El receptor debe confirmar el efectivo."
+        }
+    }
+
+    private fun registrarSaldoAperturaEfectivo(montoTexto: String) {
+        ejecutarAccionCustodia {
+            aplicacion.gestionarCustodiaEfectivoUseCase.registrarSaldoApertura(
+                Dinero.de(montoTexto.trim().replace(',', '.')),
+                System.currentTimeMillis(),
+                SystemClock.elapsedRealtime()
+            )
+            "Saldo físico inicial registrado en caja."
+        }
+    }
+
+    private fun confirmarTransferenciaEfectivo(transferenciaId: String) {
+        ejecutarAccionCustodia {
+            aplicacion.gestionarCustodiaEfectivoUseCase.confirmar(
+                transferenciaId, System.currentTimeMillis(), SystemClock.elapsedRealtime()
+            )
+            "Recepción confirmada. El saldo ya está en tu custodia."
+        }
+    }
+
+    private fun cancelarTransferenciaEfectivo(transferenciaId: String) {
+        ejecutarAccionCustodia {
+            aplicacion.gestionarCustodiaEfectivoUseCase.cancelar(
+                transferenciaId, System.currentTimeMillis(), SystemClock.elapsedRealtime()
+            )
+            "Transferencia cancelada. El saldo volvió a tu custodia."
+        }
+    }
+
+    private fun ejecutarAccionCustodia(accion: () -> String) {
+        if (procesandoCustodia || !puedeCustodiar) return
+        val socioId = socioIdActivo ?: return
+        val caja = nombreCaja ?: return
+        procesandoCustodia = true
+        mensajeCustodia = null
+        errorCustodia = false
+        lifecycleScope.launch {
+            var respuesta: String? = null
+            val error = try {
+                respuesta = withContext(Dispatchers.IO) { accion() }
+                null
+            } catch (exception: RuntimeException) { exception }
+            if (socioIdActivo != socioId || nombreCaja != caja) return@launch
+            procesandoCustodia = false
+            if (error == null) {
+                mensajeCustodia = respuesta
+                cargarDatosCaja(caja, socioId)
+            } else {
+                mensajeCustodia = when (error) {
+                    is SecurityException -> "La sesión o el cargo ya no permiten esta operación."
+                    is IllegalArgumentException -> "Ingresa un monto válido y un custodio de la misma caja."
+                    is IllegalStateException -> error.message ?: "No se pudo completar la operación."
+                    else -> "No se pudo completar la operación de custodia."
+                }
+                errorCustodia = true
             }
         }
     }

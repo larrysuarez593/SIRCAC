@@ -17,7 +17,8 @@ public final class PoliticaDeAcceso {
             Permiso.GESTIONAR_PRESTAMOS,
             Permiso.RESPALDAR_DATOS,
             Permiso.CONFIGURAR_CAJA,
-            Permiso.VER_REPORTES
+            Permiso.VER_REPORTES,
+            Permiso.CUSTODIAR_EFECTIVO
     ));
 
     /** No se instancia: la política solo ofrece decisiones estáticas. */

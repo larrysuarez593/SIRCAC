@@ -5,6 +5,7 @@ import androidx.room.Insert;
 import androidx.room.OnConflictStrategy;
 import androidx.room.Query;
 import androidx.room.Update;
+import java.util.List;
 
 /** Consultas locales para perfiles de socios y sus cargos activos. */
 @Dao
@@ -31,6 +32,11 @@ public interface SocioDao {
     /** Devuelve el cargo solo para miembros activos y no eliminados. */
     @Query("SELECT cargo FROM socios WHERE id = :socioId AND activo = 1 AND eliminado = 0 LIMIT 1")
     String obtenerCargoActivo(String socioId);
+
+    @Query("SELECT * FROM socios WHERE nombreCaja = :nombreCaja COLLATE NOCASE "
+            + "AND activo = 1 AND eliminado = 0 AND cargo IN ('PRESIDENTE', 'VICEPRESIDENTE', 'TESORERO') "
+            + "ORDER BY nombre COLLATE NOCASE")
+    List<SocioEntity> listarCustodiosActivos(String nombreCaja);
 
     /** Inserta sin sobrescribir una fila que ya tenga ese ID o DNI en la caja. */
     @Insert(onConflict = OnConflictStrategy.ABORT)

@@ -7,6 +7,8 @@ import com.larrysuarez.sirca.domain.model.Socio;
 import com.larrysuarez.sirca.domain.security.Cargo;
 
 import java.util.Optional;
+import java.util.ArrayList;
+import java.util.List;
 
 /** Implementa el catálogo de socios y cargos activos con Room. */
 public final class RepositorioSociosRoom implements RepositorioSocios {
@@ -55,6 +57,14 @@ public final class RepositorioSociosRoom implements RepositorioSocios {
             // Un valor alterado nunca se convierte en un cargo con permisos.
             throw new IllegalStateException("El cargo almacenado para el socio no es válido", exception);
         }
+    }
+
+    @Override
+    public List<Socio> listarCustodiosActivosPorCaja(String nombreCaja) {
+        List<SocioEntity> filas = dao.listarCustodiosActivos(validarTexto(nombreCaja, "nombreCaja"));
+        List<Socio> custodios = new ArrayList<>(filas.size());
+        for (SocioEntity fila : filas) custodios.add(SocioMapper.aDominio(fila));
+        return custodios;
     }
 
     @Override

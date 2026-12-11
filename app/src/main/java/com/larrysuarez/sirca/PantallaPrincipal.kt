@@ -35,6 +35,7 @@ import com.larrysuarez.sirca.domain.model.EstadoPrestamo
 import com.larrysuarez.sirca.domain.model.Prestamo
 import com.larrysuarez.sirca.domain.model.VotoAprobacionPrestamo
 import com.larrysuarez.sirca.domain.model.RegistrarPagoPrestamoUseCase
+import com.larrysuarez.sirca.domain.model.TransferenciaEfectivo
 import com.larrysuarez.sirca.core.util.Dinero
 import java.text.DateFormat
 import java.util.Calendar
@@ -91,6 +92,20 @@ fun PantallaPrincipal(
     mensajePagoPrestamo: String?,
     errorPagoPrestamo: Boolean,
     onRegistrarPago: (String, String, String) -> Unit,
+    puedeCustodiar: Boolean,
+    tieneSaldoApertura: Boolean,
+    saldoCustodia: String?,
+    efectivoEnTransito: String?,
+    transferenciasCustodia: List<TransferenciaEfectivo>,
+    nombresCustodios: Map<String, String>,
+    custodiosActivos: List<Pair<String, String>>,
+    mensajeCustodia: String?,
+    errorCustodia: Boolean,
+    procesandoCustodia: Boolean,
+    onIniciarTransferencia: (String, String) -> Unit,
+    onRegistrarSaldoApertura: (String) -> Unit,
+    onConfirmarTransferencia: (String) -> Unit,
+    onCancelarTransferencia: (String) -> Unit,
     movimientos: List<MovimientoCaja>,
     error: String?,
     modifier: Modifier = Modifier,
@@ -136,6 +151,27 @@ fun PantallaPrincipal(
                         )
                     }
                 }
+            }
+        }
+
+        if (puedeCustodiar) {
+            item {
+                TarjetaCustodiaEfectivo(
+                    socioId = socioIdActivo.orEmpty(),
+                    tieneSaldoApertura = tieneSaldoApertura,
+                    saldo = saldoCustodia,
+                    enTransito = efectivoEnTransito,
+                    transferencias = transferenciasCustodia,
+                    nombres = nombresCustodios,
+                    custodios = custodiosActivos,
+                    mensaje = mensajeCustodia,
+                    error = errorCustodia,
+                    procesando = procesandoCustodia,
+                    onEnviar = onIniciarTransferencia,
+                    onRegistrarApertura = onRegistrarSaldoApertura,
+                    onConfirmar = onConfirmarTransferencia,
+                    onCancelar = onCancelarTransferencia
+                )
             }
         }
 
@@ -357,6 +393,91 @@ fun PantallaPrincipal(
 }
 
 @Composable
+private fun TarjetaCustodiaEfectivo(
+    socioId: String,
+    tieneSaldoApertura: Boolean,
+    saldo: String?,
+    enTransito: String?,
+    transferencias: List<TransferenciaEfectivo>,
+    nombres: Map<String, String>,
+    custodios: List<Pair<String, String>>,
+    mensaje: String?,
+    error: Boolean,
+    procesando: Boolean,
+    onEnviar: (String, String) -> Unit,
+    onRegistrarApertura: (String) -> Unit,
+    onConfirmar: (String) -> Unit,
+    onCancelar: (String) -> Unit
+) {
+    var monto by remember { mutableStateOf("") }
+    var apertura by remember { mutableStateOf("") }
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Efectivo bajo tu custodia", style = MaterialTheme.typography.titleMedium)
+            Text(if (saldo == null) "Saldo no disponible" else "Disponible: L $saldo")
+            Text(if (enTransito == null) "En tránsito: no disponible" else "En tránsito en la caja: L $enTransito")
+            if (!tieneSaldoApertura) {
+                Text("Registra una sola vez el efectivo que ya tienes al iniciar el control.")
+                OutlinedTextField(
+                    value = apertura,
+                    onValueChange = { apertura = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text("Saldo físico inicial (L)") },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
+                )
+                Button(onClick = { onRegistrarApertura(apertura); apertura = "" },
+                    enabled = !procesando && apertura.isNotBlank()) {
+                    Text("Registrar saldo inicial")
+                }
+            }
+            if (custodios.isNotEmpty()) {
+                OutlinedTextField(
+                    value = monto,
+                    onValueChange = { monto = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text("Monto a entregar (L)") },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
+                )
+                custodios.forEach { (id, nombre) ->
+                    Button(onClick = { onEnviar(id, monto); monto = "" },
+                        enabled = !procesando && monto.isNotBlank()) {
+                        Text("Enviar efectivo a $nombre")
+                    }
+                }
+            }
+            if (mensaje != null) Text(mensaje, color = if (error) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary)
+            if (transferencias.isEmpty()) {
+                Text("No hay transferencias registradas.")
+            } else {
+                transferencias.forEach { transferencia ->
+                    val soyRemitente = transferencia.remitenteId == socioId
+                    val contraparte = if (soyRemitente) transferencia.destinatarioId else transferencia.remitenteId
+                    Text("L ${transferencia.monto} · ${if (soyRemitente) "Para" else "De"} ${nombres[contraparte] ?: "directivo"}")
+                    when (transferencia.estado) {
+                        TransferenciaEfectivo.Estado.PENDIENTE -> {
+                            Text(if (soyRemitente) "Pendiente de confirmación del receptor" else "Efectivo pendiente de recepción")
+                            if (soyRemitente) {
+                                TextButton(onClick = { onCancelar(transferencia.id) }, enabled = !procesando) {
+                                    Text("Cancelar si aún no entregaste el efectivo")
+                                }
+                            } else {
+                                Button(onClick = { onConfirmar(transferencia.id) }, enabled = !procesando) {
+                                    Text("Confirmar recepción")
+                                }
+                            }
+                        }
+                        TransferenciaEfectivo.Estado.RECIBIDA -> Text("Recibida")
+                        TransferenciaEfectivo.Estado.CANCELADA -> Text("Cancelada")
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
 private fun TarjetaPagoPrestamo(
     prestamo: Prestamo,
     nombreSocio: String,
@@ -403,7 +524,7 @@ private fun TarjetaPagoPrestamo(
                     value = pin,
                     onValueChange = { pin = it },
                     modifier = Modifier.fillMaxWidth(),
-                    label = { Text("Confirma el PIN del Tesorero") },
+                    label = { Text("Confirma tu PIN de custodio") },
                     singleLine = true,
                     visualTransformation = PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword)

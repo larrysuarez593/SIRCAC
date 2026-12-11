@@ -39,7 +39,11 @@ public final class RepositorioMovimientosCajaRoom implements RepositorioMovimien
 
     @Override
     public Dinero calcularLiquidezCaja(String nombreCaja) {
-        List<String> montos = dao.listarMontosActivosPorCaja(validarTexto(nombreCaja, "nombreCaja"));
+        String caja = validarTexto(nombreCaja, "nombreCaja");
+        Long aperturaInicial = baseDatos.aperturaCustodiaDao().obtenerPrimeraFecha(caja);
+        List<String> montos = aperturaInicial == null
+                ? dao.listarMontosActivosPorCaja(caja)
+                : dao.listarMontosActivosDesde(caja, aperturaInicial);
         Dinero total = Dinero.de("0.00");
         for (String monto : montos) {
             try {
@@ -48,6 +52,8 @@ public final class RepositorioMovimientosCajaRoom implements RepositorioMovimien
                 throw new IllegalStateException("La caja contiene un monto almacenado inválido", exception);
             }
         }
+        total = total.sumar(SaldoCustodiaEfectivo.sumar(
+                baseDatos.aperturaCustodiaDao().listarMontos(caja)));
         return total;
     }
 
@@ -65,7 +71,7 @@ public final class RepositorioMovimientosCajaRoom implements RepositorioMovimien
 
         AtomicBoolean activo = new AtomicBoolean(true);
         InvalidationTracker.Observer invalidationObserver =
-                new InvalidationTracker.Observer("movimientos_caja") {
+                new InvalidationTracker.Observer("movimientos_caja", "transferencias_efectivo", "aperturas_custodia") {
                     @Override
                     public void onInvalidated(Set<String> tablas) {
                         publicarSaldo(caja, ejecutorConsulta, ejecutorNotificacion,

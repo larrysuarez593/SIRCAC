@@ -153,6 +153,13 @@ public final class RepositorioPrestamosRoom implements RepositorioPrestamos {
                     || !EstadoPrestamo.EN_PAPELEO.name().equals(existente.estado)) {
                 throw new IllegalStateException("Solo se puede desembolsar un préstamo en papeleo");
             }
+            Dinero saldoCustodio = SaldoCustodiaEfectivo.disponible(
+                    movimiento.getNombreCaja(), movimiento.getRegistradoPor(),
+                    baseDatos.movimientoCajaDao(), baseDatos.transferenciaEfectivoDao(),
+                    baseDatos.aperturaCustodiaDao());
+            if (saldoCustodio.restar(prestamo.getMontoBase()).esNegativo()) {
+                throw new IllegalStateException("El custodio no tiene saldo suficiente para desembolsar este préstamo");
+            }
             if (prestamoDao.actualizar(PrestamoMapper.deDominio(prestamo, System.currentTimeMillis())) != 1) {
                 throw new IllegalStateException("No se encontró el préstamo que debía desembolsarse");
             }

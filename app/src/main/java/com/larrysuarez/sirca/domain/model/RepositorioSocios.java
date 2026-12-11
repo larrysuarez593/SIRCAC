@@ -4,6 +4,7 @@ import com.larrysuarez.sirca.domain.security.Cargo;
 import com.larrysuarez.sirca.domain.security.RepositorioCargosSocio;
 
 import java.util.Optional;
+import java.util.List;
 
 /** Puerto de dominio para el catálogo de socios y sus cargos actuales. */
 public interface RepositorioSocios extends RepositorioCargosSocio {
@@ -39,4 +40,9 @@ public interface RepositorioSocios extends RepositorioCargosSocio {
      * @throws IllegalStateException si el DNI ya pertenece a otro socio de la misma caja
      */
     void guardar(Socio socio);
+
+    /** Lista los directivos activos autorizados a custodiar efectivo en una caja. */
+    default List<Socio> listarCustodiosActivosPorCaja(String nombreCaja) {
+        throw new UnsupportedOperationException("La consulta de custodios no está disponible");
+    }
 }

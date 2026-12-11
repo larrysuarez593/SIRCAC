@@ -29,8 +29,8 @@ La persistencia local en SIRCA está construida sobre **Room Database** (Versió
 
 ```kotlin
 @Database(
-    entities = [SocioEntity::class, AporteEntity::class, PrestamoEntity::class, MovimientoCajaEntity::class, ArqueoEntity::class],
-    version = 14,
+    entities = [SocioEntity::class, PrestamoEntity::class, VotoAprobacionEntity::class, MovimientoCajaEntity::class, TransferenciaEfectivoEntity::class, AperturaCustodiaEntity::class],
+    version = 5,
     exportSchema = true
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -38,6 +38,8 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun aporteDao(): AporteDao
     abstract fun prestamoDao(): PrestamoDao
     abstract fun movimientoCajaDao(): MovimientoCajaDao
+    abstract fun transferenciaEfectivoDao(): TransferenciaEfectivoDao
+    abstract fun aperturaCustodiaDao(): AperturaCustodiaDao
     abstract fun arqueoDao(): ArqueoDao
 
     companion object {
@@ -143,7 +145,9 @@ data class PrestamoEntity(
 
 ### 3. Entidades `aportes`, `movimientos_caja` y `arqueos`
 - **`AporteEntity`**: Depósitos de ahorro y cuotas ordinarias de aportación.
-- **`MovimientoCajaEntity`**: Registro contable de libro diario. Montos positivos representan ingresos (pagos de cuota) y montos negativos representan egresos (desembolsos).
+- **`MovimientoCajaEntity`**: Registro contable de libro diario. Montos positivos representan ingresos (pagos de cuota), montos negativos representan egresos (desembolsos) y `registradoPor` identifica al custodio que recibió o entregó el efectivo.
+- **`TransferenciaEfectivoEntity`**: Traspaso entre custodios de la misma caja, con remitente, destinatario, monto, estado (`PENDIENTE`, `RECIBIDA`, `CANCELADA`), iniciador y datos de resolución. Una transferencia pendiente se cuenta como efectivo en tránsito y no como saldo del destinatario.
+- **`AperturaCustodiaEntity`**: Saldo físico inicial por custodio, único por caja y directivo. Se agrega a la liquidez contable y queda inmutable después de registrarse.
 - **`ArqueoEntity`**: Registro de conciliación de efectivo de caja con campos `saldoInicial`, `ingresosEfectivo`, `egresosEfectivo`, `saldoDigitalEsperado`, `efectivoFisicoContado` y `diferencia`.
 
 ---
@@ -171,6 +175,8 @@ fun observarHistorial(nombreCaja: String): Flow<List<AporteConSocio>>
 ### 3. Agregación de Liquidez y Cartera Activa (`MovimientoCajaDao` & `PrestamoDao`)
 - `observarLiquidezCaja`: Calcula en tiempo real el saldo de efectivo sumando `COALESCE(SUM(monto), 0.0)` en la tabla `movimientos_caja`.
 - `observarCarteraActiva`: Emite mediante `Flow<Double>` la suma del capital pendiente desembolsado en la caja rural.
+- `calcularSaldoCustodiado`: Suma los movimientos registrados por un directivo, resta sus transferencias no canceladas y agrega las transferencias que confirmó recibir.
+- `calcularEfectivoEnTransito`: Suma las transferencias pendientes. La liquidez total se conserva porque los traspasos no crean movimientos de ingreso o egreso de caja.
 
 ---
 

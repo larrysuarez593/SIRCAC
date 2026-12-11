@@ -18,8 +18,8 @@ import java.util.Arrays;
 /** Base cifrada para socios, préstamos, aprobaciones y movimientos; los PIN van aparte. */
 @Database(
         entities = {SocioEntity.class, PrestamoEntity.class, VotoAprobacionEntity.class,
-                MovimientoCajaEntity.class},
-        version = 4,
+                MovimientoCajaEntity.class, TransferenciaEfectivoEntity.class, AperturaCustodiaEntity.class},
+        version = 5,
         exportSchema = true
 )
 public abstract class AppDatabase extends RoomDatabase {
@@ -38,6 +38,10 @@ public abstract class AppDatabase extends RoomDatabase {
 
     /** Da acceso al historial de ingresos y egresos de caja. */
     public abstract MovimientoCajaDao movimientoCajaDao();
+
+    public abstract TransferenciaEfectivoDao transferenciaEfectivoDao();
+
+    public abstract AperturaCustodiaDao aperturaCustodiaDao();
 
     /** Añade préstamos sin alterar los perfiles existentes en la base de versión 1. */
     private static final Migration MIGRACION_1_2 = new Migration(1, 2) {
@@ -136,6 +140,37 @@ public abstract class AppDatabase extends RoomDatabase {
         }
     };
 
+    private static final Migration MIGRACION_4_5 = new Migration(4, 5) {
+        @Override
+        public void migrate(SupportSQLiteDatabase db) {
+            db.execSQL("CREATE TABLE IF NOT EXISTS `transferencias_efectivo` ("
+                    + "`id` TEXT NOT NULL, `nombreCaja` TEXT NOT NULL COLLATE NOCASE, "
+                    + "`remitenteId` TEXT NOT NULL, `destinatarioId` TEXT NOT NULL, "
+                    + "`monto` TEXT NOT NULL, `estado` TEXT NOT NULL, "
+                    + "`creadaEnMillis` INTEGER NOT NULL, `resueltaEnMillis` INTEGER NOT NULL, "
+                    + "`resueltaPor` TEXT, PRIMARY KEY(`id`), "
+                    + "FOREIGN KEY(`remitenteId`) REFERENCES `socios`(`id`) "
+                    + "ON UPDATE NO ACTION ON DELETE RESTRICT, "
+                    + "FOREIGN KEY(`destinatarioId`) REFERENCES `socios`(`id`) "
+                    + "ON UPDATE NO ACTION ON DELETE RESTRICT)");
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_transferencias_efectivo_nombreCaja` "
+                    + "ON `transferencias_efectivo` (`nombreCaja`)");
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_transferencias_efectivo_remitenteId` "
+                    + "ON `transferencias_efectivo` (`remitenteId`)");
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_transferencias_efectivo_destinatarioId` "
+                    + "ON `transferencias_efectivo` (`destinatarioId`)");
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_transferencias_efectivo_estado` "
+                    + "ON `transferencias_efectivo` (`estado`)");
+            db.execSQL("CREATE TABLE IF NOT EXISTS `aperturas_custodia` ("
+                    + "`id` TEXT NOT NULL, `nombreCaja` TEXT NOT NULL COLLATE NOCASE, "
+                    + "`socioId` TEXT NOT NULL, `monto` TEXT NOT NULL, `fechaMillis` INTEGER NOT NULL, "
+                    + "PRIMARY KEY(`id`), FOREIGN KEY(`socioId`) REFERENCES `socios`(`id`) "
+                    + "ON UPDATE NO ACTION ON DELETE RESTRICT)");
+            db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_aperturas_custodia_nombreCaja_socioId` "
+                    + "ON `aperturas_custodia` (`nombreCaja`, `socioId`)");
+        }
+    };
+
     private static boolean tieneColumna(
             SupportSQLiteDatabase db, String tabla, String columna
     ) {
@@ -175,6 +210,7 @@ public abstract class AppDatabase extends RoomDatabase {
                         .addMigrations(MIGRACION_1_2)
                         .addMigrations(MIGRACION_2_3)
                         .addMigrations(MIGRACION_3_4)
+                        .addMigrations(MIGRACION_4_5)
                         .build();
             }
             return instancia;
