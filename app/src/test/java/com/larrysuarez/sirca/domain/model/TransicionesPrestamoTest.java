@@ -1,0 +1,150 @@
+package com.larrysuarez.sirca.domain.model;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThrows;
+
+import com.larrysuarez.sirca.core.util.Dinero;
+
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Set;
+
+import org.junit.Test;
+
+/** Pruebas de las reglas permitidas para cambiar el estado de un préstamo. */
+public class TransicionesPrestamoTest {
+
+    @Test
+    public void requiereDosVotosParaAprobar() {
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> TransicionesPrestamo.aprobar(solicitud("1000.00"), aprobadores("socio-1"))
+        );
+    }
+
+    @Test
+    public void apruebaLaSolicitudAlAlcanzarElQuorum() {
+        Prestamo aprobado = TransicionesPrestamo.aprobar(
+                solicitud("1000.00"),
+                aprobadores("socio-1", "socio-2")
+        );
+
+        assertEquals(EstadoPrestamo.APROBADO, aprobado.getEstado());
+    }
+
+    @Test
+    public void ejecutaElFlujoHastaElDesembolso() {
+        Prestamo solicitud = solicitud("1000.00");
+        Prestamo aprobado = TransicionesPrestamo.aprobar(
+                solicitud,
+                aprobadores("socio-1", "socio-2")
+        );
+        Prestamo enPapeleo = TransicionesPrestamo.pasarAPapeleo(aprobado);
+        Prestamo desembolsado = TransicionesPrestamo.desembolsar(enPapeleo, 123456L);
+
+        assertEquals(EstadoPrestamo.SOLICITADO, solicitud.getEstado());
+        assertEquals(EstadoPrestamo.APROBADO, aprobado.getEstado());
+        assertEquals(EstadoPrestamo.EN_PAPELEO, enPapeleo.getEstado());
+        assertEquals(EstadoPrestamo.DESEMBOLSADO, desembolsado.getEstado());
+        assertEquals(Dinero.de("1000.00"), desembolsado.getSaldoPendiente());
+        assertEquals(123456L, desembolsado.getProximoVencimiento());
+        assertEquals(Dinero.de("0.00"), desembolsado.getMoraPendiente());
+    }
+
+    @Test
+    public void rechazaUnaSolicitudPendiente() {
+        Prestamo rechazado = TransicionesPrestamo.rechazar(solicitud("1000.00"));
+
+        assertEquals(EstadoPrestamo.RECHAZADO, rechazado.getEstado());
+    }
+
+    @Test
+    public void permiteAnularUnaAprobacionAntesDelPapeleo() {
+        Prestamo aprobado = TransicionesPrestamo.aprobar(
+                solicitud("1000.00"),
+                aprobadores("socio-1", "socio-2")
+        );
+
+        assertEquals(
+                EstadoPrestamo.RECHAZADO,
+                TransicionesPrestamo.rechazar(aprobado).getEstado()
+        );
+    }
+
+    @Test
+    public void noPermiteSaltarElPasoDePapeleo() {
+        Prestamo aprobado = TransicionesPrestamo.aprobar(
+                solicitud("1000.00"),
+                aprobadores("socio-1", "socio-2")
+        );
+
+        assertThrows(
+                IllegalStateException.class,
+                () -> TransicionesPrestamo.desembolsar(aprobado, 123456L)
+        );
+    }
+
+    @Test
+    public void rechazaDesembolsoSinFechaDeVencimiento() {
+        Prestamo enPapeleo = TransicionesPrestamo.pasarAPapeleo(
+                TransicionesPrestamo.aprobar(
+                        solicitud("1000.00"),
+                        aprobadores("socio-1", "socio-2")
+                )
+        );
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> TransicionesPrestamo.desembolsar(enPapeleo, 0L)
+        );
+    }
+
+    @Test
+    public void rechazaDesembolsoConMontoCero() {
+        Prestamo enPapeleo = TransicionesPrestamo.pasarAPapeleo(
+                TransicionesPrestamo.aprobar(solicitud("0.00"), aprobadores("socio-1", "socio-2"))
+        );
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> TransicionesPrestamo.desembolsar(enPapeleo, 123456L)
+        );
+    }
+
+    @Test
+    public void noPermiteRechazarUnPrestamoYaDesembolsado() {
+        Prestamo desembolsado = TransicionesPrestamo.desembolsar(
+                TransicionesPrestamo.pasarAPapeleo(
+                        TransicionesPrestamo.aprobar(
+                                solicitud("1000.00"),
+                                aprobadores("socio-1", "socio-2")
+                        )
+                ),
+                123456L
+        );
+
+        assertThrows(
+                IllegalStateException.class,
+                () -> TransicionesPrestamo.rechazar(desembolsado)
+        );
+    }
+
+    /** Crea una solicitud sin saldo desembolsado para usarla en las pruebas. */
+    private static Prestamo solicitud(String monto) {
+        return new Prestamo(
+                "solicitud-test",
+                Dinero.de(monto),
+                10,
+                EstadoPrestamo.SOLICITADO,
+                Dinero.de("0.00"),
+                0L,
+                Dinero.de("0.00"),
+                Dinero.de("0.00")
+        );
+    }
+
+    /** Crea un conjunto de identidades únicas para simular los votos del comité. */
+    private static Set<String> aprobadores(String... identificadores) {
+        return new HashSet<>(Arrays.asList(identificadores));
+    }
+}
