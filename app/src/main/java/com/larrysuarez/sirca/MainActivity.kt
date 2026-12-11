@@ -34,6 +34,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.File
 import java.util.concurrent.Executor
 import java.util.concurrent.Executors
 
@@ -110,6 +111,8 @@ class MainActivity : ComponentActivity() {
     private var mensajeGestionSocios by mutableStateOf<String?>(null)
     private var errorGestionSocios by mutableStateOf(false)
     private var movimientos by mutableStateOf<List<MovimientoCaja>>(emptyList())
+    private var ultimoReciboGenerado by mutableStateOf<ReciboPago?>(null)
+    private var ultimoPdfReciboGenerado by mutableStateOf<File?>(null)
     private var socioIdActivo: String? = null
     private var errorCaja by mutableStateOf<String?>(null)
     private var errorLiquidez by mutableStateOf(false)
@@ -229,6 +232,11 @@ class MainActivity : ComponentActivity() {
                             onCambiarCargoSocio = ::cambiarCargoSocio,
                             onCambiarEstadoSocio = ::cambiarEstadoSocio,
                             movimientos = movimientos,
+                            ultimoReciboGenerado = ultimoReciboGenerado,
+                            onCompartirReciboPdf = ::compartirReciboPdf,
+                            onCompartirReciboWhatsApp = ::compartirReciboWhatsApp,
+                            onExportarLibroDiarioCsv = ::exportarLibroDiarioCsv,
+                            onGenerarPagarePdf = ::generarPagarePdf,
                             error = errorCaja,
                             modifier = Modifier.padding(innerPadding),
                             onCerrarSesion = ::cerrarSesion
@@ -973,6 +981,38 @@ class MainActivity : ComponentActivity() {
                 val imputacion = pagoResultado.imputacion
                 mensajePagoPrestamo = "Pago registrado: mora L ${imputacion.enMora}, " +
                     "interés L ${imputacion.enInteres}, capital L ${imputacion.enCapital}."
+                try {
+                    val datosCaja = withContext(Dispatchers.IO) {
+                        aplicacion.repositorioDatosCaja.obtener().orElse(null) as? DatosCaja
+                    }
+                    if (datosCaja != null) {
+                        val prestamoActualizado = pagoResultado.prestamo
+                        val prestamoOriginal = prestamosParaCobro.firstOrNull { it.id == prestamoId }
+                        val socioTitularId = prestamoOriginal?.socioId ?: socioId
+                        val socioTitularObj = sociosCaja.firstOrNull { it.id == socioTitularId }
+                        val socioNombre = socioTitularObj?.nombre ?: "Socio"
+                        val socioDni = socioTitularObj?.dni ?: "0000-0000-00000"
+                        val custodioNombre = nombresCustodios[socioId] ?: "Custodio"
+
+                        val recibo = ReciboPago(
+                            caja = datosCaja,
+                            socio = socioNombre,
+                            dniSocio = socioDni,
+                            prestamoId = prestamoId,
+                            custodio = custodioNombre,
+                            fechaMillis = System.currentTimeMillis(),
+                            montoRecibido = Dinero.de(montoTexto.trim().replace(',', '.')),
+                            aplicadoMora = imputacion.enMora,
+                            aplicadoInteres = imputacion.enInteres,
+                            aplicadoCapital = imputacion.enCapital,
+                            saldoCapital = prestamoActualizado.saldoPendiente
+                        )
+                        ultimoReciboGenerado = recibo
+                        ultimoPdfReciboGenerado = GeneradorReciboPagoPdf.crear(this@MainActivity, recibo)
+                    }
+                } catch (e: Exception) {
+                    // Ignorar si falla
+                }
                 cargarDatosCaja(caja, socioId)
             } else {
                 mensajePagoPrestamo = when (error) {
@@ -982,6 +1022,50 @@ class MainActivity : ComponentActivity() {
                 }
                 errorPagoPrestamo = true
             }
+        }
+    }
+
+    private fun compartirReciboPdf() {
+        val archivo = ultimoPdfReciboGenerado ?: return
+        GeneradorReciboPagoPdf.compartirPdf(this, archivo)
+    }
+
+    private fun compartirReciboWhatsApp() {
+        val recibo = ultimoReciboGenerado ?: return
+        GeneradorReciboPagoPdf.compartirWhatsApp(this, recibo)
+    }
+
+    private fun exportarLibroDiarioCsv() {
+        val listaMovimientos = movimientos
+        if (listaMovimientos.isEmpty()) return
+        val mapaNombres = sociosCaja.associate { it.id to it.nombre }
+        val archivoCsv = ExportadorReportes.exportarMovimientosCsv(this, listaMovimientos, mapaNombres)
+        ExportadorReportes.compartirArchivo(this, archivoCsv, "text/csv", "Compartir Libro Diario (CSV)")
+    }
+
+    private fun generarPagarePdf(prestamoId: String) {
+        lifecycleScope.launch {
+            val resultado = withContext(Dispatchers.IO) {
+                val caja = aplicacion.repositorioDatosCaja.obtener().orElse(null) as? DatosCaja
+                val prest = aplicacion.repositorioPrestamos.obtenerPorId(prestamoId).orElse(null)
+                if (caja != null && prest != null) Pair(caja, prest) else null
+            }
+            if (resultado == null) return@launch
+            val datosCaja = resultado.first
+            val prestamo = resultado.second
+            val socioDeudor = sociosCaja.firstOrNull { it.id == prestamo.socioId }
+            val deudorNombre = socioDeudor?.nombre ?: "Deudor"
+            val deudorDni = socioDeudor?.dni ?: "0000-0000-00000"
+            val archivoPagare = ExportadorReportes.generarPdfPagare(
+                this@MainActivity,
+                datosCaja,
+                prestamo,
+                deudorNombre,
+                deudorDni,
+                "Fiador Asignado",
+                "0000-0000-00000"
+            )
+            ExportadorReportes.compartirArchivo(this@MainActivity, archivoPagare, "application/pdf", "Compartir Pagaré Legal")
         }
     }
 

@@ -11,6 +11,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
@@ -128,6 +129,11 @@ fun PantallaPrincipal(
     onCambiarCargoSocio: (String, Cargo) -> Unit,
     onCambiarEstadoSocio: (String, Boolean) -> Unit,
     movimientos: List<MovimientoCaja>,
+    ultimoReciboGenerado: ReciboPago?,
+    onCompartirReciboPdf: () -> Unit,
+    onCompartirReciboWhatsApp: () -> Unit,
+    onExportarLibroDiarioCsv: () -> Unit,
+    onGenerarPagarePdf: (String) -> Unit,
     error: String?,
     modifier: Modifier = Modifier,
     onCerrarSesion: () -> Unit
@@ -364,7 +370,8 @@ fun PantallaPrincipal(
                         nombreSocio = nombresSociosPorPrestamo[prestamo.id] ?: "Socio sin nombre",
                         cargando = cargandoDesembolsoPrestamoId != null,
                         yaEstaCargando = cargandoDesembolsoPrestamoId == prestamo.id,
-                        onDesembolsar = onDesembolsarPrestamo
+                        onDesembolsar = onDesembolsarPrestamo,
+                        onGenerarPagare = onGenerarPagarePdf
                     )
                 }
             }
@@ -374,11 +381,23 @@ fun PantallaPrincipal(
             item { Text("Registrar pagos", style = MaterialTheme.typography.titleMedium) }
             if (mensajePagoPrestamo != null) {
                 item {
-                    Text(
-                        mensajePagoPrestamo,
-                        color = if (errorPagoPrestamo) MaterialTheme.colorScheme.error
-                        else MaterialTheme.colorScheme.primary
-                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(
+                            mensajePagoPrestamo,
+                            color = if (errorPagoPrestamo) MaterialTheme.colorScheme.error
+                            else MaterialTheme.colorScheme.primary
+                        )
+                        if (!errorPagoPrestamo && ultimoReciboGenerado != null) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Button(onClick = onCompartirReciboPdf) {
+                                    Text("Ver/Compartir Recibo PDF")
+                                }
+                                OutlinedButton(onClick = onCompartirReciboWhatsApp) {
+                                    Text("WhatsApp")
+                                }
+                            }
+                        }
+                    }
                 }
             }
             when {
@@ -428,7 +447,20 @@ fun PantallaPrincipal(
             }
         }
 
-        item { Text("Movimientos recientes", style = MaterialTheme.typography.titleMedium) }
+        item {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text("Movimientos recientes", style = MaterialTheme.typography.titleMedium)
+                if (movimientos.isNotEmpty()) {
+                    OutlinedButton(onClick = onExportarLibroDiarioCsv) {
+                        Text("Exportar CSV")
+                    }
+                }
+            }
+        }
         if (error != null) {
             item { Text(error, color = MaterialTheme.colorScheme.error) }
         }
@@ -675,7 +707,8 @@ private fun TarjetaPrestamoEnPapeleo(
     nombreSocio: String,
     cargando: Boolean,
     yaEstaCargando: Boolean,
-    onDesembolsar: (String, Long) -> Unit
+    onDesembolsar: (String, Long) -> Unit,
+    onGenerarPagare: (String) -> Unit
 ) {
     val context = LocalContext.current
     var primerVencimiento by remember(prestamo.id) {
@@ -723,6 +756,12 @@ private fun TarjetaPrestamoEnPapeleo(
             ) {
                 if (yaEstaCargando) CircularProgressIndicator()
                 else Text("Registrar desembolso")
+            }
+            OutlinedButton(
+                onClick = { onGenerarPagare(prestamo.id) },
+                enabled = !cargando
+            ) {
+                Text("Generar Pagaré PDF")
             }
         }
     }
