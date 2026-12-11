@@ -20,6 +20,8 @@ import com.larrysuarez.sirca.domain.model.DatosCaja
 import com.larrysuarez.sirca.domain.model.MovimientoCaja
 import com.larrysuarez.sirca.domain.model.Prestamo
 import com.larrysuarez.sirca.domain.model.RepositorioMovimientosCaja
+import com.larrysuarez.sirca.domain.security.Permiso
+import com.larrysuarez.sirca.domain.security.PoliticaDeAcceso
 import com.larrysuarez.sirca.core.util.Dinero
 import com.larrysuarez.sirca.ui.theme.SIRCATheme
 import kotlinx.coroutines.Dispatchers
@@ -46,6 +48,10 @@ class MainActivity : ComponentActivity() {
     private var prestamosSocio by mutableStateOf<List<Prestamo>>(emptyList())
     private var cargandoPrestamos by mutableStateOf(true)
     private var errorPrestamos by mutableStateOf(false)
+    private var puedeSolicitarPrestamo by mutableStateOf(false)
+    private var cargandoSolicitudPrestamo by mutableStateOf(false)
+    private var mensajeSolicitudPrestamo by mutableStateOf<String?>(null)
+    private var errorSolicitudPrestamo by mutableStateOf(false)
     private var movimientos by mutableStateOf<List<MovimientoCaja>>(emptyList())
     private var socioIdActivo: String? = null
     private var errorCaja by mutableStateOf<String?>(null)
@@ -94,6 +100,12 @@ class MainActivity : ComponentActivity() {
                             prestamos = prestamosSocio,
                             cargandoPrestamos = cargandoPrestamos,
                             errorPrestamos = errorPrestamos,
+                            puedeSolicitarPrestamo = puedeSolicitarPrestamo,
+                            cargandoSolicitudPrestamo = cargandoSolicitudPrestamo,
+                            mensajeSolicitudPrestamo = mensajeSolicitudPrestamo,
+                            errorSolicitudPrestamo = errorSolicitudPrestamo,
+                            onSolicitarPrestamo = ::solicitarPrestamo,
+                            onEditarSolicitudPrestamo = ::limpiarMensajeSolicitudPrestamo,
                             movimientos = movimientos,
                             error = errorCaja,
                             modifier = Modifier.padding(innerPadding),
@@ -204,6 +216,10 @@ class MainActivity : ComponentActivity() {
         prestamosSocio = emptyList()
         cargandoPrestamos = false
         errorPrestamos = false
+        puedeSolicitarPrestamo = false
+        cargandoSolicitudPrestamo = false
+        mensajeSolicitudPrestamo = null
+        errorSolicitudPrestamo = false
         movimientos = emptyList()
         errorCaja = null
         errorLiquidez = false
@@ -275,6 +291,9 @@ class MainActivity : ComponentActivity() {
         prestamosSocio = emptyList()
         cargandoPrestamos = true
         errorPrestamos = false
+        puedeSolicitarPrestamo = false
+        mensajeSolicitudPrestamo = null
+        errorSolicitudPrestamo = false
         movimientos = emptyList()
         errorCaja = null
         errorLiquidez = false
@@ -308,6 +327,7 @@ class MainActivity : ComponentActivity() {
             var errorProximo = false
             var prestamos = emptyList<Prestamo>()
             var errorPrestamosLocal = false
+            var puedeSolicitar = false
             val errores = mutableListOf<String>()
             try {
                 historial = aplicacion.repositorioMovimientosCaja.listarPorCaja(caja, 30)
@@ -328,6 +348,13 @@ class MainActivity : ComponentActivity() {
                 errores.add("No se pudieron consultar tus préstamos.")
             }
             try {
+                puedeSolicitar = aplicacion.repositorioSocios.obtenerCargoActivo(socioId)
+                    .map { PoliticaDeAcceso.puede(it, Permiso.GESTIONAR_PRESTAMOS) }
+                    .orElse(false)
+            } catch (exception: RuntimeException) {
+                puedeSolicitar = false
+            }
+            try {
                 siguienteFecha = aplicacion.repositorioPrestamos
                     .obtenerProximoVencimientoPorSocio(socioId)
                     .map { it.proximoVencimiento }
@@ -346,6 +373,7 @@ class MainActivity : ComponentActivity() {
                     prestamosSocio = prestamos
                     cargandoPrestamos = false
                     errorPrestamos = errorPrestamosLocal
+                    puedeSolicitarPrestamo = puedeSolicitar
                     if (errorLiquidez) {
                         errores.add("No se pudo actualizar la información de caja.")
                     }
@@ -353,6 +381,49 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    private fun solicitarPrestamo(montoTexto: String, plazoTexto: String) {
+        if (cargandoSolicitudPrestamo) return
+        val caja = nombreCaja ?: return
+        val socioId = socioIdActivo ?: return
+        cargandoSolicitudPrestamo = true
+        mensajeSolicitudPrestamo = null
+        errorSolicitudPrestamo = false
+        lifecycleScope.launch {
+            val error = try {
+                withContext(Dispatchers.IO) {
+                    aplicacion.solicitarPrestamoUseCase.ejecutar(
+                        socioId,
+                        Dinero.de(montoTexto.trim().replace(',', '.')),
+                        plazoTexto.trim().toInt(),
+                        System.currentTimeMillis(),
+                        SystemClock.elapsedRealtime()
+                    )
+                }
+                null
+            } catch (exception: RuntimeException) {
+                exception
+            }
+            cargandoSolicitudPrestamo = false
+            if (error == null) {
+                mensajeSolicitudPrestamo = "Solicitud registrada. Ya aparece en Mis préstamos."
+                cargarDatosCaja(caja, socioId)
+            } else {
+                mensajeSolicitudPrestamo = when (error) {
+                    is SecurityException -> "Tu perfil no tiene permiso para solicitar créditos."
+                    is IllegalArgumentException ->
+                        "Revisa el monto y el plazo ingresados."
+                    else -> "No se pudo registrar la solicitud. Intenta de nuevo."
+                }
+                errorSolicitudPrestamo = true
+            }
+        }
+    }
+
+    private fun limpiarMensajeSolicitudPrestamo() {
+        mensajeSolicitudPrestamo = null
+        errorSolicitudPrestamo = false
     }
 
     private fun cerrarObservacionLiquidez() {

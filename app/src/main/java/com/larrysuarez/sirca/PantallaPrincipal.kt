@@ -8,14 +8,21 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.larrysuarez.sirca.domain.model.MovimientoCaja
@@ -36,6 +43,12 @@ fun PantallaPrincipal(
     prestamos: List<Prestamo>,
     cargandoPrestamos: Boolean,
     errorPrestamos: Boolean,
+    puedeSolicitarPrestamo: Boolean,
+    cargandoSolicitudPrestamo: Boolean,
+    mensajeSolicitudPrestamo: String?,
+    errorSolicitudPrestamo: Boolean,
+    onSolicitarPrestamo: (String, String) -> Unit,
+    onEditarSolicitudPrestamo: () -> Unit,
     movimientos: List<MovimientoCaja>,
     error: String?,
     modifier: Modifier = Modifier,
@@ -145,6 +158,18 @@ fun PantallaPrincipal(
             }
         }
 
+        if (puedeSolicitarPrestamo) {
+            item {
+                FormularioSolicitudPrestamo(
+                    cargando = cargandoSolicitudPrestamo,
+                    mensaje = mensajeSolicitudPrestamo,
+                    esError = errorSolicitudPrestamo,
+                    onSolicitar = onSolicitarPrestamo,
+                    onEditar = onEditarSolicitudPrestamo
+                )
+            }
+        }
+
         item { Text("Movimientos recientes", style = MaterialTheme.typography.titleMedium) }
         if (error != null) {
             item { Text(error, color = MaterialTheme.colorScheme.error) }
@@ -156,6 +181,69 @@ fun PantallaPrincipal(
         } else {
             items(movimientos, key = { "movimiento-${it.id}" }) { movimiento ->
                 MovimientoFila(movimiento)
+            }
+        }
+    }
+}
+
+@Composable
+private fun FormularioSolicitudPrestamo(
+    cargando: Boolean,
+    mensaje: String?,
+    esError: Boolean,
+    onSolicitar: (String, String) -> Unit,
+    onEditar: () -> Unit
+) {
+    var monto by remember { mutableStateOf("") }
+    var plazo by remember { mutableStateOf("") }
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Text("Solicitar crédito", style = MaterialTheme.typography.titleMedium)
+            Text(
+                "La solicitud se registrará a nombre de tu usuario actual.",
+                style = MaterialTheme.typography.bodyMedium
+            )
+            OutlinedTextField(
+                value = monto,
+                onValueChange = {
+                    monto = it
+                    onEditar()
+                },
+                modifier = Modifier.fillMaxWidth(),
+                label = { Text("Monto en lempiras") },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
+            )
+            OutlinedTextField(
+                value = plazo,
+                onValueChange = {
+                    plazo = it
+                    onEditar()
+                },
+                modifier = Modifier.fillMaxWidth(),
+                label = { Text("Plazo en meses") },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+            )
+            if (mensaje != null) {
+                Text(
+                    mensaje,
+                    color = if (esError) MaterialTheme.colorScheme.error
+                    else MaterialTheme.colorScheme.primary
+                )
+            }
+            Button(
+                onClick = { onSolicitar(monto, plazo) },
+                enabled = !cargando
+                    && monto.isNotBlank()
+                    && plazo.isNotBlank()
+                    && (mensaje == null || esError)
+            ) {
+                if (cargando) CircularProgressIndicator()
+                else Text("Registrar solicitud")
             }
         }
     }
