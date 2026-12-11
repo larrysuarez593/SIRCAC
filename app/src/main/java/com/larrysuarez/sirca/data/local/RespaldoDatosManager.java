@@ -5,6 +5,7 @@ import android.content.Context;
 import android.net.Uri;
 
 import androidx.sqlite.db.SupportSQLiteDatabase;
+import androidx.sqlite.db.SupportSQLiteStatement;
 
 import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
@@ -48,9 +49,11 @@ public final class RespaldoDatosManager {
             Context context,
             AppDatabase baseDatos,
             Uri destino,
-            char[] contrasena
+            char[] contrasena,
+            String metadatos
     ) throws IOException {
-        if (context == null || baseDatos == null || destino == null || contrasena == null) {
+        if (context == null || baseDatos == null || destino == null
+                || contrasena == null || metadatos == null || metadatos.trim().isEmpty()) {
             limpiar(contrasena);
             throw new IllegalArgumentException("Faltan datos para crear la copia de seguridad");
         }
@@ -79,7 +82,7 @@ public final class RespaldoDatosManager {
                     LONGITUD_SQLCIPHER_Y_HMAC()
             );
 
-            crearCopiaSqlCipher(baseDatos, archivoTemporal, claveSqlCipher);
+            crearCopiaSqlCipher(baseDatos, archivoTemporal, claveSqlCipher, metadatos);
             escribirPaquete(app.getContentResolver(), destino, archivoTemporal, salt, claveHmac);
         } catch (GeneralSecurityException exception) {
             throw new IOException("No se pudo proteger la copia de seguridad", exception);
@@ -98,7 +101,8 @@ public final class RespaldoDatosManager {
     private static void crearCopiaSqlCipher(
             AppDatabase baseDatos,
             File archivoTemporal,
-            byte[] claveSqlCipher
+            byte[] claveSqlCipher,
+            String metadatos
     ) throws IOException {
         SupportSQLiteDatabase db = baseDatos.getOpenHelper().getWritableDatabase();
         String alias = "sirca_respaldo";
@@ -120,6 +124,17 @@ public final class RespaldoDatosManager {
                 if (!cursor.moveToFirst()) {
                     throw new IOException("SQLCipher no pudo crear la copia de la base de datos");
                 }
+            }
+            db.execSQL("CREATE TABLE " + alias + ".sirca_backup_metadata ("
+                    + "id INTEGER NOT NULL PRIMARY KEY CHECK (id = 1), json TEXT NOT NULL)");
+            SupportSQLiteStatement insertar = db.compileStatement(
+                    "INSERT INTO " + alias + ".sirca_backup_metadata (id, json) VALUES (1, ?)"
+            );
+            try {
+                insertar.bindString(1, metadatos);
+                insertar.executeInsert();
+            } finally {
+                insertar.close();
             }
             db.execSQL("DETACH DATABASE " + alias);
             adjunta = false;

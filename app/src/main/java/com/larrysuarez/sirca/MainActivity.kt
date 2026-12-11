@@ -29,6 +29,7 @@ import com.larrysuarez.sirca.domain.model.RepositorioMovimientosCaja
 import com.larrysuarez.sirca.domain.security.Permiso
 import com.larrysuarez.sirca.domain.security.PoliticaDeAcceso
 import com.larrysuarez.sirca.data.local.RespaldoDatosManager
+import com.larrysuarez.sirca.data.security.RepositorioCredencialesPinCifrado
 import com.larrysuarez.sirca.core.util.Dinero
 import com.larrysuarez.sirca.ui.theme.SIRCATheme
 import kotlinx.coroutines.Dispatchers
@@ -36,6 +37,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.json.JSONObject
 import java.io.File
 import java.util.concurrent.Executor
 import java.util.concurrent.Executors
@@ -1080,7 +1082,8 @@ class MainActivity : ComponentActivity() {
                         applicationContext,
                         aplicacion.baseDatos,
                         destino,
-                        contrasena
+                        contrasena,
+                        crearMetadatosRespaldo()
                     )
                 }
                 null
@@ -1097,6 +1100,28 @@ class MainActivity : ComponentActivity() {
                 errorRespaldo = true
             }
         }
+    }
+
+    private fun crearMetadatosRespaldo(): String {
+        val caja = nombreCaja ?: throw IllegalStateException("No hay una caja activa")
+        val datosCaja = aplicacion.repositorioDatosCaja.obtener()
+            .orElseThrow { IllegalStateException("Faltan los datos institucionales de la caja") }
+        val credenciales = RepositorioCredencialesPinCifrado(applicationContext)
+        val hashes = JSONObject()
+        aplicacion.repositorioSocios.listarPorCaja(caja).forEach { socio ->
+            val hash = credenciales.obtenerHash(socio.id)
+            if (hash != null) hashes.put(socio.id, hash)
+        }
+        val datos = JSONObject()
+            .put("nombre", datosCaja.nombre)
+            .put("rtn", datosCaja.rtn)
+            .put("ubicacion", datosCaja.ubicacion)
+            .put("telefono", datosCaja.telefono)
+        return JSONObject()
+            .put("version", 1)
+            .put("datosCaja", datos)
+            .put("hashesPin", hashes)
+            .toString()
     }
 
     private fun generarPagarePdf(prestamoId: String) {
