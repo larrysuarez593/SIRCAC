@@ -20,8 +20,9 @@ import java.util.Arrays;
 @Database(
         entities = {SocioEntity.class, PrestamoEntity.class, VotoAprobacionEntity.class,
                 MovimientoCajaEntity.class, TransferenciaEfectivoEntity.class, AperturaCustodiaEntity.class,
-                ArqueoCajaEntity.class, AporteEntity.class, ActividadCajaEntity.class},
-        version = 8,
+                ArqueoCajaEntity.class, AporteEntity.class, ActividadCajaEntity.class,
+                CargoActividadEntity.class, PagoActividadEntity.class},
+        version = 9,
         exportSchema = true
 )
 public abstract class AppDatabase extends RoomDatabase {
@@ -50,6 +51,8 @@ public abstract class AppDatabase extends RoomDatabase {
     public abstract AporteDao aporteDao();
 
     public abstract ActividadCajaDao actividadCajaDao();
+    public abstract CargoActividadDao cargoActividadDao();
+    public abstract PagoActividadDao pagoActividadDao();
 
     /** Añade préstamos sin alterar los perfiles existentes en la base de versión 1. */
     private static final Migration MIGRACION_1_2 = new Migration(1, 2) {
@@ -237,6 +240,45 @@ public abstract class AppDatabase extends RoomDatabase {
         }
     };
 
+    /** Añade cargos y pagos de actividades con socios vinculados y pagos parciales. */
+    private static final Migration MIGRACION_8_9 = new Migration(8, 9) {
+        @Override public void migrate(SupportSQLiteDatabase db) {
+            db.execSQL("CREATE TABLE IF NOT EXISTS `cargos_actividad` ("
+                    + "`id` TEXT NOT NULL, `actividadId` TEXT NOT NULL, `socioId` TEXT NOT NULL, "
+                    + "`concepto` TEXT NOT NULL, `cantidad` INTEGER NOT NULL, "
+                    + "`precioUnitario` TEXT NOT NULL, `monto` TEXT NOT NULL, "
+                    + "`registradoPor` TEXT NOT NULL, `fechaMillis` INTEGER NOT NULL, "
+                    + "PRIMARY KEY(`id`), FOREIGN KEY(`actividadId`) REFERENCES `actividades_caja`(`id`) "
+                    + "ON UPDATE NO ACTION ON DELETE RESTRICT, "
+                    + "FOREIGN KEY(`socioId`) REFERENCES `socios`(`id`) "
+                    + "ON UPDATE NO ACTION ON DELETE RESTRICT, "
+                    + "FOREIGN KEY(`registradoPor`) REFERENCES `socios`(`id`) "
+                    + "ON UPDATE NO ACTION ON DELETE RESTRICT)");
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_cargos_actividad_actividadId` "
+                    + "ON `cargos_actividad` (`actividadId`)");
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_cargos_actividad_socioId` "
+                    + "ON `cargos_actividad` (`socioId`)");
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_cargos_actividad_registradoPor` "
+                    + "ON `cargos_actividad` (`registradoPor`)");
+            db.execSQL("CREATE TABLE IF NOT EXISTS `pagos_actividad` ("
+                    + "`id` TEXT NOT NULL, `actividadId` TEXT NOT NULL, `socioId` TEXT NOT NULL, "
+                    + "`monto` TEXT NOT NULL, `observacion` TEXT NOT NULL, "
+                    + "`registradoPor` TEXT NOT NULL, `fechaMillis` INTEGER NOT NULL, "
+                    + "PRIMARY KEY(`id`), FOREIGN KEY(`actividadId`) REFERENCES `actividades_caja`(`id`) "
+                    + "ON UPDATE NO ACTION ON DELETE RESTRICT, "
+                    + "FOREIGN KEY(`socioId`) REFERENCES `socios`(`id`) "
+                    + "ON UPDATE NO ACTION ON DELETE RESTRICT, "
+                    + "FOREIGN KEY(`registradoPor`) REFERENCES `socios`(`id`) "
+                    + "ON UPDATE NO ACTION ON DELETE RESTRICT)");
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_pagos_actividad_actividadId` "
+                    + "ON `pagos_actividad` (`actividadId`)");
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_pagos_actividad_socioId` "
+                    + "ON `pagos_actividad` (`socioId`)");
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_pagos_actividad_registradoPor` "
+                    + "ON `pagos_actividad` (`registradoPor`)");
+        }
+    };
+
     private static boolean tieneColumna(
             SupportSQLiteDatabase db, String tabla, String columna
     ) {
@@ -281,6 +323,7 @@ public abstract class AppDatabase extends RoomDatabase {
                         .addMigrations(MIGRACION_5_6)
                         .addMigrations(MIGRACION_6_7)
                         .addMigrations(MIGRACION_7_8)
+                        .addMigrations(MIGRACION_8_9)
                         .build();
             }
             return instancia;
@@ -293,7 +336,8 @@ public abstract class AppDatabase extends RoomDatabase {
         return Room.databaseBuilder(context.getApplicationContext(), AppDatabase.class, nombre)
                 .openHelperFactory(new SupportOpenHelperFactory(clave))
                 .addMigrations(MIGRACION_1_2, MIGRACION_2_3, MIGRACION_3_4,
-                        MIGRACION_4_5, MIGRACION_5_6, MIGRACION_6_7, MIGRACION_7_8)
+                        MIGRACION_4_5, MIGRACION_5_6, MIGRACION_6_7, MIGRACION_7_8,
+                        MIGRACION_8_9)
                 .build();
     }
 

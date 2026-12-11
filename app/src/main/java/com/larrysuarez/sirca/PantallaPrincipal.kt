@@ -39,6 +39,8 @@ import androidx.compose.ui.unit.dp
 import com.larrysuarez.sirca.domain.model.MovimientoCaja
 import com.larrysuarez.sirca.domain.model.Aporte
 import com.larrysuarez.sirca.domain.model.ActividadCaja
+import com.larrysuarez.sirca.domain.model.CargoActividad
+import com.larrysuarez.sirca.domain.model.PagoActividad
 import com.larrysuarez.sirca.domain.model.EstadoPrestamo
 import com.larrysuarez.sirca.domain.model.Prestamo
 import com.larrysuarez.sirca.domain.model.VotoAprobacionPrestamo
@@ -151,10 +153,16 @@ fun PantallaPrincipal(
     onRegistrarAporte: (String, String, String, String) -> Unit,
     puedeGestionarActividades: Boolean,
     actividades: List<ActividadCaja>,
+    cargosActividad: List<CargoActividad>,
+    pagosActividad: List<PagoActividad>,
+    cargandoDetalleActividad: Boolean,
     cargandoActividades: Boolean,
     procesandoActividad: Boolean,
     mensajeActividad: String?,
     errorActividad: Boolean,
+    onSeleccionarActividad: (String) -> Unit,
+    onRegistrarCargoActividad: (String, String, String, Int, String) -> Unit,
+    onRegistrarPagoActividad: (String, String, String, String) -> Unit,
     onCrearActividad: (String, ActividadCaja.Tipo, String, Long, String) -> Unit,
     puedeRespaldarDatos: Boolean,
     procesandoRespaldo: Boolean,
@@ -520,10 +528,17 @@ fun PantallaPrincipal(
             item {
                 PantallaActividades(
                     actividades = actividades,
+                    socios = sociosCaja,
+                    cargos = cargosActividad,
+                    pagos = pagosActividad,
+                    cargandoDetalle = cargandoDetalleActividad,
                     cargando = cargandoActividades,
                     procesando = procesandoActividad,
                     mensaje = mensajeActividad,
                     error = errorActividad,
+                    onSeleccionar = onSeleccionarActividad,
+                    onCrearCargo = onRegistrarCargoActividad,
+                    onRegistrarPago = onRegistrarPagoActividad,
                     onCrear = onCrearActividad
                 )
             }

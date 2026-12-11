@@ -54,6 +54,9 @@ public final class RepositorioMovimientosCajaRoom implements RepositorioMovimien
         }
         total = total.sumar(SaldoCustodiaEfectivo.sumar(
                 baseDatos.aperturaCustodiaDao().listarMontos(caja)));
+        total = total.sumar(sumarMontos(baseDatos.pagoActividadDao()
+                .montosRecibidosPorCaja(caja,
+                        aperturaInicial == null ? Long.MIN_VALUE : aperturaInicial)));
         return total;
     }
 
@@ -71,7 +74,8 @@ public final class RepositorioMovimientosCajaRoom implements RepositorioMovimien
 
         AtomicBoolean activo = new AtomicBoolean(true);
         InvalidationTracker.Observer invalidationObserver =
-                new InvalidationTracker.Observer("movimientos_caja", "transferencias_efectivo", "aperturas_custodia") {
+                new InvalidationTracker.Observer("movimientos_caja", "transferencias_efectivo",
+                        "aperturas_custodia", "pagos_actividad") {
                     @Override
                     public void onInvalidated(Set<String> tablas) {
                         publicarSaldo(caja, ejecutorConsulta, ejecutorNotificacion,
@@ -123,6 +127,12 @@ public final class RepositorioMovimientosCajaRoom implements RepositorioMovimien
             movimientos.add(MovimientoCajaMapper.aDominio(fila));
         }
         return movimientos;
+    }
+
+    private static Dinero sumarMontos(List<String> montos) {
+        Dinero total = Dinero.de("0.00");
+        for (String monto : montos) total = total.sumar(Dinero.de(monto));
+        return total;
     }
 
     private static String validarTexto(String valor, String campo) {

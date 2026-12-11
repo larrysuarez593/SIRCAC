@@ -15,4 +15,7 @@ public interface ActividadCajaDao {
     @Query("SELECT * FROM actividades_caja WHERE nombreCaja = :caja COLLATE NOCASE "
             + "ORDER BY fechaMillis DESC, creadoEnMillis DESC")
     List<ActividadCajaEntity> listarPorCaja(String caja);
+
+    @Query("SELECT * FROM actividades_caja WHERE id = :actividadId LIMIT 1")
+    ActividadCajaEntity obtenerPorId(String actividadId);
 }

@@ -22,6 +22,8 @@ import com.larrysuarez.sirca.domain.model.EstadoPrestamo
 import com.larrysuarez.sirca.domain.model.MovimientoCaja
 import com.larrysuarez.sirca.domain.model.Aporte
 import com.larrysuarez.sirca.domain.model.ActividadCaja
+import com.larrysuarez.sirca.domain.model.CargoActividad
+import com.larrysuarez.sirca.domain.model.PagoActividad
 import com.larrysuarez.sirca.domain.model.Prestamo
 import com.larrysuarez.sirca.domain.model.TransferenciaEfectivo
 import com.larrysuarez.sirca.domain.model.ArqueoCaja
@@ -119,6 +121,10 @@ class MainActivity : ComponentActivity() {
     private var errorAporte by mutableStateOf(false)
     private var puedeGestionarActividades by mutableStateOf(false)
     private var actividadesCaja by mutableStateOf<List<ActividadCaja>>(emptyList())
+    private var cargosActividad by mutableStateOf<List<CargoActividad>>(emptyList())
+    private var pagosActividad by mutableStateOf<List<PagoActividad>>(emptyList())
+    private var actividadDetalleId by mutableStateOf<String?>(null)
+    private var cargandoDetalleActividad by mutableStateOf(false)
     private var cargandoActividades by mutableStateOf(true)
     private var procesandoActividad by mutableStateOf(false)
     private var mensajeActividad by mutableStateOf<String?>(null)
@@ -270,10 +276,16 @@ class MainActivity : ComponentActivity() {
                             onRegistrarAporte = ::registrarAporte,
                             puedeGestionarActividades = puedeGestionarActividades,
                             actividades = actividadesCaja,
+                            cargosActividad = cargosActividad,
+                            pagosActividad = pagosActividad,
+                            cargandoDetalleActividad = cargandoDetalleActividad,
                             cargandoActividades = cargandoActividades,
                             procesandoActividad = procesandoActividad,
                             mensajeActividad = mensajeActividad,
                             errorActividad = errorActividad,
+                            onSeleccionarActividad = ::seleccionarActividad,
+                            onRegistrarCargoActividad = ::registrarCargoActividad,
+                            onRegistrarPagoActividad = ::registrarPagoActividad,
                             onCrearActividad = ::crearActividad,
                             puedeRespaldarDatos = puedeRespaldarDatos,
                             procesandoRespaldo = procesandoRespaldo,
@@ -444,6 +456,10 @@ class MainActivity : ComponentActivity() {
         puedeRegistrarAhorros = false
         puedeGestionarActividades = false
         actividadesCaja = emptyList()
+        cargosActividad = emptyList()
+        pagosActividad = emptyList()
+        actividadDetalleId = null
+        cargandoDetalleActividad = false
         cargandoActividades = false
         procesandoActividad = false
         mensajeActividad = null
@@ -587,6 +603,10 @@ class MainActivity : ComponentActivity() {
         puedeRegistrarAhorros = false
         puedeGestionarActividades = false
         actividadesCaja = emptyList()
+        cargosActividad = emptyList()
+        pagosActividad = emptyList()
+        actividadDetalleId = null
+        cargandoDetalleActividad = false
         cargandoActividades = true
         procesandoActividad = false
         mensajeActividad = null
@@ -1394,6 +1414,93 @@ class MainActivity : ComponentActivity() {
                 errorActividad = false
             } else {
                 mensajeActividad = fallo.message ?: "No se pudo crear la actividad."
+                errorActividad = true
+            }
+        }
+    }
+
+    private fun seleccionarActividad(actividadId: String) {
+        if (!puedeGestionarActividades) return
+        actividadDetalleId = actividadId
+        cargosActividad = emptyList()
+        pagosActividad = emptyList()
+        cargarDetalleActividad(actividadId)
+    }
+
+    private fun cargarDetalleActividad(actividadId: String) {
+        cargandoDetalleActividad = true
+        lifecycleScope.launch {
+            try {
+                val detalle = withContext(Dispatchers.IO) {
+                    aplicacion.repositorioActividades.listarCargos(actividadId) to
+                        aplicacion.repositorioActividades.listarPagos(actividadId)
+                }
+                if (actividadDetalleId == actividadId) {
+                    cargosActividad = detalle.first
+                    pagosActividad = detalle.second
+                }
+            } catch (exception: Exception) {
+                mensajeActividad = "No se pudo cargar el detalle de la actividad."
+                errorActividad = true
+            } finally {
+                cargandoDetalleActividad = false
+            }
+        }
+    }
+
+    private fun registrarCargoActividad(
+        actividadId: String,
+        socioId: String,
+        concepto: String,
+        cantidad: Int,
+        precioUnitario: String
+    ) {
+        ejecutarOperacionActividad(actividadId, "Cargo registrado.") {
+            aplicacion.repositorioActividades.registrarCargo(
+                actividadId, socioId, concepto, cantidad, precioUnitario,
+                socioIdActivo ?: throw IllegalStateException("La sesión no está disponible"),
+                System.currentTimeMillis()
+            )
+        }
+    }
+
+    private fun registrarPagoActividad(
+        actividadId: String,
+        socioId: String,
+        monto: String,
+        observacion: String
+    ) {
+        ejecutarOperacionActividad(actividadId, "Pago registrado.") {
+            aplicacion.repositorioActividades.registrarPago(
+                actividadId, socioId, monto, observacion,
+                socioIdActivo ?: throw IllegalStateException("La sesión no está disponible"),
+                System.currentTimeMillis()
+            )
+        }
+    }
+
+    private fun ejecutarOperacionActividad(
+        actividadId: String,
+        mensajeExito: String,
+        accion: () -> Unit
+    ) {
+        if (!puedeGestionarActividades || procesandoActividad) return
+        procesandoActividad = true
+        mensajeActividad = null
+        errorActividad = false
+        lifecycleScope.launch {
+            val fallo = try {
+                withContext(Dispatchers.IO) { accion() }
+                null
+            } catch (exception: Exception) {
+                exception
+            }
+            procesandoActividad = false
+            if (fallo == null) {
+                mensajeActividad = mensajeExito
+                cargarDetalleActividad(actividadId)
+            } else {
+                mensajeActividad = fallo.message ?: "No se pudo guardar el movimiento de la actividad."
                 errorActividad = true
             }
         }

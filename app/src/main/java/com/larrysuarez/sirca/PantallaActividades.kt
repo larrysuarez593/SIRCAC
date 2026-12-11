@@ -5,16 +5,19 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -24,6 +27,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.larrysuarez.sirca.domain.model.ActividadCaja
+import com.larrysuarez.sirca.domain.model.CargoActividad
+import com.larrysuarez.sirca.domain.model.PagoActividad
+import com.larrysuarez.sirca.domain.model.Socio
+import com.larrysuarez.sirca.core.util.Dinero
 import java.text.DateFormat
 import java.util.Calendar
 import java.util.Date
@@ -35,6 +42,13 @@ fun PantallaActividades(
     procesando: Boolean,
     mensaje: String?,
     error: Boolean,
+    socios: List<Socio>,
+    cargos: List<CargoActividad>,
+    pagos: List<PagoActividad>,
+    cargandoDetalle: Boolean,
+    onSeleccionar: (String) -> Unit,
+    onCrearCargo: (String, String, String, Int, String) -> Unit,
+    onRegistrarPago: (String, String, String, String) -> Unit,
     onCrear: (String, ActividadCaja.Tipo, String, Long, String) -> Unit
 ) {
     val contexto = LocalContext.current
@@ -43,6 +57,7 @@ fun PantallaActividades(
     var grupo by remember { mutableStateOf("") }
     var tipo by remember { mutableStateOf(ActividadCaja.Tipo.COMIDA) }
     var fechaMillis by remember { mutableStateOf(System.currentTimeMillis()) }
+    var actividadSeleccionadaId by remember { mutableStateOf<String?>(null) }
     val fechaTexto = DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(fechaMillis))
 
     LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -110,6 +125,27 @@ fun PantallaActividades(
                 }
             }
         }
+        val actividadSeleccionada = actividades.firstOrNull { it.id == actividadSeleccionadaId }
+        if (actividadSeleccionada != null) {
+            item(key = "detalle-${actividadSeleccionada.id}") {
+                DetalleActividadCaja(
+                    actividad = actividadSeleccionada,
+                    socios = socios,
+                    cargos = cargos,
+                    pagos = pagos,
+                    cargando = cargandoDetalle,
+                    mensaje = mensaje,
+                    error = error,
+                    onVolver = { actividadSeleccionadaId = null },
+                    onCrearCargo = { socioId, concepto, cantidad, precio ->
+                        onCrearCargo(actividadSeleccionada.id, socioId, concepto, cantidad, precio)
+                    },
+                    onRegistrarPago = { socioId, monto, observacion ->
+                        onRegistrarPago(actividadSeleccionada.id, socioId, monto, observacion)
+                    }
+                )
+            }
+        }
         item { Text("Actividades registradas", style = MaterialTheme.typography.titleMedium) }
         when {
             cargando -> item { CircularProgressIndicator() }
@@ -124,10 +160,142 @@ fun PantallaActividades(
                         }
                         Text(if (actividad.estado == ActividadCaja.Estado.ABIERTA) "Abierta" else "Cerrada")
                         if (actividad.descripcion.isNotBlank()) Text(actividad.descripcion)
+                        OutlinedButton(onClick = {
+                            actividadSeleccionadaId = actividad.id
+                            onSeleccionar(actividad.id)
+                        }) { Text("Ver detalle y saldos") }
                     }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun DetalleActividadCaja(
+    actividad: ActividadCaja,
+    socios: List<Socio>,
+    cargos: List<CargoActividad>,
+    pagos: List<PagoActividad>,
+    cargando: Boolean,
+    mensaje: String?,
+    error: Boolean,
+    onVolver: () -> Unit,
+    onCrearCargo: (String, String, Int, String) -> Unit,
+    onRegistrarPago: (String, String, String) -> Unit
+) {
+    var socioSeleccionado by remember(socios) { mutableStateOf(socios.firstOrNull()?.id.orEmpty()) }
+    var mostrarSocios by remember { mutableStateOf(false) }
+    var concepto by remember { mutableStateOf("Plato de comida") }
+    var cantidad by remember { mutableStateOf("1") }
+    var precio by remember { mutableStateOf("") }
+    var montoPago by remember { mutableStateOf("") }
+    var observacionPago by remember { mutableStateOf("") }
+    val nombres = socios.associate { it.id to it.nombre }
+    val totalCargos = cargos.fold(Dinero.de("0.00")) { total, cargo -> total.sumar(Dinero.de(cargo.monto)) }
+    val totalPagos = pagos.fold(Dinero.de("0.00")) { total, pago -> total.sumar(Dinero.de(pago.monto)) }
+    val pendiente = totalCargos.restar(totalPagos)
+
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(actividad.nombre, style = MaterialTheme.typography.titleMedium)
+                TextButton(onClick = onVolver) { Text("Cerrar detalle") }
+            }
+            Text("Total cobrado: L ${totalCargos} · Recibido: L ${totalPagos}")
+            Text("Pendiente: L $pendiente", style = MaterialTheme.typography.titleSmall)
+
+            Text("Registrar participación", style = MaterialTheme.typography.titleSmall)
+            OutlinedButton(onClick = { mostrarSocios = true }, enabled = socios.isNotEmpty()) {
+                Text(nombres[socioSeleccionado] ?: "Seleccionar socio")
+            }
+            OutlinedTextField(
+                value = concepto, onValueChange = { concepto = it },
+                modifier = Modifier.fillMaxWidth(), label = { Text("Concepto") }, singleLine = true
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(
+                    value = cantidad, onValueChange = { cantidad = it.filter(Char::isDigit) },
+                    modifier = Modifier.weight(1f), label = { Text("Cantidad") }, singleLine = true
+                )
+                OutlinedTextField(
+                    value = precio, onValueChange = { precio = it },
+                    modifier = Modifier.weight(1f), label = { Text("Precio unitario (L)") }, singleLine = true
+                )
+            }
+            Button(
+                onClick = {
+                    onCrearCargo(socioSeleccionado, concepto.trim(), cantidad.toIntOrNull() ?: 0, precio)
+                    cantidad = "1"
+                    precio = ""
+                },
+                enabled = !cargando && actividad.estado == ActividadCaja.Estado.ABIERTA &&
+                    socioSeleccionado.isNotBlank() && concepto.isNotBlank() &&
+                    (cantidad.toIntOrNull() ?: 0) > 0 && precio.isNotBlank()
+            ) { Text("Agregar cargo") }
+
+            Text("Registrar pago", style = MaterialTheme.typography.titleSmall)
+            OutlinedTextField(
+                value = montoPago, onValueChange = { montoPago = it },
+                modifier = Modifier.fillMaxWidth(), label = { Text("Monto recibido (L)") }, singleLine = true
+            )
+            OutlinedTextField(
+                value = observacionPago, onValueChange = { observacionPago = it },
+                modifier = Modifier.fillMaxWidth(), label = { Text("Observación (opcional)") }
+            )
+            Button(
+                onClick = {
+                    onRegistrarPago(socioSeleccionado, montoPago, observacionPago)
+                    montoPago = ""
+                    observacionPago = ""
+                },
+                enabled = !cargando && socioSeleccionado.isNotBlank() && montoPago.isNotBlank()
+            ) { Text("Registrar pago") }
+            if (mensaje != null) {
+                Text(mensaje, color = if (error) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary)
+            }
+            if (cargando) CircularProgressIndicator()
+
+            Text("Saldos por socio", style = MaterialTheme.typography.titleSmall)
+            val idsSocios = (cargos.map { it.socioId } + pagos.map { it.socioId }).distinct()
+            if (idsSocios.isEmpty()) Text("Todavía no hay participantes registrados.")
+            idsSocios.forEach { id ->
+                val adeudado = cargos.filter { it.socioId == id }
+                    .fold(Dinero.de("0.00")) { total, cargo -> total.sumar(Dinero.de(cargo.monto)) }
+                val abonado = pagos.filter { it.socioId == id }
+                    .fold(Dinero.de("0.00")) { total, pago -> total.sumar(Dinero.de(pago.monto)) }
+                Text("${nombres[id] ?: "Socio"}: cargo L $adeudado · pagado L $abonado · pendiente L ${adeudado.restar(abonado)}")
+            }
+            if (cargos.isNotEmpty()) {
+                Text("Cargos", style = MaterialTheme.typography.titleSmall)
+                cargos.forEach { cargo ->
+                    Text("${nombres[cargo.socioId] ?: "Socio"} · ${cargo.concepto}: ${cargo.cantidad} × L ${cargo.precioUnitario} = L ${cargo.monto}")
+                }
+            }
+            if (pagos.isNotEmpty()) {
+                Text("Pagos recibidos", style = MaterialTheme.typography.titleSmall)
+                pagos.forEach { pago ->
+                    Text("${nombres[pago.socioId] ?: "Socio"} · L ${pago.monto}${if (pago.observacion.isBlank()) "" else " · ${pago.observacion}"}")
+                }
+            }
+        }
+    }
+    if (mostrarSocios) {
+        AlertDialog(
+            onDismissRequest = { mostrarSocios = false },
+            title = { Text("Seleccionar socio") },
+            text = {
+                LazyColumn(Modifier.heightIn(max = 320.dp)) {
+                    items(socios, key = { it.id }) { socio ->
+                        TextButton(onClick = {
+                            socioSeleccionado = socio.id
+                            mostrarSocios = false
+                        }) { Text(socio.nombre) }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { mostrarSocios = false }) { Text("Cancelar") } }
+        )
     }
 }
 
