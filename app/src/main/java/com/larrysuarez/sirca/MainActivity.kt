@@ -22,6 +22,8 @@ import com.larrysuarez.sirca.domain.model.MovimientoCaja
 import com.larrysuarez.sirca.domain.model.Prestamo
 import com.larrysuarez.sirca.domain.model.TransferenciaEfectivo
 import com.larrysuarez.sirca.domain.model.ArqueoCaja
+import com.larrysuarez.sirca.domain.model.Socio
+import com.larrysuarez.sirca.domain.security.Cargo
 import com.larrysuarez.sirca.domain.model.RepositorioMovimientosCaja
 import com.larrysuarez.sirca.domain.security.Permiso
 import com.larrysuarez.sirca.domain.security.PoliticaDeAcceso
@@ -100,6 +102,13 @@ class MainActivity : ComponentActivity() {
     private var procesandoArqueo by mutableStateOf(false)
     private var mensajeArqueo by mutableStateOf<String?>(null)
     private var errorArqueo by mutableStateOf(false)
+    private var puedeGestionarSocios by mutableStateOf(false)
+    private var sociosCaja by mutableStateOf<List<Socio>>(emptyList())
+    private var cargosAsignables by mutableStateOf<List<Cargo>>(emptyList())
+    private var cargandoSociosCaja by mutableStateOf(true)
+    private var procesandoSocio by mutableStateOf(false)
+    private var mensajeGestionSocios by mutableStateOf<String?>(null)
+    private var errorGestionSocios by mutableStateOf(false)
     private var movimientos by mutableStateOf<List<MovimientoCaja>>(emptyList())
     private var socioIdActivo: String? = null
     private var errorCaja by mutableStateOf<String?>(null)
@@ -209,6 +218,16 @@ class MainActivity : ComponentActivity() {
                             mensajeArqueo = mensajeArqueo,
                             errorArqueo = errorArqueo,
                             onRealizarArqueo = ::realizarArqueo,
+                            puedeGestionarSocios = puedeGestionarSocios,
+                            sociosCaja = sociosCaja,
+                            cargosAsignables = cargosAsignables,
+                            cargandoSociosCaja = cargandoSociosCaja,
+                            procesandoSocio = procesandoSocio,
+                            mensajeGestionSocios = mensajeGestionSocios,
+                            errorGestionSocios = errorGestionSocios,
+                            onRegistrarSocio = ::registrarSocio,
+                            onCambiarCargoSocio = ::cambiarCargoSocio,
+                            onCambiarEstadoSocio = ::cambiarEstadoSocio,
                             movimientos = movimientos,
                             error = errorCaja,
                             modifier = Modifier.padding(innerPadding),
@@ -368,6 +387,13 @@ class MainActivity : ComponentActivity() {
         procesandoArqueo = false
         mensajeArqueo = null
         errorArqueo = false
+        puedeGestionarSocios = false
+        sociosCaja = emptyList()
+        cargosAsignables = emptyList()
+        cargandoSociosCaja = false
+        procesandoSocio = false
+        mensajeGestionSocios = null
+        errorGestionSocios = false
         movimientos = emptyList()
         errorCaja = null
         errorLiquidez = false
@@ -487,6 +513,13 @@ class MainActivity : ComponentActivity() {
         procesandoArqueo = false
         mensajeArqueo = null
         errorArqueo = false
+        puedeGestionarSocios = false
+        sociosCaja = emptyList()
+        cargosAsignables = emptyList()
+        cargandoSociosCaja = true
+        procesandoSocio = false
+        mensajeGestionSocios = null
+        errorGestionSocios = false
         movimientos = emptyList()
         errorCaja = null
         errorLiquidez = false
@@ -535,6 +568,10 @@ class MainActivity : ComponentActivity() {
             var arqueosRecientes = emptyList<ArqueoCaja>()
             var nombresOperadores = emptyMap<String, String>()
             var errorArqueosLocal = false
+            var puedeGestion = false
+            var miembrosCaja = emptyList<Socio>()
+            var cargosPermitidos = emptyList<Cargo>()
+            var errorSociosLocal = false
             var solicitudesPorAprobar = emptyList<Prestamo>()
             var errorSolicitudes = false
             var prestamosAprobados = emptyList<Prestamo>()
@@ -570,12 +607,26 @@ class MainActivity : ComponentActivity() {
                 puedeValidar = PoliticaDeAcceso.puede(cargo, Permiso.VALIDAR_EXPEDIENTE)
                 puedeDesembolsar = PoliticaDeAcceso.puede(cargo, Permiso.CUSTODIAR_EFECTIVO)
                 puedeArqueo = PoliticaDeAcceso.puede(cargo, Permiso.VER_REPORTES)
+                puedeGestion = PoliticaDeAcceso.puede(cargo, Permiso.GESTIONAR_SOCIOS)
+                if (puedeGestion && cargo != null) {
+                    cargosPermitidos = Cargo.values().filter {
+                        PoliticaDeAcceso.puedeAsignarCargo(cargo, it)
+                    }
+                }
             } catch (exception: RuntimeException) {
                 puedeSolicitar = false
                 puedeAprobar = false
                 puedeValidar = false
                 puedeDesembolsar = false
                 errores.add("No se pudieron verificar tus permisos.")
+            }
+            if (puedeGestion) {
+                try {
+                    miembrosCaja = aplicacion.repositorioSocios.listarPorCaja(caja)
+                } catch (exception: RuntimeException) {
+                    errorSociosLocal = true
+                    errores.add("No se pudo cargar el catálogo de socios.")
+                }
             }
             if (puedeArqueo) {
                 try {
@@ -679,6 +730,14 @@ class MainActivity : ComponentActivity() {
                     puedeDesembolsarPrestamos = puedeDesembolsar
                     puedeCustodiar = puedeDesembolsar
                     puedeRegistrarArqueo = puedeArqueo
+                    puedeGestionarSocios = puedeGestion
+                    sociosCaja = miembrosCaja
+                    cargosAsignables = cargosPermitidos
+                    cargandoSociosCaja = false
+                    if (errorSociosLocal && !procesandoSocio) {
+                        mensajeGestionSocios = "No se pudo cargar el catálogo de socios."
+                        errorGestionSocios = true
+                    }
                     arqueosCaja = arqueosRecientes
                     nombresOperadoresArqueo = nombresOperadores
                     cargandoArqueos = false
@@ -1004,6 +1063,74 @@ class MainActivity : ComponentActivity() {
                     else -> "No se pudo guardar el arqueo."
                 }
                 errorArqueo = true
+            }
+        }
+    }
+
+    private fun registrarSocio(
+        dni: String, nombre: String, telefono: String, cargo: Cargo, pin: CharArray
+    ) {
+        if (procesandoSocio || !puedeGestionarSocios) {
+            pin.fill('\u0000')
+            return
+        }
+        ejecutarGestionSocios {
+            try {
+                aplicacion.gestionarSociosUseCase.registrar(
+                    dni, nombre, telefono, cargo, pin,
+                    System.currentTimeMillis(), SystemClock.elapsedRealtime()
+                )
+            } finally {
+                pin.fill('\u0000')
+            }
+            "Socio registrado. Entrégale su documento, caja y PIN inicial de forma segura."
+        }
+    }
+
+    private fun cambiarCargoSocio(socioId: String, cargo: Cargo) {
+        ejecutarGestionSocios {
+            aplicacion.gestionarSociosUseCase.cambiarCargo(
+                socioId, cargo, System.currentTimeMillis(), SystemClock.elapsedRealtime()
+            )
+            "Cargo actualizado."
+        }
+    }
+
+    private fun cambiarEstadoSocio(socioId: String, activo: Boolean) {
+        ejecutarGestionSocios {
+            aplicacion.gestionarSociosUseCase.cambiarEstado(
+                socioId, activo, System.currentTimeMillis(), SystemClock.elapsedRealtime()
+            )
+            if (activo) "Acceso reactivado." else "Socio desactivado."
+        }
+    }
+
+    private fun ejecutarGestionSocios(accion: () -> String) {
+        if (procesandoSocio || !puedeGestionarSocios) return
+        val socioId = socioIdActivo ?: return
+        val caja = nombreCaja ?: return
+        procesandoSocio = true
+        mensajeGestionSocios = null
+        errorGestionSocios = false
+        lifecycleScope.launch {
+            var mensajeAccion: String? = null
+            val error = try {
+                mensajeAccion = withContext(Dispatchers.IO) { accion() }
+                null
+            } catch (exception: RuntimeException) { exception }
+            if (socioIdActivo != socioId || nombreCaja != caja) return@launch
+            procesandoSocio = false
+            if (error == null) {
+                mensajeGestionSocios = mensajeAccion
+                cargarDatosCaja(caja, socioId)
+            } else {
+                mensajeGestionSocios = when (error) {
+                    is SecurityException -> error.message ?: "No tienes permiso para esa operación."
+                    is IllegalArgumentException -> error.message ?: "Revisa los datos ingresados."
+                    is IllegalStateException -> error.message ?: "No se pudo actualizar el socio."
+                    else -> "No se pudo completar la operación con el socio."
+                }
+                errorGestionSocios = true
             }
         }
     }

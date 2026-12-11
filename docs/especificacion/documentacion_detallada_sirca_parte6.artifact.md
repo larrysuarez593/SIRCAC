@@ -52,6 +52,10 @@ Orquesta la lógica del ciclo de vida de los préstamos:
 - **Custodia de efectivo**: Presidente, Vicepresidente y Tesorero registran el saldo físico inicial, ven su disponibilidad, cobran pagos y desembolsan solo hasta el saldo que tienen. Las transferencias entre directivos requieren confirmación del receptor; mientras están pendientes aparecen como efectivo en tránsito.
 - **Arqueo de caja**: Los directivos y Fiscalización con permiso de reportes guardan el efectivo contado, saldo digital esperado y diferencia. El sistema pide observaciones cuando los saldos no coinciden y conserva el historial.
 
+### 3. Administración de socios
+
+La directiva registra socios y miembros de comités con documento, cargo y PIN inicial; puede cambiar cargos o desactivar/reactivar accesos. La política reserva los cargos administrativos al Presidente, evita duplicar Presidente, Vicepresidente o Tesorero activos, prohíbe cambiar el propio perfil y bloquea la baja o cambio de cargo de un custodio que aún tenga efectivo o transferencias pendientes.
+
 ---
 
 ## 6.3 Navegación inferior Material 3 (`AppNavigationBar.kt`)

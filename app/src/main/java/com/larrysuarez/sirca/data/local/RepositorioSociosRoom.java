@@ -68,6 +68,25 @@ public final class RepositorioSociosRoom implements RepositorioSocios {
     }
 
     @Override
+    public List<Socio> listarPorCaja(String nombreCaja) {
+        List<SocioEntity> filas = dao.listarPorCaja(validarTexto(nombreCaja, "nombreCaja"));
+        List<Socio> resultado = new ArrayList<>(filas.size());
+        for (SocioEntity fila : filas) resultado.add(SocioMapper.aDominio(fila));
+        return resultado;
+    }
+
+    @Override
+    public boolean tieneCargoActivoPorCaja(String nombreCaja, Cargo cargo) {
+        if (cargo == null) throw new IllegalArgumentException("cargo es obligatorio");
+        return dao.contarCargoActivo(validarTexto(nombreCaja, "nombreCaja"), cargo.name()) > 0;
+    }
+
+    @Override
+    public boolean existeDniPorCaja(String nombreCaja, String dni) {
+        return dao.contarDocumento(validarTexto(nombreCaja, "nombreCaja"), validarTexto(dni, "dni")) > 0;
+    }
+
+    @Override
     public synchronized void guardar(Socio socio) {
         if (socio == null) {
             throw new IllegalArgumentException("socio no puede ser null");

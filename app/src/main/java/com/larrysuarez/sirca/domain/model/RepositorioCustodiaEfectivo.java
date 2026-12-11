@@ -12,6 +12,8 @@ public interface RepositorioCustodiaEfectivo {
 
     Dinero calcularEfectivoEnTransito(String nombreCaja);
 
+    boolean tieneTransferenciasPendientes(String nombreCaja, String socioId);
+
     boolean tieneSaldoApertura(String nombreCaja, String socioId);
 
     void registrarSaldoApertura(String nombreCaja, String socioId, Dinero monto, long fechaMillis);

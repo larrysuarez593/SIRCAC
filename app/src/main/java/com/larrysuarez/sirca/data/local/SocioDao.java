@@ -38,6 +38,18 @@ public interface SocioDao {
             + "ORDER BY nombre COLLATE NOCASE")
     List<SocioEntity> listarCustodiosActivos(String nombreCaja);
 
+    @Query("SELECT * FROM socios WHERE nombreCaja = :nombreCaja COLLATE NOCASE "
+            + "AND eliminado = 0 ORDER BY activo DESC, cargo, nombre COLLATE NOCASE")
+    List<SocioEntity> listarPorCaja(String nombreCaja);
+
+    @Query("SELECT COUNT(*) FROM socios WHERE nombreCaja = :nombreCaja COLLATE NOCASE "
+            + "AND cargo = :cargo AND activo = 1 AND eliminado = 0")
+    int contarCargoActivo(String nombreCaja, String cargo);
+
+    @Query("SELECT COUNT(*) FROM socios WHERE nombreCaja = :nombreCaja COLLATE NOCASE "
+            + "AND dni = :dni COLLATE NOCASE")
+    int contarDocumento(String nombreCaja, String dni);
+
     /** Inserta sin sobrescribir una fila que ya tenga ese ID o DNI en la caja. */
     @Insert(onConflict = OnConflictStrategy.ABORT)
     void insertar(SocioEntity socio);

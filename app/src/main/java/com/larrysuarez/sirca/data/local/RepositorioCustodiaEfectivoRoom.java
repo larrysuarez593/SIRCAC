@@ -31,6 +31,10 @@ public final class RepositorioCustodiaEfectivoRoom implements RepositorioCustodi
         return SaldoCustodiaEfectivo.sumar(dao.listarMontosPendientes(texto(caja)));
     }
 
+    @Override public boolean tieneTransferenciasPendientes(String caja, String socioId) {
+        return dao.contarPendientesPorCustodio(texto(caja), texto(socioId)) > 0;
+    }
+
     @Override public boolean tieneSaldoApertura(String caja, String socioId) {
         return aperturas.obtener(texto(caja), texto(socioId)) != null;
     }

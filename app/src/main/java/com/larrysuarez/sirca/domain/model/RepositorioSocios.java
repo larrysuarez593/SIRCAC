@@ -45,4 +45,18 @@ public interface RepositorioSocios extends RepositorioCargosSocio {
     default List<Socio> listarCustodiosActivosPorCaja(String nombreCaja) {
         throw new UnsupportedOperationException("La consulta de custodios no está disponible");
     }
+
+    /** Lista perfiles vigentes o inactivos para la pantalla administrativa. */
+    default List<Socio> listarPorCaja(String nombreCaja) {
+        throw new UnsupportedOperationException("La consulta de socios no está disponible");
+    }
+
+    /** Comprueba si la caja ya tiene un socio activo con ese cargo. */
+    default boolean tieneCargoActivoPorCaja(String nombreCaja, Cargo cargo) {
+        throw new UnsupportedOperationException("La consulta de cargos no está disponible");
+    }
+
+    default boolean existeDniPorCaja(String nombreCaja, String dni) {
+        throw new UnsupportedOperationException("La consulta de documentos no está disponible");
+    }
 }

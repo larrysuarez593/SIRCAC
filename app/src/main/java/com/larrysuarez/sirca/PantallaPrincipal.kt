@@ -37,6 +37,8 @@ import com.larrysuarez.sirca.domain.model.VotoAprobacionPrestamo
 import com.larrysuarez.sirca.domain.model.RegistrarPagoPrestamoUseCase
 import com.larrysuarez.sirca.domain.model.TransferenciaEfectivo
 import com.larrysuarez.sirca.domain.model.ArqueoCaja
+import com.larrysuarez.sirca.domain.model.Socio
+import com.larrysuarez.sirca.domain.security.Cargo
 import com.larrysuarez.sirca.core.util.Dinero
 import java.text.DateFormat
 import java.util.Calendar
@@ -115,6 +117,16 @@ fun PantallaPrincipal(
     mensajeArqueo: String?,
     errorArqueo: Boolean,
     onRealizarArqueo: (String, String) -> Unit,
+    puedeGestionarSocios: Boolean,
+    sociosCaja: List<Socio>,
+    cargosAsignables: List<Cargo>,
+    cargandoSociosCaja: Boolean,
+    procesandoSocio: Boolean,
+    mensajeGestionSocios: String?,
+    errorGestionSocios: Boolean,
+    onRegistrarSocio: (String, String, String, Cargo, CharArray) -> Unit,
+    onCambiarCargoSocio: (String, Cargo) -> Unit,
+    onCambiarEstadoSocio: (String, Boolean) -> Unit,
     movimientos: List<MovimientoCaja>,
     error: String?,
     modifier: Modifier = Modifier,
@@ -194,6 +206,23 @@ fun PantallaPrincipal(
                     mensaje = mensajeArqueo,
                     error = errorArqueo,
                     onRealizar = onRealizarArqueo
+                )
+            }
+        }
+
+        if (puedeGestionarSocios) {
+            item {
+                TarjetaGestionSocios(
+                    socioIdActual = socioIdActivo.orEmpty(),
+                    socios = sociosCaja,
+                    cargosAsignables = cargosAsignables,
+                    cargando = cargandoSociosCaja,
+                    procesando = procesandoSocio,
+                    mensaje = mensajeGestionSocios,
+                    error = errorGestionSocios,
+                    onRegistrar = onRegistrarSocio,
+                    onCambiarCargo = onCambiarCargoSocio,
+                    onCambiarEstado = onCambiarEstadoSocio
                 )
             }
         }

@@ -26,6 +26,7 @@ import com.larrysuarez.sirca.domain.model.RechazarPrestamoUseCase
 import com.larrysuarez.sirca.domain.model.GestionarCustodiaEfectivoUseCase
 import com.larrysuarez.sirca.domain.model.RepositorioArqueosCaja
 import com.larrysuarez.sirca.domain.model.RealizarArqueoCajaUseCase
+import com.larrysuarez.sirca.domain.model.GestionarSociosUseCase
 import com.larrysuarez.sirca.domain.model.RepositorioMovimientosCaja
 import com.larrysuarez.sirca.domain.model.RepositorioDatosCaja
 import com.larrysuarez.sirca.domain.model.RegistrarCajaInicialUseCase
@@ -81,6 +82,12 @@ class SIRCAApplication : Application() {
     val realizarArqueoCajaUseCase: RealizarArqueoCajaUseCase by lazy {
         RealizarArqueoCajaUseCase(
             repositorioArqueosCaja, repositorioSocios, gestorSesion
+        )
+    }
+
+    val gestionarSociosUseCase: GestionarSociosUseCase by lazy {
+        GestionarSociosUseCase(
+            repositorioSocios, gestorSesion, configurarPinUseCase, repositorioCustodiaEfectivo
         )
     }
 

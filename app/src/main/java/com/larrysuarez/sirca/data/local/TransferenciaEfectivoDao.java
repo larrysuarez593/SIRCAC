@@ -30,6 +30,10 @@ public interface TransferenciaEfectivoDao {
             + "AND estado = 'PENDIENTE'")
     List<String> listarMontosPendientes(String caja);
 
+    @Query("SELECT COUNT(*) FROM transferencias_efectivo WHERE nombreCaja = :caja COLLATE NOCASE "
+            + "AND estado = 'PENDIENTE' AND (remitenteId = :socioId OR destinatarioId = :socioId)")
+    int contarPendientesPorCustodio(String caja, String socioId);
+
     @Insert(onConflict = OnConflictStrategy.ABORT)
     void insertar(TransferenciaEfectivoEntity fila);
 
