@@ -14,6 +14,7 @@ import com.larrysuarez.sirca.domain.security.LimitadorIntentos
 import com.larrysuarez.sirca.domain.model.CrearVotoAprobacionUseCase
 import com.larrysuarez.sirca.domain.model.SolicitarPrestamoUseCase
 import com.larrysuarez.sirca.domain.model.RegistrarVotoAprobacionUseCase
+import com.larrysuarez.sirca.domain.model.PasarPrestamoAPapeleoUseCase
 
 /** Punto de composición de dependencias que deben vivir mientras se ejecuta la app. */
 class SIRCAApplication : Application() {
@@ -78,5 +79,10 @@ class SIRCAApplication : Application() {
             crearVotoAprobacionUseCase,
             gestorSesion
         )
+    }
+
+    /** Autoriza el pase a papeleo con el permiso directivo vigente. */
+    val pasarPrestamoAPapeleoUseCase: PasarPrestamoAPapeleoUseCase by lazy {
+        PasarPrestamoAPapeleoUseCase(repositorioPrestamos, repositorioSocios, gestorSesion)
     }
 }
