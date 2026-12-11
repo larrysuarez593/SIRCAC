@@ -5,11 +5,13 @@ import com.larrysuarez.sirca.core.util.Dinero;
 import java.util.Objects;
 import java.util.UUID;
 
-/** Ingreso o egreso de caja vinculado a un préstamo. */
+/** Ingreso o egreso contable de caja. */
 public final class MovimientoCaja {
 
     public static final String TIPO_DESEMBOLSO = "DESEMBOLSO";
     public static final String TIPO_PAGO_CUOTA = "PAGO_CUOTA";
+    public static final String TIPO_AHORRO = "AHORRO";
+    public static final String TIPO_APORTACION_ORDINARIA = "APORTACION_ORDINARIA";
 
     private final String id;
     private final String socioId;
@@ -28,13 +30,15 @@ public final class MovimientoCaja {
         this.socioId = texto(socioId, "socioId");
         this.nombreCaja = texto(nombreCaja, "nombreCaja");
         this.referenciaId = texto(referenciaId, "referenciaId");
-        this.prestamoId = texto(prestamoId, "prestamoId");
         this.tipo = texto(tipo, "tipo");
+        boolean aporte = TIPO_AHORRO.equals(tipo) || TIPO_APORTACION_ORDINARIA.equals(tipo);
+        this.prestamoId = aporte && (prestamoId == null || prestamoId.trim().isEmpty())
+                ? null : texto(prestamoId, "prestamoId");
         this.registradoPor = texto(registradoPor, "registradoPor");
         this.monto = Objects.requireNonNull(monto, "monto no puede ser null");
         boolean signoValido = TIPO_DESEMBOLSO.equals(tipo)
                 ? monto.esNegativo()
-                : TIPO_PAGO_CUOTA.equals(tipo) && monto.esPositivo();
+                : (TIPO_PAGO_CUOTA.equals(tipo) || aporte) && monto.esPositivo();
         if (!signoValido || fechaMillis <= 0L) {
             throw new IllegalArgumentException("El tipo de movimiento, su signo o fecha no son válidos");
         }
@@ -61,6 +65,13 @@ public final class MovimientoCaja {
         }
         return new MovimientoCaja(UUID.randomUUID().toString(), socioId, nombreCaja, monto,
                 UUID.randomUUID().toString(), prestamoId, TIPO_PAGO_CUOTA,
+                registradoPor, fechaMillis);
+    }
+
+    public static MovimientoCaja aporte(String id, String socioId, String nombreCaja,
+                                        Dinero monto, String tipo, String registradoPor,
+                                        long fechaMillis) {
+        return new MovimientoCaja(id, socioId, nombreCaja, monto, id, null, tipo,
                 registradoPor, fechaMillis);
     }
 

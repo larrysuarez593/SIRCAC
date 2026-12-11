@@ -20,6 +20,7 @@ import com.larrysuarez.sirca.domain.security.AutenticarSocioUseCase
 import com.larrysuarez.sirca.domain.model.DatosCaja
 import com.larrysuarez.sirca.domain.model.EstadoPrestamo
 import com.larrysuarez.sirca.domain.model.MovimientoCaja
+import com.larrysuarez.sirca.domain.model.Aporte
 import com.larrysuarez.sirca.domain.model.Prestamo
 import com.larrysuarez.sirca.domain.model.TransferenciaEfectivo
 import com.larrysuarez.sirca.domain.model.ArqueoCaja
@@ -108,6 +109,13 @@ class MainActivity : ComponentActivity() {
     private var mensajeArqueo by mutableStateOf<String?>(null)
     private var errorArqueo by mutableStateOf(false)
     private var puedeGestionarSocios by mutableStateOf(false)
+    private var puedeRegistrarAhorros by mutableStateOf(false)
+    private var aportesCaja by mutableStateOf<List<Aporte>>(emptyList())
+    private var totalAportesCaja by mutableStateOf<String?>(null)
+    private var cargandoAportes by mutableStateOf(true)
+    private var procesandoAporte by mutableStateOf(false)
+    private var mensajeAporte by mutableStateOf<String?>(null)
+    private var errorAporte by mutableStateOf(false)
     private var sociosCaja by mutableStateOf<List<Socio>>(emptyList())
     private var cargosAsignables by mutableStateOf<List<Cargo>>(emptyList())
     private var cargandoSociosCaja by mutableStateOf(true)
@@ -245,6 +253,14 @@ class MainActivity : ComponentActivity() {
                             onCompartirReciboWhatsApp = ::compartirReciboWhatsApp,
                             onExportarLibroDiarioCsv = ::exportarLibroDiarioCsv,
                             onGenerarPagarePdf = ::generarPagarePdf,
+                            puedeRegistrarAhorros = puedeRegistrarAhorros,
+                            aportesCaja = aportesCaja,
+                            totalAportesCaja = totalAportesCaja,
+                            cargandoAportes = cargandoAportes,
+                            procesandoAporte = procesandoAporte,
+                            mensajeAporte = mensajeAporte,
+                            errorAporte = errorAporte,
+                            onRegistrarAporte = ::registrarAporte,
                             puedeRespaldarDatos = puedeRespaldarDatos,
                             procesandoRespaldo = procesandoRespaldo,
                             mensajeRespaldo = mensajeRespaldo,
@@ -411,6 +427,13 @@ class MainActivity : ComponentActivity() {
         mensajeArqueo = null
         errorArqueo = false
         puedeGestionarSocios = false
+        puedeRegistrarAhorros = false
+        aportesCaja = emptyList()
+        totalAportesCaja = null
+        cargandoAportes = false
+        procesandoAporte = false
+        mensajeAporte = null
+        errorAporte = false
         sociosCaja = emptyList()
         cargosAsignables = emptyList()
         cargandoSociosCaja = false
@@ -541,6 +564,13 @@ class MainActivity : ComponentActivity() {
         mensajeArqueo = null
         errorArqueo = false
         puedeGestionarSocios = false
+        puedeRegistrarAhorros = false
+        aportesCaja = emptyList()
+        totalAportesCaja = null
+        cargandoAportes = true
+        procesandoAporte = false
+        mensajeAporte = null
+        errorAporte = false
         sociosCaja = emptyList()
         cargosAsignables = emptyList()
         cargandoSociosCaja = true
@@ -599,6 +629,7 @@ class MainActivity : ComponentActivity() {
             var nombresOperadores = emptyMap<String, String>()
             var errorArqueosLocal = false
             var puedeGestion = false
+            var puedeAhorro = false
             var puedeRespaldar = false
             var miembrosCaja = emptyList<Socio>()
             var cargosPermitidos = emptyList<Cargo>()
@@ -639,6 +670,7 @@ class MainActivity : ComponentActivity() {
                 puedeDesembolsar = PoliticaDeAcceso.puede(cargo, Permiso.CUSTODIAR_EFECTIVO)
                 puedeArqueo = PoliticaDeAcceso.puede(cargo, Permiso.VER_REPORTES)
                 puedeGestion = PoliticaDeAcceso.puede(cargo, Permiso.GESTIONAR_SOCIOS)
+                puedeAhorro = PoliticaDeAcceso.puede(cargo, Permiso.REGISTRAR_AHORROS)
                 puedeRespaldar = PoliticaDeAcceso.puede(cargo, Permiso.RESPALDAR_DATOS)
                 if (puedeGestion && cargo != null) {
                     cargosPermitidos = Cargo.values().filter {
@@ -650,6 +682,7 @@ class MainActivity : ComponentActivity() {
                 puedeAprobar = false
                 puedeValidar = false
                 puedeDesembolsar = false
+                puedeAhorro = false
                 puedeRespaldar = false
                 errores.add("No se pudieron verificar tus permisos.")
             }
@@ -659,6 +692,18 @@ class MainActivity : ComponentActivity() {
                 } catch (exception: RuntimeException) {
                     errorSociosLocal = true
                     errores.add("No se pudo cargar el catálogo de socios.")
+                }
+            }
+            var aportesRecientes = emptyList<Aporte>()
+            var totalAportes: String? = null
+            var errorAportesLocal = false
+            if (puedeAhorro) {
+                try {
+                    aportesRecientes = aplicacion.repositorioAportes.listarPorCaja(caja, 30)
+                    totalAportes = aplicacion.repositorioAportes.totalPorCaja(caja).toString()
+                } catch (exception: RuntimeException) {
+                    errorAportesLocal = true
+                    errores.add("No se pudo consultar el historial de ahorros.")
                 }
             }
             if (puedeArqueo) {
@@ -764,6 +809,14 @@ class MainActivity : ComponentActivity() {
                     puedeCustodiar = puedeDesembolsar
                     puedeRegistrarArqueo = puedeArqueo
                     puedeGestionarSocios = puedeGestion
+                    puedeRegistrarAhorros = puedeAhorro
+                    aportesCaja = aportesRecientes
+                    totalAportesCaja = totalAportes
+                    cargandoAportes = false
+                    if (errorAportesLocal && !procesandoAporte) {
+                        mensajeAporte = "No se pudo cargar el historial de ahorros."
+                        errorAporte = true
+                    }
                     puedeRespaldarDatos = puedeRespaldar
                     sociosCaja = miembrosCaja
                     cargosAsignables = cargosPermitidos
@@ -1219,6 +1272,45 @@ class MainActivity : ComponentActivity() {
                 transferenciaId, System.currentTimeMillis(), SystemClock.elapsedRealtime()
             )
             "Transferencia cancelada. El saldo volvió a tu custodia."
+        }
+    }
+
+    private fun registrarAporte(socioId: String, montoTexto: String, tipo: String, observaciones: String) {
+        if (!puedeRegistrarAhorros || procesandoAporte) return
+        procesandoAporte = true
+        mensajeAporte = null
+        errorAporte = false
+        lifecycleScope.launch {
+            val fallo = try {
+                withContext(Dispatchers.IO) {
+                    aplicacion.registrarAporteUseCase.ejecutar(
+                        socioId,
+                        Dinero.de(montoTexto),
+                        tipo,
+                        observaciones,
+                        System.currentTimeMillis(),
+                        SystemClock.elapsedRealtime()
+                    )
+                }
+                null
+            } catch (exception: Exception) {
+                exception
+            }
+            procesandoAporte = false
+            if (fallo == null) {
+                mensajeAporte = "Aporte registrado y sumado a la liquidez de caja."
+                errorAporte = false
+                val caja = nombreCaja
+                val socio = socioIdActivo
+                if (caja != null && socio != null) cargarDatosCaja(caja, socio)
+            } else {
+                mensajeAporte = when (fallo) {
+                    is SecurityException -> "El cargo actual no puede registrar este aporte."
+                    is IllegalArgumentException -> fallo.message ?: "Revisa el monto ingresado."
+                    else -> "No se pudo registrar el aporte. Intenta de nuevo."
+                }
+                errorAporte = true
+            }
         }
     }
 

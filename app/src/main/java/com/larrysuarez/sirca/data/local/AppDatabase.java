@@ -20,8 +20,8 @@ import java.util.Arrays;
 @Database(
         entities = {SocioEntity.class, PrestamoEntity.class, VotoAprobacionEntity.class,
                 MovimientoCajaEntity.class, TransferenciaEfectivoEntity.class, AperturaCustodiaEntity.class,
-                ArqueoCajaEntity.class},
-        version = 6,
+                ArqueoCajaEntity.class, AporteEntity.class},
+        version = 7,
         exportSchema = true
 )
 public abstract class AppDatabase extends RoomDatabase {
@@ -46,6 +46,8 @@ public abstract class AppDatabase extends RoomDatabase {
     public abstract AperturaCustodiaDao aperturaCustodiaDao();
 
     public abstract ArqueoCajaDao arqueoCajaDao();
+
+    public abstract AporteDao aporteDao();
 
     /** Añade préstamos sin alterar los perfiles existentes en la base de versión 1. */
     private static final Migration MIGRACION_1_2 = new Migration(1, 2) {
@@ -194,6 +196,26 @@ public abstract class AppDatabase extends RoomDatabase {
         }
     };
 
+    private static final Migration MIGRACION_6_7 = new Migration(6, 7) {
+        @Override public void migrate(SupportSQLiteDatabase db) {
+            db.execSQL("CREATE TABLE IF NOT EXISTS `aportes` ("
+                    + "`id` TEXT NOT NULL, `socioId` TEXT NOT NULL, "
+                    + "`nombreCaja` TEXT NOT NULL COLLATE NOCASE, `monto` TEXT NOT NULL, "
+                    + "`tipo` TEXT NOT NULL, `observaciones` TEXT NOT NULL, "
+                    + "`registradoPor` TEXT NOT NULL, `fecha` INTEGER NOT NULL, "
+                    + "`actualizado_en` INTEGER NOT NULL, `eliminado` INTEGER NOT NULL, "
+                    + "`estado_sync` TEXT NOT NULL, PRIMARY KEY(`id`), "
+                    + "FOREIGN KEY(`socioId`) REFERENCES `socios`(`id`) "
+                    + "ON UPDATE NO ACTION ON DELETE RESTRICT, "
+                    + "FOREIGN KEY(`registradoPor`) REFERENCES `socios`(`id`) "
+                    + "ON UPDATE NO ACTION ON DELETE RESTRICT)");
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_aportes_socioId` ON `aportes` (`socioId`)");
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_aportes_nombreCaja` ON `aportes` (`nombreCaja`)");
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_aportes_fecha` ON `aportes` (`fecha`)");
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_aportes_registradoPor` ON `aportes` (`registradoPor`)");
+        }
+    };
+
     private static boolean tieneColumna(
             SupportSQLiteDatabase db, String tabla, String columna
     ) {
@@ -236,6 +258,7 @@ public abstract class AppDatabase extends RoomDatabase {
                         .addMigrations(MIGRACION_3_4)
                         .addMigrations(MIGRACION_4_5)
                         .addMigrations(MIGRACION_5_6)
+                        .addMigrations(MIGRACION_6_7)
                         .build();
             }
             return instancia;
@@ -248,7 +271,7 @@ public abstract class AppDatabase extends RoomDatabase {
         return Room.databaseBuilder(context.getApplicationContext(), AppDatabase.class, nombre)
                 .openHelperFactory(new SupportOpenHelperFactory(clave))
                 .addMigrations(MIGRACION_1_2, MIGRACION_2_3, MIGRACION_3_4,
-                        MIGRACION_4_5, MIGRACION_5_6)
+                        MIGRACION_4_5, MIGRACION_5_6, MIGRACION_6_7)
                 .build();
     }
 

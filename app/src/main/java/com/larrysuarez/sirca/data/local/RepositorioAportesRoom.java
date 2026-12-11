@@ -1,0 +1,99 @@
+package com.larrysuarez.sirca.data.local;
+
+import com.larrysuarez.sirca.core.util.Dinero;
+import com.larrysuarez.sirca.domain.model.Aporte;
+import com.larrysuarez.sirca.domain.model.RepositorioAportes;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+/** Persiste aportes y su ingreso de efectivo en una sola transacción local. */
+public final class RepositorioAportesRoom implements RepositorioAportes {
+    private final AppDatabase db;
+    private final AporteDao dao;
+
+    public RepositorioAportesRoom(AppDatabase db) {
+        if (db == null) throw new IllegalArgumentException("db no puede ser null");
+        this.db = db;
+        this.dao = db.aporteDao();
+    }
+
+    @Override public Aporte registrar(Aporte aporte) {
+        if (aporte == null) throw new IllegalArgumentException("aporte es obligatorio");
+        db.runInTransaction(() -> {
+            validarSocio(aporte.getSocioId(), aporte.getNombreCaja());
+            validarSocio(aporte.getRegistradoPor(), aporte.getNombreCaja());
+            AporteEntity fila = new AporteEntity();
+            fila.id = aporte.getId();
+            fila.socioId = aporte.getSocioId();
+            fila.nombreCaja = aporte.getNombreCaja();
+            fila.monto = aporte.getMonto().toString();
+            fila.tipo = aporte.getTipo();
+            fila.observaciones = aporte.getObservaciones();
+            fila.registradoPor = aporte.getRegistradoPor();
+            fila.fecha = aporte.getFechaMillis();
+            fila.actualizadoEn = aporte.getFechaMillis();
+            fila.eliminado = false;
+            fila.estadoSync = "PENDIENTE";
+            dao.insertar(fila);
+
+            MovimientoCajaEntity ingreso = new MovimientoCajaEntity();
+            ingreso.id = UUID.randomUUID().toString();
+            ingreso.socioId = aporte.getSocioId();
+            ingreso.nombreCaja = aporte.getNombreCaja();
+            ingreso.monto = aporte.getMonto().toString();
+            ingreso.tipo = aporte.getTipo();
+            ingreso.referenciaId = aporte.getId();
+            ingreso.prestamoId = null;
+            ingreso.registradoPor = aporte.getRegistradoPor();
+            ingreso.fecha = aporte.getFechaMillis();
+            ingreso.actualizadoEn = aporte.getFechaMillis();
+            ingreso.eliminado = false;
+            ingreso.estadoSync = "PENDIENTE";
+            db.movimientoCajaDao().insertar(ingreso);
+        });
+        return aporte;
+    }
+
+    @Override public List<Aporte> listarPorCaja(String caja, int limite) {
+        if (caja == null || caja.trim().isEmpty() || limite <= 0 || limite > 200) {
+            throw new IllegalArgumentException("La caja y el límite deben ser válidos");
+        }
+        List<Aporte> salida = new ArrayList<>();
+        for (AporteEntity fila : dao.listarPorCaja(caja.trim(), limite)) salida.add(aDominio(fila));
+        return salida;
+    }
+
+    @Override public Dinero totalPorSocio(String socioId, String caja) {
+        return sumar(dao.listarMontosPorSocio(texto(socioId), texto(caja)));
+    }
+
+    @Override public Dinero totalPorCaja(String caja) {
+        return sumar(dao.listarMontosPorCaja(texto(caja)));
+    }
+
+    private void validarSocio(String id, String caja) {
+        SocioEntity socio = db.socioDao().obtenerPorId(id);
+        if (socio == null || !socio.activo || socio.eliminado
+                || !socio.nombreCaja.equalsIgnoreCase(caja)) {
+            throw new IllegalStateException("El socio no está activo en esta caja");
+        }
+    }
+
+    private static Aporte aDominio(AporteEntity fila) {
+        return Aporte.restaurar(fila.id, fila.socioId, fila.nombreCaja, Dinero.de(fila.monto),
+                fila.tipo, fila.observaciones, fila.registradoPor, fila.fecha);
+    }
+
+    private static Dinero sumar(List<String> montos) {
+        Dinero total = Dinero.de("0.00");
+        for (String monto : montos) total = total.sumar(Dinero.de(monto));
+        return total;
+    }
+
+    private static String texto(String valor) {
+        if (valor == null || valor.trim().isEmpty()) throw new IllegalArgumentException("El dato es obligatorio");
+        return valor.trim();
+    }
+}

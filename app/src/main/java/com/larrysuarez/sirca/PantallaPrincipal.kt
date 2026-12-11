@@ -37,6 +37,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.larrysuarez.sirca.domain.model.MovimientoCaja
+import com.larrysuarez.sirca.domain.model.Aporte
 import com.larrysuarez.sirca.domain.model.EstadoPrestamo
 import com.larrysuarez.sirca.domain.model.Prestamo
 import com.larrysuarez.sirca.domain.model.VotoAprobacionPrestamo
@@ -139,6 +140,14 @@ fun PantallaPrincipal(
     onCompartirReciboWhatsApp: () -> Unit,
     onExportarLibroDiarioCsv: () -> Unit,
     onGenerarPagarePdf: (String) -> Unit,
+    puedeRegistrarAhorros: Boolean,
+    aportesCaja: List<Aporte>,
+    totalAportesCaja: String?,
+    cargandoAportes: Boolean,
+    procesandoAporte: Boolean,
+    mensajeAporte: String?,
+    errorAporte: Boolean,
+    onRegistrarAporte: (String, String, String, String) -> Unit,
     puedeRespaldarDatos: Boolean,
     procesandoRespaldo: Boolean,
     mensajeRespaldo: String?,
@@ -148,15 +157,17 @@ fun PantallaPrincipal(
     modifier: Modifier = Modifier,
     onCerrarSesion: () -> Unit
 ) {
-    var destinoSeleccionado by remember(puedeGestionarSocios, puedeRespaldarDatos) {
+    var destinoSeleccionado by remember(
+        puedeGestionarSocios, puedeRespaldarDatos, puedeRegistrarAhorros
+    ) {
         mutableStateOf(DestinoPrincipal.INICIO)
     }
     val destinos = buildList {
         add(DestinoPrincipal.INICIO)
         add(DestinoPrincipal.CREDITOS)
+        if (puedeRegistrarAhorros) add(DestinoPrincipal.AHORROS)
         add(DestinoPrincipal.CAJA)
-        if (puedeGestionarSocios) add(DestinoPrincipal.SOCIOS)
-        if (puedeRespaldarDatos) add(DestinoPrincipal.AJUSTES)
+        if (puedeGestionarSocios || puedeRespaldarDatos) add(DestinoPrincipal.GESTION)
     }
     Column(modifier = modifier.fillMaxSize()) {
     LazyColumn(
@@ -236,7 +247,7 @@ fun PantallaPrincipal(
             }
         }
 
-        if (destinoSeleccionado == DestinoPrincipal.SOCIOS && puedeGestionarSocios) {
+        if (destinoSeleccionado == DestinoPrincipal.GESTION && puedeGestionarSocios) {
             item {
                 TarjetaGestionSocios(
                     socioIdActual = socioIdActivo.orEmpty(),
@@ -469,13 +480,28 @@ fun PantallaPrincipal(
         }
         }
 
-        if (destinoSeleccionado == DestinoPrincipal.AJUSTES && puedeRespaldarDatos) {
+        if (destinoSeleccionado == DestinoPrincipal.GESTION && puedeRespaldarDatos) {
             item {
                 TarjetaRespaldoDatos(
                     procesando = procesandoRespaldo,
                     mensaje = mensajeRespaldo,
                     esError = errorRespaldo,
                     onExportar = onExportarRespaldo
+                )
+            }
+        }
+
+        if (destinoSeleccionado == DestinoPrincipal.AHORROS && puedeRegistrarAhorros) {
+            item {
+                TarjetaAhorros(
+                    socios = sociosCaja,
+                    aportes = aportesCaja,
+                    totalAportes = totalAportesCaja,
+                    cargando = cargandoAportes,
+                    procesando = procesandoAporte,
+                    mensaje = mensajeAporte,
+                    esError = errorAporte,
+                    onRegistrar = onRegistrarAporte
                 )
             }
         }
@@ -523,9 +549,118 @@ fun PantallaPrincipal(
 private enum class DestinoPrincipal(val etiqueta: String, val simbolo: String) {
     INICIO("Inicio", "⌂"),
     CREDITOS("Créditos", "L"),
+    AHORROS("Ahorros", "$"),
     CAJA("Caja", "¤"),
-    SOCIOS("Socios", "♙"),
-    AJUSTES("Ajustes", "⚙")
+    GESTION("Gestión", "⚙")
+}
+
+@Composable
+private fun TarjetaAhorros(
+    socios: List<Socio>,
+    aportes: List<Aporte>,
+    totalAportes: String?,
+    cargando: Boolean,
+    procesando: Boolean,
+    mensaje: String?,
+    esError: Boolean,
+    onRegistrar: (String, String, String, String) -> Unit
+) {
+    var socioId by remember(socios) { mutableStateOf(socios.firstOrNull()?.id.orEmpty()) }
+    var tipo by remember { mutableStateOf(Aporte.AHORRO) }
+    var monto by remember { mutableStateOf("") }
+    var observaciones by remember { mutableStateOf("") }
+    var elegirSocio by remember { mutableStateOf(false) }
+    val socioSeleccionado = socios.firstOrNull { it.id == socioId }
+
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Card(modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("Ahorros y aportaciones", style = MaterialTheme.typography.titleLarge)
+                Text("Total recibido: L ${totalAportes ?: "0.00"}",
+                    style = MaterialTheme.typography.titleMedium)
+                OutlinedButton(onClick = { elegirSocio = true }, enabled = !procesando) {
+                    Text(socioSeleccionado?.let { "Socio: ${it.nombre}" } ?: "Seleccionar socio")
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(onClick = { tipo = Aporte.AHORRO }, enabled = !procesando) {
+                        Text(if (tipo == Aporte.AHORRO) "✓ Ahorro" else "Ahorro")
+                    }
+                    OutlinedButton(onClick = { tipo = Aporte.APORTACION_ORDINARIA }, enabled = !procesando) {
+                        Text(if (tipo == Aporte.APORTACION_ORDINARIA) "✓ Aportación" else "Aportación")
+                    }
+                }
+                OutlinedTextField(
+                    value = monto,
+                    onValueChange = { if (it.matches(Regex("^\\d{0,7}(\\.\\d{0,2})?$"))) monto = it },
+                    label = { Text("Monto en lempiras") },
+                    singleLine = true,
+                    enabled = !procesando,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedTextField(
+                    value = observaciones,
+                    onValueChange = { observaciones = it.take(160) },
+                    label = { Text("Observaciones (opcional)") },
+                    enabled = !procesando,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Button(
+                    onClick = {
+                        val id = socioId
+                        val valor = monto.toBigDecimalOrNull()
+                        if (id.isNotBlank() && valor != null && valor > java.math.BigDecimal.ZERO) {
+                            onRegistrar(id, valor.setScale(2, java.math.RoundingMode.HALF_UP).toPlainString(), tipo, observaciones)
+                            monto = ""
+                            observaciones = ""
+                        }
+                    },
+                    enabled = !procesando && !cargando && socioSeleccionado != null
+                            && monto.toBigDecimalOrNull()?.let { it > java.math.BigDecimal.ZERO } == true
+                ) {
+                    if (procesando) CircularProgressIndicator() else Text("Registrar depósito")
+                }
+                if (mensaje != null) {
+                    Text(mensaje, color = if (esError) MaterialTheme.colorScheme.error
+                        else MaterialTheme.colorScheme.primary)
+                }
+            }
+        }
+
+        Text("Movimientos recientes", style = MaterialTheme.typography.titleMedium)
+        if (cargando) CircularProgressIndicator()
+        else if (aportes.isEmpty()) Text("Todavía no hay depósitos ni aportaciones.")
+        else aportes.forEach { aporte ->
+            Card(modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    val nombre = socios.firstOrNull { it.id == aporte.socioId }?.nombre ?: "Socio"
+                    Text(nombre, style = MaterialTheme.typography.titleSmall)
+                    Text(if (aporte.tipo == Aporte.AHORRO) "Ahorro" else "Aportación ordinaria")
+                    Text("L ${aporte.monto}")
+                    Text(DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT)
+                        .format(Date(aporte.fechaMillis)), style = MaterialTheme.typography.bodySmall)
+                    if (aporte.observaciones.isNotBlank()) Text(aporte.observaciones)
+                }
+            }
+        }
+    }
+
+    if (elegirSocio) {
+        AlertDialog(
+            onDismissRequest = { elegirSocio = false },
+            title = { Text("Seleccionar socio") },
+            text = {
+                Column {
+                    socios.filter { it.esActivo() }.forEach { socio ->
+                        TextButton(onClick = { socioId = socio.id; elegirSocio = false }) {
+                            Text("${socio.nombre} · ${socio.dni}")
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { elegirSocio = false }) { Text("Cerrar") } }
+        )
+    }
 }
 
 @Composable
@@ -1160,6 +1295,8 @@ private fun MovimientoFila(movimiento: MovimientoCaja) {
     val tipo = when (movimiento.tipo) {
         MovimientoCaja.TIPO_PAGO_CUOTA -> "Pago de cuota"
         MovimientoCaja.TIPO_DESEMBOLSO -> "Desembolso"
+        MovimientoCaja.TIPO_AHORRO -> "Depósito de ahorro"
+        MovimientoCaja.TIPO_APORTACION_ORDINARIA -> "Aportación ordinaria"
         else -> movimiento.tipo
     }
     val fecha = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT)

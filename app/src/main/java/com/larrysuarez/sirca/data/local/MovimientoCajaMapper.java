@@ -9,8 +9,10 @@ final class MovimientoCajaMapper {
     private MovimientoCajaMapper() { }
 
     static MovimientoCaja aDominio(MovimientoCajaEntity entity) {
-        if (entity == null || entity.prestamoId == null) {
-            throw new IllegalStateException("El movimiento no tiene un préstamo asociado");
+        if (entity == null || (entity.prestamoId == null
+                && !MovimientoCaja.TIPO_AHORRO.equals(entity.tipo)
+                && !MovimientoCaja.TIPO_APORTACION_ORDINARIA.equals(entity.tipo))) {
+            throw new IllegalStateException("El movimiento no tiene préstamo ni aporte asociado");
         }
         try {
             return MovimientoCaja.restaurarPersistido(
