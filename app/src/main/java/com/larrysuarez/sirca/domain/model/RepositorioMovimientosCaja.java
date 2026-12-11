@@ -3,9 +3,16 @@ package com.larrysuarez.sirca.domain.model;
 import com.larrysuarez.sirca.core.util.Dinero;
 
 import java.util.List;
+import java.util.concurrent.Executor;
 
 /** Puerto de consulta del libro de ingresos y egresos de caja. */
 public interface RepositorioMovimientosCaja {
+
+    /** Recibe cada nuevo saldo tras una escritura en el libro de caja. */
+    interface ObservadorLiquidezCaja {
+        void alActualizar(Dinero saldo);
+        void alError(RuntimeException error);
+    }
 
     /** Lista movimientos recientes de una caja, limitados para paginar el historial. */
     List<MovimientoCaja> listarPorCaja(String nombreCaja, int limite);
@@ -15,4 +22,9 @@ public interface RepositorioMovimientosCaja {
 
     /** Calcula el efectivo neto de la caja con aritmética decimal exacta. */
     Dinero calcularLiquidezCaja(String nombreCaja);
+
+    /** Observa el saldo desde un ejecutor de fondo; el llamador debe cerrar la suscripción. */
+    AutoCloseable observarLiquidezCaja(
+            String nombreCaja, Executor ejecutor, ObservadorLiquidezCaja observador
+    );
 }

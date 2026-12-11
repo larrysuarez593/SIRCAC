@@ -49,7 +49,7 @@ class SIRCAApplication : Application() {
 
     /** Repositorio de historial de movimientos para caja y préstamo. */
     val repositorioMovimientosCaja: RepositorioMovimientosCaja by lazy {
-        RepositorioMovimientosCajaRoom(baseDatos.movimientoCajaDao())
+        RepositorioMovimientosCajaRoom(baseDatos)
     }
 
     /** Se comparte el mismo limitador entre las pantallas que autentican socios. */

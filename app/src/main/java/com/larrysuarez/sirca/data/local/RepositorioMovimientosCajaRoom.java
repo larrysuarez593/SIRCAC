@@ -1,23 +1,30 @@
 package com.larrysuarez.sirca.data.local;
 
+import androidx.room.InvalidationTracker;
+
 import com.larrysuarez.sirca.core.util.Dinero;
 import com.larrysuarez.sirca.domain.model.MovimientoCaja;
 import com.larrysuarez.sirca.domain.model.RepositorioMovimientosCaja;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.concurrent.Executor;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /** Lee ingresos y egresos persistidos en la base cifrada. */
 public final class RepositorioMovimientosCajaRoom implements RepositorioMovimientosCaja {
 
     private static final int LIMITE_MAXIMO = 200;
+    private final AppDatabase baseDatos;
     private final MovimientoCajaDao dao;
 
-    public RepositorioMovimientosCajaRoom(MovimientoCajaDao dao) {
-        if (dao == null) {
-            throw new IllegalArgumentException("dao no puede ser null");
+    public RepositorioMovimientosCajaRoom(AppDatabase baseDatos) {
+        if (baseDatos == null) {
+            throw new IllegalArgumentException("baseDatos no puede ser null");
         }
-        this.dao = dao;
+        this.baseDatos = baseDatos;
+        this.dao = baseDatos.movimientoCajaDao();
     }
 
     @Override
@@ -42,6 +49,52 @@ public final class RepositorioMovimientosCajaRoom implements RepositorioMovimien
             }
         }
         return total;
+    }
+
+    @Override
+    public AutoCloseable observarLiquidezCaja(
+            String nombreCaja, Executor ejecutor, ObservadorLiquidezCaja observador
+    ) {
+        String caja = validarTexto(nombreCaja, "nombreCaja");
+        if (ejecutor == null || observador == null) {
+            throw new IllegalArgumentException("El ejecutor y el observador son obligatorios");
+        }
+
+        AtomicBoolean activo = new AtomicBoolean(true);
+        InvalidationTracker.Observer invalidationObserver =
+                new InvalidationTracker.Observer("movimientos_caja") {
+                    @Override
+                    public void onInvalidated(Set<String> tablas) {
+                        publicarSaldo(caja, ejecutor, observador, activo);
+                    }
+                };
+        baseDatos.getInvalidationTracker().addObserver(invalidationObserver);
+        publicarSaldo(caja, ejecutor, observador, activo);
+
+        return () -> {
+            activo.set(false);
+            baseDatos.getInvalidationTracker().removeObserver(invalidationObserver);
+        };
+    }
+
+    private void publicarSaldo(
+            String caja,
+            Executor ejecutor,
+            ObservadorLiquidezCaja observador,
+            AtomicBoolean activo
+    ) {
+        ejecutor.execute(() -> {
+            if (!activo.get()) {
+                return;
+            }
+            try {
+                observador.alActualizar(calcularLiquidezCaja(caja));
+            } catch (RuntimeException error) {
+                if (activo.get()) {
+                    observador.alError(error);
+                }
+            }
+        });
     }
 
     private static List<MovimientoCaja> convertir(List<MovimientoCajaEntity> filas) {
