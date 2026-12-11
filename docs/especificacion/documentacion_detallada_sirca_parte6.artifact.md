@@ -1,62 +1,11 @@
 # Documentación Técnica Exhaustiva - SIRCA (Parte 6 de 7)
-## Capa de Presentación UI Jetpack Compose, Sistema de Diseño Glassmorphic, ViewModels y Exportación de Reportes
+## Capa de Presentación UI Jetpack Compose, Material 3, ViewModels y Exportación de Reportes
 
 ---
 
-## 6.1 Sistema de Diseño Visual Personalizado ("Glassmorphism UI")
+## 6.1 Diseño visual de la versión 1
 
-SIRCA implementa un lenguaje visual único basado en el estilo **Glassmorphism** (Efecto de cristal traslúcido, bordes luminosos y gradientes difusos) optimizado para pantallas OLED y modo claro.
-
-### 1. Contenedor de Pantalla `GlassScreen` (`Glassmorphism.kt`)
-`GlassScreen` es la tarjeta envolvente principal que gestiona el fondo dinámico y el renderizado de gráficos vectoriales mediante Canvas Compose.
-
-```kotlin
-@Composable
-fun GlassScreen(
-    modoClaro: Boolean = false,
-    modoRendimiento: Boolean = false,
-    content: @Composable () -> Unit
-) {
-    val esquema = remember(modoClaro) { if (modoClaro) GlassColorSchemeClaro else GlassColorScheme }
-    val fondo = remember(modoClaro) {
-        if (modoClaro) Brush.verticalGradient(listOf(Color(0xFFE2E8F0), Color(0xFFDBEAFE), Color(0xFFEFF6FF)))
-        else Brush.verticalGradient(listOf(Color.Black, Color.Black))
-    }
-
-    MaterialTheme(colorScheme = esquema) {
-        CompositionLocalProvider(LocalContentColor provides esquema.onBackground) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(fondo)
-                    .then(
-                        if (modoRendimiento) Modifier
-                        else Modifier.drawBehind {
-                            // Dibuja dos esferas radiales difusas en esquinas opuestas de la pantalla
-                            val radio = size.minDimension * 0.75f
-                            val esfera1 = Offset(size.width * 0.95f, size.height * 0.08f)
-                            drawCircle(
-                                brush = Brush.radialGradient(listOf(color1.copy(alpha = alfa1), Color.Transparent), center = esfera1, radius = radio),
-                                radius = radio, center = esfera1
-                            )
-                            val esfera2 = Offset(size.width * 0.05f, size.height * 0.85f)
-                            drawCircle(
-                                brush = Brush.radialGradient(listOf(color2.copy(alpha = alfa2), Color.Transparent), center = esfera2, radius = radio),
-                                radius = radio, center = esfera2
-                            )
-                        }
-                    )
-            ) { content() }
-        }
-    }
-}
-```
-
-- **Optimizador para Dispositivos de Gama Baja (`modoRendimiento`)**: Al activarse (o al detectarse un dispositivo `isLowRamDevice()`), se omiten los cálculos de `drawBehind`, eliminando la sobrecarga en la GPU y manteniendo 60 FPS estables.
-- **Paleta OLED Cero-Consumo**: En modo oscuro, el fondo utiliza negro puro (`Color(0xFF000000)`), permitiendo apagar los píxeles en pantallas OLED/AMOLED.
-
-### 2. Tarjeta Traslúcida Reutilizable `GlassCard`
-Encapsula la lógica de refracción de luz utilizando bordes lineales con opacidad adaptativa según la luminancia del fondo (`luminance() > 0.5f`).
+La versión 1 usa componentes estándar de Material 3, con fondos sencillos, superficies opacas, tipografía legible y contraste suficiente para facilitar el uso en teléfonos de distintos tamaños. Las pantallas deben priorizar la claridad de la información financiera y mantener patrones de interacción consistentes.
 
 ---
 
@@ -98,9 +47,9 @@ Orquesta la lógica del ciclo de vida de los préstamos:
 
 ---
 
-## 6.3 Barra de Navegación Flotante (`AppNavigationBar.kt`)
+## 6.3 Navegación inferior Material 3 (`AppNavigationBar.kt`)
 
-`AppNavigationBar` implementa la barra de navegación inferior con un diseño suspendido sobre la pantalla.
+`AppNavigationBar` usa el componente estándar `NavigationBar`, anclado al borde inferior y con los colores del tema. Los destinos mantienen el mismo orden y las etiquetas permanecen visibles.
 
 ```kotlin
 @Composable
@@ -110,32 +59,42 @@ fun AppNavigationBar(
     modifier: Modifier = Modifier,
     mostrarSocios: Boolean = false,
 ) {
-    val formaFlotante = RoundedCornerShape(32.dp)
-
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .navigationBarsPadding()
-            .padding(horizontal = 10.dp, vertical = 24.dp),
-        contentAlignment = Alignment.Center
+    NavigationBar(
+        modifier = modifier,
+        containerColor = MaterialTheme.colorScheme.surface
     ) {
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            shape = formaFlotante,
-            color = MaterialTheme.colorScheme.surfaceContainer,
-            shadowElevation = 16.dp,
-            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.18f))
-        ) {
-            NavigationBar(containerColor = Color.Transparent, modifier = Modifier.height(100.dp)) {
-                NavigationBarItem(selected = destinoActual == Destino.DASHBOARD, onClick = { onNavegar(Destino.DASHBOARD) }, icon = { Icon(Icons.Default.Home, "Inicio") }, label = { Text("Inicio") })
-                if (mostrarSocios) {
-                    NavigationBarItem(selected = destinoActual == Destino.SOCIOS, onClick = { onNavegar(Destino.SOCIOS) }, icon = { Icon(Icons.Default.Person, "Socios") }, label = { Text("Socios") })
-                }
-                NavigationBarItem(selected = destinoActual == Destino.AHORROS, onClick = { onNavegar(Destino.AHORROS) }, icon = { Icon(Icons.Default.Savings, "Ahorros") }, label = { Text("Ahorros") })
-                NavigationBarItem(selected = destinoActual == Destino.PRESTAMOS, onClick = { onNavegar(Destino.PRESTAMOS) }, icon = { Icon(Icons.Default.Payments, "Créditos") }, label = { Text("Créditos") })
-                NavigationBarItem(selected = destinoActual == Destino.AJUSTES, onClick = { onNavegar(Destino.AJUSTES) }, icon = { Icon(Icons.Default.Settings, "Ajustes") }, label = { Text("Ajustes") })
-            }
+        NavigationBarItem(
+            selected = destinoActual == Destino.DASHBOARD,
+            onClick = { onNavegar(Destino.DASHBOARD) },
+            icon = { Icon(Icons.Default.Home, contentDescription = null) },
+            label = { Text("Inicio") }
+        )
+        if (mostrarSocios) {
+            NavigationBarItem(
+                selected = destinoActual == Destino.SOCIOS,
+                onClick = { onNavegar(Destino.SOCIOS) },
+                icon = { Icon(Icons.Default.Person, contentDescription = null) },
+                label = { Text("Socios") }
+            )
         }
+        NavigationBarItem(
+            selected = destinoActual == Destino.AHORROS,
+            onClick = { onNavegar(Destino.AHORROS) },
+            icon = { Icon(Icons.Default.Savings, contentDescription = null) },
+            label = { Text("Ahorros") }
+        )
+        NavigationBarItem(
+            selected = destinoActual == Destino.PRESTAMOS,
+            onClick = { onNavegar(Destino.PRESTAMOS) },
+            icon = { Icon(Icons.Default.Payments, contentDescription = null) },
+            label = { Text("Créditos") }
+        )
+        NavigationBarItem(
+            selected = destinoActual == Destino.AJUSTES,
+            onClick = { onNavegar(Destino.AJUSTES) },
+            icon = { Icon(Icons.Default.Settings, contentDescription = null) },
+            label = { Text("Ajustes") }
+        )
     }
 }
 ```

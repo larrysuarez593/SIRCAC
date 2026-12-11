@@ -29,6 +29,7 @@ fun PantallaPrincipal(
     nombreSocio: String,
     nombreCaja: String,
     saldoCaja: String?,
+    carteraActiva: String?,
     movimientos: List<MovimientoCaja>,
     error: String?,
     modifier: Modifier = Modifier,
@@ -61,11 +62,31 @@ fun PantallaPrincipal(
             ) {
                 Text("Liquidez de caja", style = MaterialTheme.typography.titleMedium)
                 if (saldoCaja == null) {
-                    CircularProgressIndicator()
+                    if (error == null) CircularProgressIndicator()
+                    else Text("No disponible", style = MaterialTheme.typography.bodyLarge)
                 } else {
                     Text(
                         "L $saldoCaja",
                         style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+            }
+        }
+
+        Card(modifier = Modifier.fillMaxWidth()) {
+            Column(
+                modifier = Modifier.padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text("Cartera activa", style = MaterialTheme.typography.titleMedium)
+                if (carteraActiva == null) {
+                    if (error == null) CircularProgressIndicator()
+                    else Text("No disponible", style = MaterialTheme.typography.bodyLarge)
+                } else {
+                    Text(
+                        "L $carteraActiva",
+                        style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.SemiBold
                     )
                 }

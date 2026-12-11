@@ -38,6 +38,7 @@ class MainActivity : ComponentActivity() {
     private var modoRegistro by mutableStateOf(false)
     private var mensajeEsExito by mutableStateOf(false)
     private var saldoCaja by mutableStateOf<String?>(null)
+    private var carteraActiva by mutableStateOf<String?>(null)
     private var movimientos by mutableStateOf<List<MovimientoCaja>>(emptyList())
     private var errorCaja by mutableStateOf<String?>(null)
     private var vigilanciaSesion: Job? = null
@@ -77,6 +78,7 @@ class MainActivity : ComponentActivity() {
                             nombreSocio = socio,
                             nombreCaja = caja,
                             saldoCaja = saldoCaja,
+                            carteraActiva = carteraActiva,
                             movimientos = movimientos,
                             error = errorCaja,
                             modifier = Modifier.padding(innerPadding),
@@ -174,6 +176,7 @@ class MainActivity : ComponentActivity() {
         mensaje = null
         mensajeEsExito = false
         saldoCaja = null
+        carteraActiva = null
         movimientos = emptyList()
         errorCaja = null
     }
@@ -237,6 +240,7 @@ class MainActivity : ComponentActivity() {
     private fun observarCajaActiva(caja: String) {
         cerrarObservacionLiquidez()
         saldoCaja = null
+        carteraActiva = null
         movimientos = emptyList()
         errorCaja = null
         suscripcionLiquidez = aplicacion.repositorioMovimientosCaja.observarLiquidezCaja(
@@ -247,7 +251,7 @@ class MainActivity : ComponentActivity() {
                 override fun alActualizar(saldo: Dinero) {
                     if (actividadDestruida || nombreCaja != caja || nombreSocio == null) return
                     saldoCaja = saldo.toString()
-                    cargarHistorialCaja(caja)
+                    cargarDatosCaja(caja)
                 }
 
                 override fun alError(error: RuntimeException) {
@@ -259,19 +263,28 @@ class MainActivity : ComponentActivity() {
         )
     }
 
-    private fun cargarHistorialCaja(caja: String) {
+    private fun cargarDatosCaja(caja: String) {
         ejecutorConsultas.execute {
-            val resultado = try {
-                Pair(aplicacion.repositorioMovimientosCaja.listarPorCaja(caja, 30), null)
-            } catch (error: RuntimeException) {
-                Pair(emptyList<MovimientoCaja>(), error)
+            var historial = emptyList<MovimientoCaja>()
+            var saldoCartera: String? = null
+            val errores = mutableListOf<String>()
+            try {
+                historial = aplicacion.repositorioMovimientosCaja.listarPorCaja(caja, 30)
+            } catch (exception: RuntimeException) {
+                errores.add("No se pudo cargar el historial de movimientos.")
+            }
+            try {
+                saldoCartera = aplicacion.repositorioPrestamos
+                    .calcularCarteraActivaCaja(caja)
+                    .toString()
+            } catch (exception: RuntimeException) {
+                errores.add("No se pudo calcular la cartera activa.")
             }
             ejecutorPrincipal.execute {
                 if (!actividadDestruida && nombreCaja == caja && nombreSocio != null) {
-                    movimientos = resultado.first
-                    if (resultado.second != null) {
-                        errorCaja = "No se pudo cargar el historial de movimientos."
-                    }
+                    movimientos = historial
+                    carteraActiva = saldoCartera
+                    errorCaja = errores.takeIf { it.isNotEmpty() }?.joinToString(" ")
                 }
             }
         }

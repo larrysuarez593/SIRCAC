@@ -14,7 +14,7 @@ Para garantizar el máximo nivel de detalle técnico, la documentación completa
 | **Parte 3** | Matriz de Seguridad y Autorización RBAC, Hashing de PIN (PBKDF2/SHA-256), Control de Intentos y Autenticación Biométrica. | Pendiente |
 | **Parte 4** | Capa de Persistencia Local: Base de Datos Room (`AppDatabase`), Entidades, DAOs, Mappers y Migraciones de Esquema (v1 a v14). | Pendiente |
 | **Parte 5** | Arquitectura Offline-First y Sincronización Remota con Supabase, WorkManager, Respaldo/Restauración (`BackupManager`) y Actualizador OTA. | Pendiente |
-| **Parte 6** | Capa de Presentación (Jetpack Compose, Design System Glassmorphism, ViewModels, Navegación Flotante `AppNavigationBar` y Exportador de Reportes). | Pendiente |
+| **Parte 6** | Capa de Presentación (Jetpack Compose, Material 3, ViewModels, navegación y exportador de reportes). | Pendiente |
 | **Parte 7** | Suite de Pruebas Unitarias (Dominio, Mapeadores y ViewModels con Fakes), Calidad de Código y Guía de Despliegue en Producción. | Pendiente |
 
 ---
@@ -39,7 +39,7 @@ El proyecto SIRCA está implementado bajo los principios de **Clean Architecture
 ```mermaid
 graph TD
     subgraph AppModule [Módulo :app - Android Platform]
-        UI[Capa UI: Jetpack Compose + Glassmorphism]
+        UI[Capa UI: Jetpack Compose + Material 3]
         VM[Capa Presentation: ViewModels + StateFlow]
         DATA[Capa Data: Room DB + Repositories Impl + Supabase SDK]
         DI[Capa Core: Inyección Hilt + Workers]
@@ -78,7 +78,7 @@ graph TD
 | **Lenguaje** | Kotlin | `2.x` con KSP (`Google KSP`) |
 | **SDK Objetivos** | Android SDK | `minSdk = 24` (Android 7.0), `targetSdk = 37`, `compileSdk = 37` |
 | **UI Framework** | Jetpack Compose | Material Design 3 (`androidx.compose.material3`) + Material Icons Extended |
-| **Diseño Visual** | Custom Glassmorphism UI | Efectos de desenfoque, traslucidez y degradados dinámicos |
+| **Diseño Visual** | Material 3 | Componentes estándar, legibles y accesibles |
 | **Inyección de Dependencias**| Google Hilt | `@HiltAndroidApp`, `@AndroidEntryPoint`, Módulos Hilt Singleton |
 | **Base de Datos Local** | Room Database | Versión 14, soporte para migraciones automáticas y manuales |
 | **Backend & Cloud Sync** | Supabase | Supabase Kotlin SDK (`Auth`, `Postgrest`, `Storage`) con Ktor HTTP Client |

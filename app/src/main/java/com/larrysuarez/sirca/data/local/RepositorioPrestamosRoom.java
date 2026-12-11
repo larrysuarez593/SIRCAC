@@ -6,7 +6,6 @@ import com.larrysuarez.sirca.core.util.Dinero;
 import com.larrysuarez.sirca.domain.model.EstadoPrestamo;
 import com.larrysuarez.sirca.domain.model.MovimientoCaja;
 import com.larrysuarez.sirca.domain.model.Prestamo;
-import com.larrysuarez.sirca.domain.model.MovimientoCaja;
 import com.larrysuarez.sirca.domain.model.RepositorioPrestamos;
 import com.larrysuarez.sirca.domain.model.VotoAprobacionPrestamo;
 
@@ -45,6 +44,17 @@ public final class RepositorioPrestamosRoom implements RepositorioPrestamos {
     @Override
     public List<Prestamo> listarPorCaja(String nombreCaja) {
         return convertir(prestamoDao.listarPorCaja(validarTexto(nombreCaja, "nombreCaja")));
+    }
+
+    @Override
+    public Dinero calcularCarteraActivaCaja(String nombreCaja) {
+        Dinero total = Dinero.de("0.00");
+        for (Prestamo prestamo : listarPorCaja(nombreCaja)) {
+            if (prestamo.getEstado() == EstadoPrestamo.DESEMBOLSADO) {
+                total = total.sumar(prestamo.getSaldoPendiente());
+            }
+        }
+        return total;
     }
 
     @Override

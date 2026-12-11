@@ -1,5 +1,7 @@
 package com.larrysuarez.sirca.domain.model;
 
+import com.larrysuarez.sirca.core.util.Dinero;
+
 import java.util.List;
 import java.util.Optional;
 
@@ -14,6 +16,9 @@ public interface RepositorioPrestamos {
 
     /** Lista los préstamos no eliminados de una caja rural. */
     List<Prestamo> listarPorCaja(String nombreCaja);
+
+    /** Suma con precisión decimal el saldo pendiente de los préstamos desembolsados. */
+    Dinero calcularCarteraActivaCaja(String nombreCaja);
 
     /** Inserta o actualiza el préstamo y su historial de votos de forma atómica. */
     void guardar(Prestamo prestamo);

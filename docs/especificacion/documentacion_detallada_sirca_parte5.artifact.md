@@ -212,4 +212,4 @@ fun instalarApk(archivoApk: File) {
 ```
 
 ---
-*Fin de la Parte 5. Continúa en la Parte 6: Capa de Presentación UI Jetpack Compose, Sistema de Diseño Glassmorphic, ViewModels y Exportador de Reportes.*
+*Fin de la Parte 5. Continúa en la Parte 6: Capa de Presentación UI Jetpack Compose, Material 3, ViewModels y Exportador de Reportes.*
