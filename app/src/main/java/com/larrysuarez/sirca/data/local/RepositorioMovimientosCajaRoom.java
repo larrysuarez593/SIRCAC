@@ -1,5 +1,6 @@
 package com.larrysuarez.sirca.data.local;
 
+import com.larrysuarez.sirca.core.util.Dinero;
 import com.larrysuarez.sirca.domain.model.MovimientoCaja;
 import com.larrysuarez.sirca.domain.model.RepositorioMovimientosCaja;
 
@@ -27,6 +28,20 @@ public final class RepositorioMovimientosCajaRoom implements RepositorioMovimien
     @Override
     public List<MovimientoCaja> listarPorPrestamo(String prestamoId, int limite) {
         return convertir(dao.listarPorPrestamo(validarTexto(prestamoId, "prestamoId"), validarLimite(limite)));
+    }
+
+    @Override
+    public Dinero calcularLiquidezCaja(String nombreCaja) {
+        List<String> montos = dao.listarMontosActivosPorCaja(validarTexto(nombreCaja, "nombreCaja"));
+        Dinero total = Dinero.de("0.00");
+        for (String monto : montos) {
+            try {
+                total = total.sumar(Dinero.de(monto));
+            } catch (IllegalArgumentException | NullPointerException exception) {
+                throw new IllegalStateException("La caja contiene un monto almacenado inválido", exception);
+            }
+        }
+        return total;
     }
 
     private static List<MovimientoCaja> convertir(List<MovimientoCajaEntity> filas) {
