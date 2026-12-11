@@ -7,6 +7,7 @@ import com.larrysuarez.sirca.core.util.Dinero;
 import com.larrysuarez.sirca.domain.security.Cargo;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import org.junit.Test;
@@ -30,6 +31,61 @@ public class TransicionesPrestamoTest {
         );
 
         assertEquals(EstadoPrestamo.APROBADO, aprobado.getEstado());
+    }
+
+    @Test
+    public void apruebaElMontoMenorYConservaLaSolicitudYLosVotos() {
+        Prestamo aprobado = TransicionesPrestamo.aprobar(
+                solicitud("1000.00"),
+                Arrays.asList(
+                        voto("socio-1", "850.00"),
+                        voto("socio-2", "700.00")
+                )
+        );
+
+        assertEquals(Dinero.de("1000.00"), aprobado.getMontoSolicitado());
+        assertEquals(Dinero.de("700.00"), aprobado.getMontoBase());
+        assertEquals(2, aprobado.getAprobaciones().size());
+    }
+
+    @Test
+    public void rechazaDosVotosDelMismoMiembro() {
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> TransicionesPrestamo.aprobar(
+                        solicitud("1000.00"),
+                        Arrays.asList(
+                                voto("socio-1", "850.00"),
+                                voto(" socio-1 ", "700.00")
+                        )
+                )
+        );
+    }
+
+    @Test
+    public void rechazaUnVotoDeUnCargoSinPermisoParaAprobar() {
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> new VotoAprobacionPrestamo(
+                        "socio-1",
+                        Cargo.TESORERO,
+                        Dinero.de("700.00")
+                )
+        );
+    }
+
+    @Test
+    public void rechazaUnaPropuestaMayorQueElMontoSolicitado() {
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> TransicionesPrestamo.aprobar(
+                        solicitud("1000.00"),
+                        Arrays.asList(
+                                voto("socio-1", "1100.00"),
+                                voto("socio-2", "900.00")
+                        )
+                )
+        );
     }
 
     @Test
@@ -146,12 +202,17 @@ public class TransicionesPrestamoTest {
     private static List<VotoAprobacionPrestamo> aprobadores(String... identificadores) {
         List<VotoAprobacionPrestamo> votos = new ArrayList<>();
         for (String identificador : identificadores) {
-            votos.add(new VotoAprobacionPrestamo(
-                    identificador,
-                    Cargo.COMITE_CREDITO,
-                    Dinero.de("1000.00")
-            ));
+            votos.add(voto(identificador, "1000.00"));
         }
         return votos;
+    }
+
+    /** Crea un voto del comité con el monto sugerido por su miembro. */
+    private static VotoAprobacionPrestamo voto(String identificador, String monto) {
+        return new VotoAprobacionPrestamo(
+                identificador,
+                Cargo.COMITE_CREDITO,
+                Dinero.de(monto)
+        );
     }
 }
