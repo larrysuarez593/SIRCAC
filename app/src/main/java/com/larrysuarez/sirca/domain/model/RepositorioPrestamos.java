@@ -17,4 +17,7 @@ public interface RepositorioPrestamos {
 
     /** Inserta o actualiza el préstamo y su historial de votos de forma atómica. */
     void guardar(Prestamo prestamo);
+
+    /** Actualiza el préstamo e inserta su egreso en una única transacción. */
+    void guardarDesembolso(Prestamo prestamo, MovimientoCaja movimiento);
 }

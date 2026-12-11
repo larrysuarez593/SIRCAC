@@ -14,10 +14,11 @@ import com.larrysuarez.sirca.data.security.ClaveSqlCipherCifrada;
 
 import java.util.Arrays;
 
-/** Base de datos cifrada que aloja perfiles, préstamos y aprobaciones; los PIN van aparte. */
+/** Base cifrada para socios, préstamos, aprobaciones y movimientos; los PIN van aparte. */
 @Database(
-        entities = {SocioEntity.class, PrestamoEntity.class, VotoAprobacionEntity.class},
-        version = 2,
+        entities = {SocioEntity.class, PrestamoEntity.class, VotoAprobacionEntity.class,
+                MovimientoCajaEntity.class},
+        version = 3,
         exportSchema = true
 )
 public abstract class AppDatabase extends RoomDatabase {
@@ -65,6 +66,30 @@ public abstract class AppDatabase extends RoomDatabase {
         }
     };
 
+    /** Añade el libro de egresos para desembolsos conservando las filas existentes. */
+    private static final Migration MIGRACION_2_3 = new Migration(2, 3) {
+        @Override
+        public void migrate(SupportSQLiteDatabase db) {
+            db.execSQL("CREATE TABLE IF NOT EXISTS `movimientos_caja` ("
+                    + "`id` TEXT NOT NULL, `socioId` TEXT NOT NULL, "
+                    + "`nombreCaja` TEXT NOT NULL COLLATE NOCASE, `monto` TEXT NOT NULL, "
+                    + "`tipo` TEXT NOT NULL, `referenciaId` TEXT NOT NULL, "
+                    + "`registradoPor` TEXT NOT NULL, `fecha` INTEGER NOT NULL, "
+                    + "`actualizado_en` INTEGER NOT NULL, `eliminado` INTEGER NOT NULL, "
+                    + "`estado_sync` TEXT NOT NULL, PRIMARY KEY(`id`), "
+                    + "FOREIGN KEY(`socioId`) REFERENCES `socios`(`id`) "
+                    + "ON UPDATE NO ACTION ON DELETE RESTRICT, "
+                    + "FOREIGN KEY(`referenciaId`) REFERENCES `prestamos`(`id`) "
+                    + "ON UPDATE NO ACTION ON DELETE RESTRICT)");
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_movimientos_caja_socioId` "
+                    + "ON `movimientos_caja` (`socioId`)");
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_movimientos_caja_nombreCaja` "
+                    + "ON `movimientos_caja` (`nombreCaja`)");
+            db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_movimientos_caja_referenciaId` "
+                    + "ON `movimientos_caja` (`referenciaId`)");
+        }
+    };
+
     /** Devuelve la instancia cifrada compartida por el proceso. */
     public static AppDatabase obtener(Context context) {
         if (context == null) {
@@ -88,6 +113,7 @@ public abstract class AppDatabase extends RoomDatabase {
                         NOMBRE_BASE_DATOS
                 ).openHelperFactory(factory)
                         .addMigrations(MIGRACION_1_2)
+                        .addMigrations(MIGRACION_2_3)
                         .build();
             }
             return instancia;

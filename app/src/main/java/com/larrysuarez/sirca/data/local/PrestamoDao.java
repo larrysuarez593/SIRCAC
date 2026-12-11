@@ -47,4 +47,8 @@ public interface PrestamoDao {
     /** Inserta los votos como parte de la misma transacción que el préstamo. */
     @Insert(onConflict = OnConflictStrategy.ABORT)
     void insertarVotos(List<VotoAprobacionEntity> votos);
+
+    /** Registra el egreso vinculado al desembolso dentro de la transacción activa. */
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    void insertarMovimiento(MovimientoCajaEntity movimiento);
 }

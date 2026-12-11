@@ -3,6 +3,7 @@ package com.larrysuarez.sirca.data.local;
 import com.larrysuarez.sirca.core.util.Dinero;
 import com.larrysuarez.sirca.domain.model.EstadoPrestamo;
 import com.larrysuarez.sirca.domain.model.Prestamo;
+import com.larrysuarez.sirca.domain.model.MovimientoCaja;
 import com.larrysuarez.sirca.domain.model.VotoAprobacionPrestamo;
 import com.larrysuarez.sirca.domain.security.Cargo;
 
@@ -83,6 +84,23 @@ final class PrestamoMapper {
         entity.miembroId = voto.getMiembroId();
         entity.cargo = voto.getCargo().name();
         entity.montoPropuesto = voto.getMontoPropuesto().toString();
+        return entity;
+    }
+
+    /** Convierte el egreso de dominio en una fila pendiente de sincronización. */
+    static MovimientoCajaEntity movimientoDeDominio(MovimientoCaja movimiento, long actualizadoEn) {
+        MovimientoCajaEntity entity = new MovimientoCajaEntity();
+        entity.id = movimiento.getId();
+        entity.socioId = movimiento.getSocioId();
+        entity.nombreCaja = movimiento.getNombreCaja();
+        entity.monto = movimiento.getMonto().toString();
+        entity.tipo = MovimientoCaja.TIPO_DESEMBOLSO;
+        entity.referenciaId = movimiento.getReferenciaId();
+        entity.registradoPor = movimiento.getRegistradoPor();
+        entity.fecha = movimiento.getFechaMillis();
+        entity.actualizadoEn = actualizadoEn;
+        entity.eliminado = false;
+        entity.estadoSync = "PENDIENTE";
         return entity;
     }
 }

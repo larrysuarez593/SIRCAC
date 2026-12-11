@@ -2,7 +2,11 @@ package com.larrysuarez.sirca.data.local;
 
 import android.database.sqlite.SQLiteConstraintException;
 
+import com.larrysuarez.sirca.core.util.Dinero;
+import com.larrysuarez.sirca.domain.model.EstadoPrestamo;
+import com.larrysuarez.sirca.domain.model.MovimientoCaja;
 import com.larrysuarez.sirca.domain.model.Prestamo;
+import com.larrysuarez.sirca.domain.model.MovimientoCaja;
 import com.larrysuarez.sirca.domain.model.RepositorioPrestamos;
 import com.larrysuarez.sirca.domain.model.VotoAprobacionPrestamo;
 
@@ -100,6 +104,33 @@ public final class RepositorioPrestamosRoom implements RepositorioPrestamos {
                     exception
             );
         }
+    }
+
+    @Override
+    public synchronized void guardarDesembolso(Prestamo prestamo, MovimientoCaja movimiento) {
+        if (prestamo == null || movimiento == null) {
+            throw new IllegalArgumentException("El préstamo y el movimiento son obligatorios");
+        }
+        if (!prestamo.getId().equals(movimiento.getReferenciaId())
+                || !prestamo.getSocioId().equals(movimiento.getSocioId())
+                || !prestamo.getNombreCaja().equalsIgnoreCase(movimiento.getNombreCaja())
+                || !Dinero.de("0.00").restar(prestamo.getMontoBase()).equals(movimiento.getMonto())
+                || prestamo.getEstado() != EstadoPrestamo.DESEMBOLSADO) {
+            throw new IllegalArgumentException("El asiento no coincide con el préstamo desembolsado");
+        }
+        baseDatos.runInTransaction(() -> {
+            PrestamoEntity existente = prestamoDao.buscarFilaPorId(prestamo.getId());
+            if (existente == null || existente.eliminado
+                    || !EstadoPrestamo.EN_PAPELEO.name().equals(existente.estado)) {
+                throw new IllegalStateException("Solo se puede desembolsar un préstamo en papeleo");
+            }
+            if (prestamoDao.actualizar(PrestamoMapper.deDominio(prestamo, System.currentTimeMillis())) != 1) {
+                throw new IllegalStateException("No se encontró el préstamo que debía desembolsarse");
+            }
+            prestamoDao.insertarMovimiento(
+                    PrestamoMapper.movimientoDeDominio(movimiento, System.currentTimeMillis())
+            );
+        });
     }
 
     private List<Prestamo> convertir(List<PrestamoEntity> entidades) {

@@ -15,6 +15,7 @@ import com.larrysuarez.sirca.domain.model.CrearVotoAprobacionUseCase
 import com.larrysuarez.sirca.domain.model.SolicitarPrestamoUseCase
 import com.larrysuarez.sirca.domain.model.RegistrarVotoAprobacionUseCase
 import com.larrysuarez.sirca.domain.model.PasarPrestamoAPapeleoUseCase
+import com.larrysuarez.sirca.domain.model.DesembolsarPrestamoUseCase
 
 /** Punto de composición de dependencias que deben vivir mientras se ejecuta la app. */
 class SIRCAApplication : Application() {
@@ -84,5 +85,10 @@ class SIRCAApplication : Application() {
     /** Autoriza el pase a papeleo con el permiso directivo vigente. */
     val pasarPrestamoAPapeleoUseCase: PasarPrestamoAPapeleoUseCase by lazy {
         PasarPrestamoAPapeleoUseCase(repositorioPrestamos, repositorioSocios, gestorSesion)
+    }
+
+    /** Desembolsa créditos y concilia el egreso con el libro de caja atómicamente. */
+    val desembolsarPrestamoUseCase: DesembolsarPrestamoUseCase by lazy {
+        DesembolsarPrestamoUseCase(repositorioPrestamos, repositorioSocios, gestorSesion)
     }
 }

@@ -8,7 +8,7 @@ La especificación funcional y técnica está en [`docs/especificacion/`](docs/e
 
 Lee las partes en orden. Describen el comportamiento esperado del producto; una función mencionada allí no necesariamente está implementada todavía en el código.
 
-Los perfiles locales de socios, los préstamos y sus votos de aprobación se guardan con Room sobre SQLCipher. Los importes se conservan como decimales exactos. La clave de la base se protege con Android Keystore; la base y su clave quedan excluidas de las copias automáticas del sistema. Los PIN y sus hashes se conservan en un almacén separado.
+Los perfiles locales de socios, los préstamos, sus votos de aprobación y los egresos por desembolso se guardan con Room sobre SQLCipher. Los importes se conservan como decimales exactos. La clave de la base se protege con Android Keystore; la base y su clave quedan excluidas de las copias automáticas del sistema. Los PIN y sus hashes se conservan en un almacén separado.
 
 - [Parte 1: arquitectura y visión general](docs/especificacion/documentacion_detallada_sirca_parte1.artifact.md)
 - [Parte 2: reglas financieras y ciclo del préstamo](docs/especificacion/documentacion_detallada_sirca_parte2.artifact.md)
