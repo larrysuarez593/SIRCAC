@@ -58,7 +58,7 @@ public final class RegistrarVotoAprobacionUseCase {
         );
 
         Optional<SesionAutenticada> sesion = gestorSesion.obtenerSesionActiva(ahoraMonotonoMillis);
-        if (!sesion.isPresent() || !sesion.get().getSocioId().equals(voto.getMiembroId())) {
+        if (sesion.isEmpty() || !sesion.get().getSocioId().equals(voto.getMiembroId())) {
             throw new SecurityException("La sesión cambió antes de registrar el voto");
         }
         Socio votante = socios.obtenerPorId(voto.getMiembroId())

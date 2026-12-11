@@ -1,0 +1,319 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 2,
+    "identityHash": "41bb46acb8790de8c49e80a4a7385001",
+    "entities": [
+      {
+        "tableName": "socios",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `dni` TEXT NOT NULL, `nombre` TEXT NOT NULL, `telefono` TEXT NOT NULL, `cargo` TEXT NOT NULL, `nombreCaja` TEXT NOT NULL COLLATE NOCASE, `activo` INTEGER NOT NULL, `creado_en` INTEGER NOT NULL, `actualizado_en` INTEGER NOT NULL, `eliminado` INTEGER NOT NULL, `estado_sync` TEXT NOT NULL, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dni",
+            "columnName": "dni",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nombre",
+            "columnName": "nombre",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "telefono",
+            "columnName": "telefono",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "cargo",
+            "columnName": "cargo",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nombreCaja",
+            "columnName": "nombreCaja",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "activo",
+            "columnName": "activo",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "creadoEnMillis",
+            "columnName": "creado_en",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "actualizadoEnMillis",
+            "columnName": "actualizado_en",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "eliminado",
+            "columnName": "eliminado",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "estadoSync",
+            "columnName": "estado_sync",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_socios_dni_nombreCaja",
+            "unique": true,
+            "columnNames": [
+              "dni",
+              "nombreCaja"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_socios_dni_nombreCaja` ON `${TABLE_NAME}` (`dni`, `nombreCaja`)"
+          }
+        ]
+      },
+      {
+        "tableName": "prestamos",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `socioId` TEXT NOT NULL, `nombreCaja` TEXT NOT NULL COLLATE NOCASE, `montoSolicitado` TEXT NOT NULL, `montoBase` TEXT NOT NULL, `plazoMeses` INTEGER NOT NULL, `fechaSolicitud` INTEGER NOT NULL, `estado` TEXT NOT NULL, `saldoPendiente` TEXT NOT NULL, `proximoVencimiento` INTEGER NOT NULL, `moraPendiente` TEXT NOT NULL, `interesPendiente` TEXT NOT NULL, `actualizado_en` INTEGER NOT NULL, `eliminado` INTEGER NOT NULL, `estado_sync` TEXT NOT NULL, PRIMARY KEY(`id`), FOREIGN KEY(`socioId`) REFERENCES `socios`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "socioId",
+            "columnName": "socioId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nombreCaja",
+            "columnName": "nombreCaja",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "montoSolicitado",
+            "columnName": "montoSolicitado",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "montoBase",
+            "columnName": "montoBase",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "plazoMeses",
+            "columnName": "plazoMeses",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "fechaSolicitud",
+            "columnName": "fechaSolicitud",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "estado",
+            "columnName": "estado",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "saldoPendiente",
+            "columnName": "saldoPendiente",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "proximoVencimiento",
+            "columnName": "proximoVencimiento",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "moraPendiente",
+            "columnName": "moraPendiente",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "interesPendiente",
+            "columnName": "interesPendiente",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "actualizadoEn",
+            "columnName": "actualizado_en",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "eliminado",
+            "columnName": "eliminado",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "estadoSync",
+            "columnName": "estado_sync",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_prestamos_socioId",
+            "unique": false,
+            "columnNames": [
+              "socioId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_prestamos_socioId` ON `${TABLE_NAME}` (`socioId`)"
+          },
+          {
+            "name": "index_prestamos_nombreCaja",
+            "unique": false,
+            "columnNames": [
+              "nombreCaja"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_prestamos_nombreCaja` ON `${TABLE_NAME}` (`nombreCaja`)"
+          },
+          {
+            "name": "index_prestamos_estado",
+            "unique": false,
+            "columnNames": [
+              "estado"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_prestamos_estado` ON `${TABLE_NAME}` (`estado`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "socios",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "socioId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "aprobaciones_prestamo",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`prestamoId` TEXT NOT NULL, `miembroId` TEXT NOT NULL, `cargo` TEXT NOT NULL, `montoPropuesto` TEXT NOT NULL, PRIMARY KEY(`prestamoId`, `miembroId`), FOREIGN KEY(`prestamoId`) REFERENCES `prestamos`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`miembroId`) REFERENCES `socios`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "fields": [
+          {
+            "fieldPath": "prestamoId",
+            "columnName": "prestamoId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "miembroId",
+            "columnName": "miembroId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "cargo",
+            "columnName": "cargo",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "montoPropuesto",
+            "columnName": "montoPropuesto",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "prestamoId",
+            "miembroId"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_aprobaciones_prestamo_miembroId",
+            "unique": false,
+            "columnNames": [
+              "miembroId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_aprobaciones_prestamo_miembroId` ON `${TABLE_NAME}` (`miembroId`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "prestamos",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "prestamoId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          },
+          {
+            "table": "socios",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "miembroId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '41bb46acb8790de8c49e80a4a7385001')"
+    ]
+  }
+}

@@ -59,7 +59,7 @@ public final class SolicitarPrestamoUseCase {
 
         Optional<SesionAutenticada> sesion =
                 gestorSesion.obtenerSesionActiva(ahoraMonotonoMillis);
-        if (!sesion.isPresent()) {
+        if (sesion.isEmpty()) {
             throw new SecurityException("Se requiere una sesión autenticada para solicitar un préstamo");
         }
 
