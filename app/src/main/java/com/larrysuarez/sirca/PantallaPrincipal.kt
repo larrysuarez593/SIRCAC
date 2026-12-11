@@ -19,6 +19,8 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -146,10 +148,20 @@ fun PantallaPrincipal(
     modifier: Modifier = Modifier,
     onCerrarSesion: () -> Unit
 ) {
+    var destinoSeleccionado by remember(puedeGestionarSocios, puedeRespaldarDatos) {
+        mutableStateOf(DestinoPrincipal.INICIO)
+    }
+    val destinos = buildList {
+        add(DestinoPrincipal.INICIO)
+        add(DestinoPrincipal.CREDITOS)
+        add(DestinoPrincipal.CAJA)
+        if (puedeGestionarSocios) add(DestinoPrincipal.SOCIOS)
+        if (puedeRespaldarDatos) add(DestinoPrincipal.AJUSTES)
+    }
+    Column(modifier = modifier.fillMaxSize()) {
     LazyColumn(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(horizontal = 20.dp, vertical = 16.dp),
+        modifier = Modifier.weight(1f).fillMaxWidth()
+            .padding(horizontal = 20.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         item {
@@ -189,7 +201,7 @@ fun PantallaPrincipal(
             }
         }
 
-        if (puedeCustodiar) {
+        if (destinoSeleccionado == DestinoPrincipal.CAJA && puedeCustodiar) {
             item {
                 TarjetaCustodiaEfectivo(
                     socioId = socioIdActivo.orEmpty(),
@@ -210,7 +222,7 @@ fun PantallaPrincipal(
             }
         }
 
-        if (puedeRegistrarArqueo) {
+        if (destinoSeleccionado == DestinoPrincipal.CAJA && puedeRegistrarArqueo) {
             item {
                 TarjetaArqueoCaja(
                     arqueos = arqueosCaja,
@@ -224,7 +236,7 @@ fun PantallaPrincipal(
             }
         }
 
-        if (puedeGestionarSocios) {
+        if (destinoSeleccionado == DestinoPrincipal.SOCIOS && puedeGestionarSocios) {
             item {
                 TarjetaGestionSocios(
                     socioIdActual = socioIdActivo.orEmpty(),
@@ -241,7 +253,7 @@ fun PantallaPrincipal(
             }
         }
 
-        item {
+        if (destinoSeleccionado == DestinoPrincipal.INICIO) item {
             Card(modifier = Modifier.fillMaxWidth()) {
                 Column(
                     modifier = Modifier.padding(20.dp),
@@ -267,7 +279,7 @@ fun PantallaPrincipal(
             }
         }
 
-        item {
+        if (destinoSeleccionado == DestinoPrincipal.INICIO) item {
             Card(modifier = Modifier.fillMaxWidth()) {
                 Column(
                     modifier = Modifier.padding(20.dp),
@@ -288,6 +300,7 @@ fun PantallaPrincipal(
             }
         }
 
+        if (destinoSeleccionado == DestinoPrincipal.CREDITOS) {
         if (puedeAprobarPrestamos) {
             item { Text("Solicitudes del comité", style = MaterialTheme.typography.titleMedium) }
             if (mensajeVotoPrestamo != null) {
@@ -454,8 +467,9 @@ fun PantallaPrincipal(
                 )
             }
         }
+        }
 
-        if (puedeRespaldarDatos) {
+        if (destinoSeleccionado == DestinoPrincipal.AJUSTES && puedeRespaldarDatos) {
             item {
                 TarjetaRespaldoDatos(
                     procesando = procesandoRespaldo,
@@ -466,7 +480,7 @@ fun PantallaPrincipal(
             }
         }
 
-        item {
+        if (destinoSeleccionado == DestinoPrincipal.CAJA) item {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -480,19 +494,38 @@ fun PantallaPrincipal(
                 }
             }
         }
-        if (error != null) {
+        if (error != null && destinoSeleccionado == DestinoPrincipal.CAJA) {
             item { Text(error, color = MaterialTheme.colorScheme.error) }
         }
-        if (movimientos.isEmpty()) {
+        if (destinoSeleccionado == DestinoPrincipal.CAJA && movimientos.isEmpty()) {
             item {
                 Text("Todavía no hay movimientos registrados.", style = MaterialTheme.typography.bodyMedium)
             }
-        } else {
+        } else if (destinoSeleccionado == DestinoPrincipal.CAJA) {
             items(movimientos, key = { "movimiento-${it.id}" }) { movimiento ->
                 MovimientoFila(movimiento)
             }
         }
     }
+    NavigationBar {
+        destinos.forEach { destino ->
+            NavigationBarItem(
+                selected = destinoSeleccionado == destino,
+                onClick = { destinoSeleccionado = destino },
+                icon = { Text(destino.simbolo) },
+                label = { Text(destino.etiqueta) }
+            )
+        }
+    }
+    }
+}
+
+private enum class DestinoPrincipal(val etiqueta: String, val simbolo: String) {
+    INICIO("Inicio", "⌂"),
+    CREDITOS("Créditos", "L"),
+    CAJA("Caja", "¤"),
+    SOCIOS("Socios", "♙"),
+    AJUSTES("Ajustes", "⚙")
 }
 
 @Composable
