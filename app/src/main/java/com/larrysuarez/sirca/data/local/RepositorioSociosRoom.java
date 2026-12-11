@@ -29,6 +29,14 @@ public final class RepositorioSociosRoom implements RepositorioSocios {
     }
 
     @Override
+    public Optional<Socio> obtenerActivoPorDniYCaja(String dni, String nombreCaja) {
+        SocioEntity entity = dao.buscarActivoPorDniYCaja(
+                validarTexto(dni, "dni"), validarTexto(nombreCaja, "nombreCaja")
+        );
+        return entity == null ? Optional.empty() : Optional.of(SocioMapper.aDominio(entity));
+    }
+
+    @Override
     public Optional<Cargo> obtenerCargoActivo(String socioId) {
         String id = validarId(socioId);
         String cargoGuardado = dao.obtenerCargoActivo(id);
@@ -71,5 +79,12 @@ public final class RepositorioSociosRoom implements RepositorioSocios {
             throw new IllegalArgumentException("El identificador del socio no puede estar vacío");
         }
         return socioId.trim();
+    }
+
+    private static String validarTexto(String valor, String nombreCampo) {
+        if (valor == null || valor.trim().isEmpty()) {
+            throw new IllegalArgumentException(nombreCampo + " no puede estar vacío");
+        }
+        return valor.trim();
     }
 }

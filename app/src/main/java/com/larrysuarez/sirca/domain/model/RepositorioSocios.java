@@ -16,6 +16,9 @@ public interface RepositorioSocios extends RepositorioCargosSocio {
      */
     Optional<Socio> obtenerPorId(String socioId);
 
+    /** Busca un socio habilitado por documento y caja para iniciar sesión. */
+    Optional<Socio> obtenerActivoPorDniYCaja(String dni, String nombreCaja);
+
     /**
      * Busca el cargo solo cuando el socio está activo y no se eliminó.
      * La implementación debe consultar el catálogo persistente, no el cargo enviado por UI.

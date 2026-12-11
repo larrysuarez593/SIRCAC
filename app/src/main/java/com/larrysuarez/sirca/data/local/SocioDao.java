@@ -14,6 +14,12 @@ public interface SocioDao {
     @Query("SELECT * FROM socios WHERE id = :socioId AND eliminado = 0 LIMIT 1")
     SocioEntity obtenerPorId(String socioId);
 
+    /** Busca un perfil activo por los datos que la persona conoce al iniciar sesión. */
+    @Query("SELECT * FROM socios WHERE dni = :dni COLLATE NOCASE "
+            + "AND nombreCaja = :nombreCaja COLLATE NOCASE AND activo = 1 "
+            + "AND eliminado = 0 LIMIT 1")
+    SocioEntity buscarActivoPorDniYCaja(String dni, String nombreCaja);
+
     /** Busca cualquier fila con el mismo identificador para permitir actualizarla. */
     @Query("SELECT * FROM socios WHERE id = :socioId LIMIT 1")
     SocioEntity buscarFilaPorId(String socioId);

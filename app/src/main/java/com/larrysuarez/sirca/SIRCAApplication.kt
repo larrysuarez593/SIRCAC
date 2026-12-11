@@ -8,6 +8,7 @@ import com.larrysuarez.sirca.data.local.RepositorioSociosRoom
 import com.larrysuarez.sirca.data.security.AlmacenIntentosPinCifrado
 import com.larrysuarez.sirca.data.security.RepositorioCredencialesPinCifrado
 import com.larrysuarez.sirca.domain.security.AutenticarPinUseCase
+import com.larrysuarez.sirca.domain.security.AutenticarSocioUseCase
 import com.larrysuarez.sirca.domain.security.ConfigurarPinUseCase
 import com.larrysuarez.sirca.domain.security.GestorSesion
 import com.larrysuarez.sirca.domain.security.HashPin
@@ -64,6 +65,11 @@ class SIRCAApplication : Application() {
             HashPin(),
             limitadorIntentosPin
         )
+    }
+
+    /** Inicio de sesión por documento, caja y PIN validado contra el catálogo local. */
+    val autenticarSocioUseCase: AutenticarSocioUseCase by lazy {
+        AutenticarSocioUseCase(repositorioSocios, autenticarPinUseCase, gestorSesion)
     }
 
     /** Configura una sola vez el PIN inicial de cada socio. */
