@@ -330,6 +330,30 @@ public final class Prestamo {
         return aprobaciones;
     }
 
+    /** Añade un voto autenticado y mantiene solicitada la operación hasta el quórum. */
+    Prestamo conVoto(VotoAprobacionPrestamo voto) {
+        if (estado != EstadoPrestamo.SOLICITADO) {
+            throw new IllegalStateException("Solo se puede votar una solicitud pendiente");
+        }
+        Objects.requireNonNull(voto, "voto no puede ser null");
+        if (!id.equals(voto.getPrestamoId())) {
+            throw new IllegalArgumentException("El voto pertenece a otra solicitud de préstamo");
+        }
+        if (!voto.getMontoPropuesto().minimo(montoSolicitado).equals(voto.getMontoPropuesto())) {
+            throw new IllegalArgumentException("El monto propuesto no puede superar el monto solicitado");
+        }
+        List<VotoAprobacionPrestamo> votos = new ArrayList<>(aprobaciones);
+        for (VotoAprobacionPrestamo existente : votos) {
+            if (existente.getMiembroId().equals(voto.getMiembroId())) {
+                throw new IllegalArgumentException("El miembro ya votó en esta solicitud");
+            }
+        }
+        votos.add(voto);
+        return new Prestamo(id, socioId, nombreCaja, fechaSolicitudMillis, montoSolicitado,
+                montoBase, plazoMeses, estado, saldoPendiente, proximoVencimiento,
+                moraPendiente, interesPendiente, votos);
+    }
+
     /**
      * Devuelve una nueva instancia con los importes y la fecha actualizados
      * por el proceso de devengo. Solo se permite para préstamos desembolsados.

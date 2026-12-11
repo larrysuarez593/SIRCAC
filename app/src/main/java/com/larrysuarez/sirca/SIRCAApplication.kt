@@ -13,6 +13,7 @@ import com.larrysuarez.sirca.domain.security.HashPin
 import com.larrysuarez.sirca.domain.security.LimitadorIntentos
 import com.larrysuarez.sirca.domain.model.CrearVotoAprobacionUseCase
 import com.larrysuarez.sirca.domain.model.SolicitarPrestamoUseCase
+import com.larrysuarez.sirca.domain.model.RegistrarVotoAprobacionUseCase
 
 /** Punto de composición de dependencias que deben vivir mientras se ejecuta la app. */
 class SIRCAApplication : Application() {
@@ -67,5 +68,15 @@ class SIRCAApplication : Application() {
     /** Registra solicitudes con permisos y perfiles verificados desde la base cifrada. */
     val solicitarPrestamoUseCase: SolicitarPrestamoUseCase by lazy {
         SolicitarPrestamoUseCase(repositorioSocios, repositorioPrestamos, gestorSesion)
+    }
+
+    /** Persiste los votos y aplica el quórum del comité al llegar al mínimo requerido. */
+    val registrarVotoAprobacionUseCase: RegistrarVotoAprobacionUseCase by lazy {
+        RegistrarVotoAprobacionUseCase(
+            repositorioPrestamos,
+            repositorioSocios,
+            crearVotoAprobacionUseCase,
+            gestorSesion
+        )
     }
 }
