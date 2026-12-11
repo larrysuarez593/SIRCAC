@@ -62,6 +62,15 @@ public class SocioTest {
         assertFalse(presidenteEliminado.esActivo());
     }
 
+    @Test
+    public void conservaEstadoActivoIndependienteDeEliminado() {
+        Socio socioEliminado = socioConCargo(Cargo.SOCIO_COMUN, true, true);
+
+        assertTrue(socioEliminado.isActivo());
+        assertTrue(socioEliminado.estaEliminado());
+        assertFalse(socioEliminado.esActivo());
+    }
+
     private static Socio socio(String id, String dni, String nombre, String telefono) {
         return new Socio(
                 id,

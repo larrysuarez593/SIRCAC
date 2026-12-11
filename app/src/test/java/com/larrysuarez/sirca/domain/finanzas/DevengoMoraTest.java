@@ -70,6 +70,30 @@ public class DevengoMoraTest {
     }
 
     @Test
+    public void devengaUnaCuotaAdelantadaCuandoYaExisteInteresPendiente() {
+        Prestamo prestamoConInteres = new Prestamo(
+                "prestamo-1",
+                Dinero.de("10000.00"),
+                10,
+                EstadoPrestamo.DESEMBOLSADO,
+                Dinero.de("10000.00"),
+                vencimiento(2026, Calendar.FEBRUARY, 15),
+                Dinero.de("0.00"),
+                Dinero.de("10.00")
+        );
+
+        Prestamo actualizado = devengo.devengar(
+                prestamoConInteres,
+                fechaHora(2026, Calendar.JANUARY, 15, 9),
+                true
+        );
+
+        assertEquals("30.00", actualizado.getInteresPendiente().toString());
+        assertEquals(vencimiento(2026, Calendar.MARCH, 15),
+                actualizado.getProximoVencimiento());
+    }
+
+    @Test
     public void noCambiaPrestamosQueNoEstanDesembolsados() {
         Prestamo aprobado = new Prestamo(
                 "prestamo-2", Dinero.de("10000"), 10, EstadoPrestamo.APROBADO,

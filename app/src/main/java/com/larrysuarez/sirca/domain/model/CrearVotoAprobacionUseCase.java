@@ -31,6 +31,7 @@ public final class CrearVotoAprobacionUseCase {
 
     /**
      * Crea un voto solo si la sesión pertenece a un miembro activo del comité de crédito.
+     * La consulta local debe ejecutarse fuera del hilo principal.
      *
      * @param prestamo solicitud que recibirá el voto
      * @param montoPropuesto importe propuesto para aprobación

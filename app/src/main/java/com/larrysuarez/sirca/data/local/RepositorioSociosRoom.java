@@ -1,0 +1,75 @@
+package com.larrysuarez.sirca.data.local;
+
+import android.database.sqlite.SQLiteConstraintException;
+
+import com.larrysuarez.sirca.domain.model.RepositorioSocios;
+import com.larrysuarez.sirca.domain.model.Socio;
+import com.larrysuarez.sirca.domain.security.Cargo;
+
+import java.util.Optional;
+
+/** Implementa el catálogo de socios y cargos activos con Room. */
+public final class RepositorioSociosRoom implements RepositorioSocios {
+
+    private final SocioDao dao;
+
+    /** Crea el repositorio con el DAO que comparte la base cifrada. */
+    public RepositorioSociosRoom(SocioDao dao) {
+        if (dao == null) {
+            throw new IllegalArgumentException("dao no puede ser null");
+        }
+        this.dao = dao;
+    }
+
+    @Override
+    public Optional<Socio> obtenerPorId(String socioId) {
+        String id = validarId(socioId);
+        SocioEntity entity = dao.obtenerPorId(id);
+        return entity == null ? Optional.empty() : Optional.of(SocioMapper.aDominio(entity));
+    }
+
+    @Override
+    public Optional<Cargo> obtenerCargoActivo(String socioId) {
+        String id = validarId(socioId);
+        String cargoGuardado = dao.obtenerCargoActivo(id);
+        if (cargoGuardado == null) {
+            return Optional.empty();
+        }
+
+        try {
+            return Optional.of(Cargo.valueOf(cargoGuardado));
+        } catch (IllegalArgumentException exception) {
+            // Un valor alterado nunca se convierte en un cargo con permisos.
+            throw new IllegalStateException("El cargo almacenado para el socio no es válido", exception);
+        }
+    }
+
+    @Override
+    public synchronized void guardar(Socio socio) {
+        if (socio == null) {
+            throw new IllegalArgumentException("socio no puede ser null");
+        }
+
+        SocioEntity entity = SocioMapper.deDominio(socio);
+        try {
+            if (dao.buscarFilaPorId(entity.id) == null) {
+                dao.insertar(entity);
+            } else if (dao.actualizar(entity) != 1) {
+                throw new IllegalStateException("No se encontró el socio que debía actualizarse");
+            }
+        } catch (SQLiteConstraintException exception) {
+            throw new IllegalStateException(
+                    "El DNI ya está registrado en esa caja rural",
+                    exception
+            );
+        }
+    }
+
+    /** Rechaza identificadores ausentes antes de consultar el almacenamiento. */
+    private static String validarId(String socioId) {
+        if (socioId == null || socioId.trim().isEmpty()) {
+            throw new IllegalArgumentException("El identificador del socio no puede estar vacío");
+        }
+        return socioId.trim();
+    }
+}

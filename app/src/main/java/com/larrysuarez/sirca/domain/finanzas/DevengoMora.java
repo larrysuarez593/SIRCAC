@@ -73,7 +73,7 @@ public final class DevengoMora {
         }
 
         // Al cobrar antes del vencimiento, se registra el interés de la cuota actual.
-        if (cobrarCuota && interes.equals(Dinero.de("0.00"))) {
+        if (cobrarCuota && vencimiento == prestamo.getProximoVencimiento()) {
             interes = interes.sumar(interesPorCuota);
             vencimiento = CalendarioPagos.sumarMes(vencimiento);
         }

@@ -1,0 +1,32 @@
+package com.larrysuarez.sirca.data.local;
+
+import androidx.room.Dao;
+import androidx.room.Insert;
+import androidx.room.OnConflictStrategy;
+import androidx.room.Query;
+import androidx.room.Update;
+
+/** Consultas locales para perfiles de socios y sus cargos activos. */
+@Dao
+public interface SocioDao {
+
+    /** Busca un perfil que no esté eliminado lógicamente. */
+    @Query("SELECT * FROM socios WHERE id = :socioId AND eliminado = 0 LIMIT 1")
+    SocioEntity obtenerPorId(String socioId);
+
+    /** Busca cualquier fila con el mismo identificador para permitir actualizarla. */
+    @Query("SELECT * FROM socios WHERE id = :socioId LIMIT 1")
+    SocioEntity buscarFilaPorId(String socioId);
+
+    /** Devuelve el cargo solo para miembros activos y no eliminados. */
+    @Query("SELECT cargo FROM socios WHERE id = :socioId AND activo = 1 AND eliminado = 0 LIMIT 1")
+    String obtenerCargoActivo(String socioId);
+
+    /** Inserta sin sobrescribir una fila que ya tenga ese ID o DNI en la caja. */
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    void insertar(SocioEntity socio);
+
+    /** Actualiza una fila existente sin ignorar conflictos con el índice de DNI. */
+    @Update(onConflict = OnConflictStrategy.ABORT)
+    int actualizar(SocioEntity socio);
+}

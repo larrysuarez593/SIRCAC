@@ -1,15 +1,34 @@
 package com.larrysuarez.sirca
 
 import android.app.Application
+import com.larrysuarez.sirca.data.local.AppDatabase
+import com.larrysuarez.sirca.data.local.RepositorioSociosRoom
 import com.larrysuarez.sirca.data.security.AlmacenIntentosPinCifrado
 import com.larrysuarez.sirca.data.security.RepositorioCredencialesPinCifrado
 import com.larrysuarez.sirca.domain.security.AutenticarPinUseCase
 import com.larrysuarez.sirca.domain.security.ConfigurarPinUseCase
+import com.larrysuarez.sirca.domain.security.GestorSesion
 import com.larrysuarez.sirca.domain.security.HashPin
 import com.larrysuarez.sirca.domain.security.LimitadorIntentos
+import com.larrysuarez.sirca.domain.model.CrearVotoAprobacionUseCase
 
 /** Punto de composición de dependencias que deben vivir mientras se ejecuta la app. */
 class SIRCAApplication : Application() {
+
+    /** Mantiene la identidad activa solo en memoria durante este proceso. */
+    val gestorSesion: GestorSesion by lazy {
+        GestorSesion()
+    }
+
+    /** Base Room cifrada que conserva los perfiles locales de socios. */
+    val baseDatos: AppDatabase by lazy {
+        AppDatabase.obtener(this)
+    }
+
+    /** Repositorio local que consulta cargos desde la tabla de socios. */
+    val repositorioSocios: RepositorioSociosRoom by lazy {
+        RepositorioSociosRoom(baseDatos.socioDao())
+    }
 
     /** Se comparte el mismo limitador entre las pantallas que autentican socios. */
     val limitadorIntentosPin: LimitadorIntentos by lazy {
@@ -31,5 +50,10 @@ class SIRCAApplication : Application() {
             RepositorioCredencialesPinCifrado(this),
             HashPin()
         )
+    }
+
+    /** Autoriza votos con sesión vigente y cargo leído de la base cifrada. */
+    val crearVotoAprobacionUseCase: CrearVotoAprobacionUseCase by lazy {
+        CrearVotoAprobacionUseCase(repositorioSocios, gestorSesion)
     }
 }

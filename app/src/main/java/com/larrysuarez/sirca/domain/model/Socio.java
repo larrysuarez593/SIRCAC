@@ -92,6 +92,11 @@ public final class Socio {
         return nombreCaja;
     }
 
+    /** @return estado de habilitación del registro sin considerar si fue eliminado */
+    public boolean isActivo() {
+        return activo;
+    }
+
     /** @return true si el registro permite operar y no fue eliminado */
     public boolean esActivo() {
         return activo && !eliminado;
