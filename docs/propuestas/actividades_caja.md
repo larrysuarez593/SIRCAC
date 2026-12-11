@@ -8,7 +8,7 @@ Registrar actividades de recaudación de la caja —por ejemplo, venta mensual d
 
 Cada actividad tiene nombre, tipo, descripción, fecha, grupo responsable y estado (`ABIERTA` o `CERRADA`). Ejemplos de tipo: `COMIDA`, `RIFA` y `OTRA`.
 
-La actividad conserva su propio registro financiero. Los cargos pendientes se consultan dentro de esa actividad y no modifican el saldo de préstamos ni el ahorro formal del socio.
+La actividad conserva su propio registro financiero, separado de préstamos y ahorros formales. Los reportes y el reparto anual solo consideran operaciones asociadas a actividades; el capital, desembolsos y pagos de préstamos quedan fuera.
 
 ### Cargos a participantes
 
@@ -27,7 +27,8 @@ El sistema muestra por socio: importe cobrado, pagos recibidos y saldo pendiente
 3. **Detalle**: cargos por socio, pagos, sumas y pendientes.
 4. **Registrar participación/cargo**: socio, concepto, cantidad y precio unitario.
 5. **Registrar pago**: socio, monto y observación opcional.
-6. **Cerrar actividad**: impide nuevos cargos; permite seguir registrando pagos de saldos pendientes.
+6. **Registrar gasto**: concepto, importe, fecha y quién lo pagó.
+7. **Cerrar actividad**: impide nuevos cargos; permite seguir registrando pagos de saldos pendientes.
 
 ## Control de dinero
 
@@ -39,11 +40,23 @@ El registro diferencia:
 
 Solo el dinero efectivamente recibido se suma a la liquidez de caja. Un cargo pendiente queda visible como cuenta por cobrar de la actividad y no se cuenta como efectivo.
 
-Una donación o aporte voluntario se registra como concepto distinto, no como pago de un plato o boleto. Los gastos de organización pueden agregarse en una fase posterior para calcular el resultado neto de cada actividad.
+Los ingresos y gastos se etiquetan con actividad, tipo y grupo responsable. La cuenta general de préstamos no participa en el cálculo del resultado anual de actividades.
 
-## Grupos y turnos
+## Grupos y rotación
 
-En el primer alcance se guarda el nombre del grupo responsable en cada actividad. Si los grupos tienen integrantes y un calendario de turnos que la caja quiere administrar en el sistema, se puede añadir luego un catálogo de grupos y una rotación mensual.
+Se registran grupos con sus integrantes y un orden de rotación configurable por mes. Al crear una actividad, el sistema sugiere el grupo asignado a ese mes; la directiva puede seleccionar otro manualmente y queda guardado si fue automático o un cambio manual. Varias actividades del mismo mes pueden quedar a cargo del mismo grupo.
+
+## Reportes
+
+- Por actividad: cargos, cobros, pendientes, gastos y resultado neto.
+- Por período: totales mensuales y anuales de ingresos recibidos y gastos pagados.
+- Por grupo: actividades atendidas, ingresos, gastos y resultado.
+- Por socio: conceptos cobrados, pagos realizados y saldos pendientes por actividad.
+- Anual para distribución: resultado de las actividades separado de préstamos y ahorros, exportable para revisión. Para cada socio muestra la ganancia asignada, el saldo de actividades descontado y el neto a entregar.
+
+Al ejecutar el reparto anual, los saldos pendientes de actividades se cobran automáticamente contra la ganancia asignada al socio. El sistema registra qué deuda se cubrió con el reparto y cuánto queda pendiente, para evitar cobrarla otra vez en repartos posteriores. Esta compensación solo afecta deudas de actividades; no toca préstamos ni ahorros formales.
+
+Una donación o aporte voluntario se registra como concepto distinto, no como pago de un plato o boleto.
 
 ## Permisos sugeridos
 
@@ -51,12 +64,13 @@ Crear, modificar mientras está abierta, registrar cargos, pagos y cerrar activi
 
 ## Fases
 
-1. Actividades de comida: registrar participantes, cantidad de platos, cargos, pagos parciales y pendientes.
-2. Rifas: asignar boletos, registrar ventas y devoluciones de boletos no vendidos.
-3. Grupos y turnos; gastos de actividad y reportes netos, si la caja los necesita. Las correcciones a una actividad cerrada se registran como ajustes auditables.
+1. Actividades de comida: registrar participantes, cantidad de platos, cargos, pagos parciales, gastos y pendientes.
+2. Grupos con integrantes, orden de rotación mensual y cambio manual por actividad.
+3. Rifas: asignar boletos, registrar ventas y devoluciones de boletos no vendidos.
+4. Distribuir ganancias desde un reporte aprobado, una vez definida la regla y quiénes reciben el reparto. Las correcciones a una actividad cerrada se registran como ajustes auditables.
 
-## Decisiones pendientes
+## Regla de ganancias y pendiente por definir
 
-- Confirmar que los pendientes de actividades permanecen separados de préstamos y ahorros formales.
-- Confirmar si el responsable se selecciona de grupos definidos o se escribe libremente en cada actividad.
-- Confirmar qué cargos de la caja pueden crear y cerrar actividades.
+La base del resultado anual será el dinero efectivamente recibido por actividades menos sus gastos pagados. Los cargos pendientes se reportan aparte; cuando se reparten ganancias, se cobran automáticamente contra la parte asignada a cada socio.
+
+Queda por confirmar quiénes recibirán el reparto y cómo se dividirá. Hasta definirlo, el sistema puede calcular los saldos y las compensaciones propuestas, pero no ejecutar la distribución.
