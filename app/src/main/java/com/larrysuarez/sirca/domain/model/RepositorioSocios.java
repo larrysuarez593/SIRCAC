@@ -1,0 +1,36 @@
+package com.larrysuarez.sirca.domain.model;
+
+import com.larrysuarez.sirca.domain.security.Cargo;
+import com.larrysuarez.sirca.domain.security.RepositorioCargosSocio;
+
+import java.util.Optional;
+
+/** Puerto de dominio para el catálogo de socios y sus cargos actuales. */
+public interface RepositorioSocios extends RepositorioCargosSocio {
+
+    /**
+     * Busca un socio por su identificador interno.
+     *
+     * @param socioId identificador estable
+     * @return perfil si existe y no se eliminó lógicamente
+     */
+    Optional<Socio> obtenerPorId(String socioId);
+
+    /**
+     * Busca el cargo solo cuando el socio está activo y no se eliminó.
+     * La implementación debe consultar el catálogo persistente, no el cargo enviado por UI.
+     *
+     * @param socioId identificador obtenido de una sesión autenticada
+     * @return cargo actual o vacío si no puede operar
+     */
+    @Override
+    Optional<Cargo> obtenerCargoActivo(String socioId);
+
+    /**
+     * Guarda o actualiza un perfil aplicando la unicidad de DNI dentro de una caja.
+     *
+     * @param socio perfil que se almacenará
+     * @throws IllegalStateException si el DNI ya pertenece a otro socio de la misma caja
+     */
+    void guardar(Socio socio);
+}
