@@ -29,8 +29,8 @@ La persistencia local en SIRCA está construida sobre **Room Database** (Versió
 
 ```kotlin
 @Database(
-    entities = [SocioEntity::class, PrestamoEntity::class, VotoAprobacionEntity::class, MovimientoCajaEntity::class, TransferenciaEfectivoEntity::class, AperturaCustodiaEntity::class],
-    version = 5,
+    entities = [SocioEntity::class, PrestamoEntity::class, VotoAprobacionEntity::class, MovimientoCajaEntity::class, TransferenciaEfectivoEntity::class, AperturaCustodiaEntity::class, ArqueoCajaEntity::class],
+    version = 6,
     exportSchema = true
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -40,7 +40,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun movimientoCajaDao(): MovimientoCajaDao
     abstract fun transferenciaEfectivoDao(): TransferenciaEfectivoDao
     abstract fun aperturaCustodiaDao(): AperturaCustodiaDao
-    abstract fun arqueoDao(): ArqueoDao
+    abstract fun arqueoCajaDao(): ArqueoCajaDao
 
     companion object {
         @Volatile private var instancia: AppDatabase? = null
@@ -148,6 +148,7 @@ data class PrestamoEntity(
 - **`MovimientoCajaEntity`**: Registro contable de libro diario. Montos positivos representan ingresos (pagos de cuota), montos negativos representan egresos (desembolsos) y `registradoPor` identifica al custodio que recibió o entregó el efectivo.
 - **`TransferenciaEfectivoEntity`**: Traspaso entre custodios de la misma caja, con remitente, destinatario, monto, estado (`PENDIENTE`, `RECIBIDA`, `CANCELADA`), iniciador y datos de resolución. Una transferencia pendiente se cuenta como efectivo en tránsito y no como saldo del destinatario.
 - **`AperturaCustodiaEntity`**: Saldo físico inicial por custodio, único por caja y directivo. Se agrega a la liquidez contable y queda inmutable después de registrarse.
+- **`ArqueoCajaEntity`**: Registro inmutable del saldo esperado, efectivo contado, diferencia, observaciones, fecha y usuario responsable del arqueo.
 - **`ArqueoEntity`**: Registro de conciliación de efectivo de caja con campos `saldoInicial`, `ingresosEfectivo`, `egresosEfectivo`, `saldoDigitalEsperado`, `efectivoFisicoContado` y `diferencia`.
 
 ---

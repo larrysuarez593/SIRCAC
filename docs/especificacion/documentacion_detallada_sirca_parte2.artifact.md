@@ -217,19 +217,13 @@ Para aprobar un préstamo se exige un quórum de al menos **2 miembros distintos
 
 ---
 
-## 2.7 Gestión de Ahorros y Arqueo Físico de Caja
+## 2.7 Arqueo físico de caja
 
-### 1. Registrar Aporte de Ahorro (`RegistrarAporteUseCase.kt`)
-Registra transacciones de ahorro ordinario o aportaciones obligatorias. Valida que el socio destinatario pertenezca a la misma caja rural del usuario en sesión y genera un `Recibo` de confirmación.
+Los cargos con permiso `VER_REPORTES` (directivos y Comité de Fiscalización) pueden guardar un conteo físico. El sistema compara el importe contado con la liquidez digital actual, que incluye los saldos de apertura y los movimientos posteriores.
 
-### 2. Conciliación y Arqueo de Caja (`RealizarArqueoUseCase.kt`)
-Permite al Tesorero y al Comité de Fiscalización verificar la coincidencia del dinero físico con el saldo contable digital.
+$$\text{Diferencia} = \text{EfectivoContado} - \text{SaldoEsperado}$$
 
-#### Fórmula del Saldo Digital Esperado:
-$$\text{SaldoEsperado} = \text{SaldoInicial} + (\text{Aportes} + \text{PagosCuotas}) - (|\text{Retiros}| + |\text{Desembolsos}|)$$
-
-#### Regla de Discrepancias:
-Si la diferencia entre el efectivo contado y el saldo esperado es distinta de cero ($|\text{Diferencia}| > 0.001$), la aplicación exige **obligatoriamente** el ingreso de un texto de observaciones para poder registrar el arqueo.
+Cada arqueo conserva el usuario, fecha, saldo esperado, efectivo contado, diferencia y observaciones. Si hay diferencia, las observaciones son obligatorias. Los arqueos anteriores no se sobrescriben; la pantalla muestra el historial reciente.
 
 ## 2.8 Custodia de efectivo por directivos
 

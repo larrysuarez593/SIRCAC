@@ -48,8 +48,9 @@ Orquesta la lógica del ciclo de vida de los préstamos:
 - **Registro de solicitudes**: Los cargos con permiso `GESTIONAR_PRESTAMOS` pueden registrar una solicitud para el socio autenticado, indicando monto y plazo en meses. El caso de uso valida el permiso antes de persistirla.
 - **Bandeja del Comité de Crédito**: Los miembros con permiso `APROBAR_CREDITO` consultan las solicitudes pendientes, identifican al socio titular y emiten un voto con el monto propuesto. La interfaz muestra los votos recibidos y evita ofrecer el voto cuando el miembro actual ya participó; el dominio aplica el quórum de dos miembros distintos.
 - **Validación de expedientes**: Los cargos con permiso `VALIDAR_EXPEDIENTE` consultan los créditos aprobados, identifican al socio titular y pueden confirmar su pase a `EN_PAPELEO`. La transición requiere confirmación explícita y el caso de uso vuelve a validar el permiso y el estado.
-- **Desembolso de Tesorería**: El Tesorero revisa los créditos en papeleo, confirma el monto y el primer vencimiento, y registra el desembolso. El préstamo y el egreso de caja se guardan juntos por el caso de uso.
-- **Cobro de cuotas**: El Tesorero registra los pagos de préstamos activos. El dominio calcula mora, aplica el pago primero a mora, luego a interés y después a capital, rechaza excedentes y solicita reautenticación por encima del umbral.
+- **Desembolsos y cobros**: Los custodios con permiso `CUSTODIAR_EFECTIVO` revisan créditos en papeleo y registran pagos de préstamos. No pueden desembolsar por encima de su saldo disponible. El cobro aplica el pago primero a mora, luego a interés y después a capital, rechaza excedentes y solicita reautenticación por encima del umbral.
+- **Custodia de efectivo**: Presidente, Vicepresidente y Tesorero registran el saldo físico inicial, ven su disponibilidad, cobran pagos y desembolsan solo hasta el saldo que tienen. Las transferencias entre directivos requieren confirmación del receptor; mientras están pendientes aparecen como efectivo en tránsito.
+- **Arqueo de caja**: Los directivos y Fiscalización con permiso de reportes guardan el efectivo contado, saldo digital esperado y diferencia. El sistema pide observaciones cuando los saldos no coinciden y conserva el historial.
 
 ---
 

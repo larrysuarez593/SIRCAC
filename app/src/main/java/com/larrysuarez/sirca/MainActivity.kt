@@ -21,6 +21,7 @@ import com.larrysuarez.sirca.domain.model.EstadoPrestamo
 import com.larrysuarez.sirca.domain.model.MovimientoCaja
 import com.larrysuarez.sirca.domain.model.Prestamo
 import com.larrysuarez.sirca.domain.model.TransferenciaEfectivo
+import com.larrysuarez.sirca.domain.model.ArqueoCaja
 import com.larrysuarez.sirca.domain.model.RepositorioMovimientosCaja
 import com.larrysuarez.sirca.domain.security.Permiso
 import com.larrysuarez.sirca.domain.security.PoliticaDeAcceso
@@ -92,6 +93,13 @@ class MainActivity : ComponentActivity() {
     private var mensajeCustodia by mutableStateOf<String?>(null)
     private var errorCustodia by mutableStateOf(false)
     private var procesandoCustodia by mutableStateOf(false)
+    private var puedeRegistrarArqueo by mutableStateOf(false)
+    private var arqueosCaja by mutableStateOf<List<ArqueoCaja>>(emptyList())
+    private var nombresOperadoresArqueo by mutableStateOf<Map<String, String>>(emptyMap())
+    private var cargandoArqueos by mutableStateOf(true)
+    private var procesandoArqueo by mutableStateOf(false)
+    private var mensajeArqueo by mutableStateOf<String?>(null)
+    private var errorArqueo by mutableStateOf(false)
     private var movimientos by mutableStateOf<List<MovimientoCaja>>(emptyList())
     private var socioIdActivo: String? = null
     private var errorCaja by mutableStateOf<String?>(null)
@@ -193,6 +201,14 @@ class MainActivity : ComponentActivity() {
                             onRegistrarSaldoApertura = ::registrarSaldoAperturaEfectivo,
                             onConfirmarTransferencia = ::confirmarTransferenciaEfectivo,
                             onCancelarTransferencia = ::cancelarTransferenciaEfectivo,
+                            puedeRegistrarArqueo = puedeRegistrarArqueo,
+                            arqueosCaja = arqueosCaja,
+                            nombresOperadoresArqueo = nombresOperadoresArqueo,
+                            cargandoArqueos = cargandoArqueos,
+                            procesandoArqueo = procesandoArqueo,
+                            mensajeArqueo = mensajeArqueo,
+                            errorArqueo = errorArqueo,
+                            onRealizarArqueo = ::realizarArqueo,
                             movimientos = movimientos,
                             error = errorCaja,
                             modifier = Modifier.padding(innerPadding),
@@ -345,6 +361,13 @@ class MainActivity : ComponentActivity() {
         mensajeCustodia = null
         errorCustodia = false
         procesandoCustodia = false
+        puedeRegistrarArqueo = false
+        arqueosCaja = emptyList()
+        nombresOperadoresArqueo = emptyMap()
+        cargandoArqueos = false
+        procesandoArqueo = false
+        mensajeArqueo = null
+        errorArqueo = false
         movimientos = emptyList()
         errorCaja = null
         errorLiquidez = false
@@ -457,6 +480,13 @@ class MainActivity : ComponentActivity() {
         mensajeCustodia = null
         errorCustodia = false
         procesandoCustodia = false
+        puedeRegistrarArqueo = false
+        arqueosCaja = emptyList()
+        nombresOperadoresArqueo = emptyMap()
+        cargandoArqueos = true
+        procesandoArqueo = false
+        mensajeArqueo = null
+        errorArqueo = false
         movimientos = emptyList()
         errorCaja = null
         errorLiquidez = false
@@ -501,6 +531,10 @@ class MainActivity : ComponentActivity() {
             var nombresCustodiosCaja = emptyMap<String, String>()
             var aperturaRegistrada = false
             var errorCustodiaLocal = false
+            var puedeArqueo = false
+            var arqueosRecientes = emptyList<ArqueoCaja>()
+            var nombresOperadores = emptyMap<String, String>()
+            var errorArqueosLocal = false
             var solicitudesPorAprobar = emptyList<Prestamo>()
             var errorSolicitudes = false
             var prestamosAprobados = emptyList<Prestamo>()
@@ -535,12 +569,25 @@ class MainActivity : ComponentActivity() {
                 puedeAprobar = PoliticaDeAcceso.puede(cargo, Permiso.APROBAR_CREDITO)
                 puedeValidar = PoliticaDeAcceso.puede(cargo, Permiso.VALIDAR_EXPEDIENTE)
                 puedeDesembolsar = PoliticaDeAcceso.puede(cargo, Permiso.CUSTODIAR_EFECTIVO)
+                puedeArqueo = PoliticaDeAcceso.puede(cargo, Permiso.VER_REPORTES)
             } catch (exception: RuntimeException) {
                 puedeSolicitar = false
                 puedeAprobar = false
                 puedeValidar = false
                 puedeDesembolsar = false
                 errores.add("No se pudieron verificar tus permisos.")
+            }
+            if (puedeArqueo) {
+                try {
+                    arqueosRecientes = aplicacion.repositorioArqueosCaja.listarPorCaja(caja, 20)
+                    nombresOperadores = arqueosRecientes.associate { arqueo ->
+                        arqueo.realizadoPor to aplicacion.repositorioSocios.obtenerPorId(arqueo.realizadoPor)
+                            .map { it.nombre }.orElse("Directivo")
+                    }
+                } catch (exception: RuntimeException) {
+                    errorArqueosLocal = true
+                    errores.add("No se pudo consultar el historial de arqueos.")
+                }
             }
             if (puedeDesembolsar) {
                 try {
@@ -631,6 +678,14 @@ class MainActivity : ComponentActivity() {
                     puedeValidarExpedientes = puedeValidar
                     puedeDesembolsarPrestamos = puedeDesembolsar
                     puedeCustodiar = puedeDesembolsar
+                    puedeRegistrarArqueo = puedeArqueo
+                    arqueosCaja = arqueosRecientes
+                    nombresOperadoresArqueo = nombresOperadores
+                    cargandoArqueos = false
+                    if (errorArqueosLocal && !procesandoArqueo) {
+                        mensajeArqueo = "No se pudo cargar el historial de arqueos."
+                        errorArqueo = true
+                    }
                     solicitudesPendientes = solicitudesPorAprobar
                     nombresSociosPorPrestamo = nombresSocios
                     cargandoSolicitudesPendientes = false
@@ -909,6 +964,47 @@ class MainActivity : ComponentActivity() {
                 transferenciaId, System.currentTimeMillis(), SystemClock.elapsedRealtime()
             )
             "Transferencia cancelada. El saldo volvió a tu custodia."
+        }
+    }
+
+    private fun realizarArqueo(montoTexto: String, observaciones: String) {
+        if (procesandoArqueo || !puedeRegistrarArqueo) return
+        val socioId = socioIdActivo ?: return
+        val caja = nombreCaja ?: return
+        procesandoArqueo = true
+        mensajeArqueo = null
+        errorArqueo = false
+        lifecycleScope.launch {
+            var resultado: ArqueoCaja? = null
+            val error = try {
+                resultado = withContext(Dispatchers.IO) {
+                    aplicacion.realizarArqueoCajaUseCase.ejecutar(
+                        Dinero.de(montoTexto.trim().replace(',', '.')),
+                        observaciones,
+                        System.currentTimeMillis(),
+                        SystemClock.elapsedRealtime()
+                    )
+                }
+                null
+            } catch (exception: RuntimeException) { exception }
+            if (socioIdActivo != socioId || nombreCaja != caja) return@launch
+            procesandoArqueo = false
+            if (error == null && resultado != null) {
+                val arqueo = resultado!!
+                mensajeArqueo = if (arqueo.diferencia.equals(Dinero.de("0.00"))) {
+                    "Arqueo conciliado con el saldo digital."
+                } else {
+                    "Arqueo registrado con diferencia de L ${arqueo.diferencia}."
+                }
+                cargarDatosCaja(caja, socioId)
+            } else {
+                mensajeArqueo = when (error) {
+                    is SecurityException -> "Tu perfil no tiene permiso para registrar arqueos."
+                    is IllegalArgumentException -> error.message ?: "Revisa el efectivo contado y las observaciones."
+                    else -> "No se pudo guardar el arqueo."
+                }
+                errorArqueo = true
+            }
         }
     }
 

@@ -6,6 +6,7 @@ import com.larrysuarez.sirca.data.local.RepositorioMovimientosCajaRoom
 import com.larrysuarez.sirca.data.local.RepositorioPrestamosRoom
 import com.larrysuarez.sirca.data.local.RepositorioSociosRoom
 import com.larrysuarez.sirca.data.local.RepositorioCustodiaEfectivoRoom
+import com.larrysuarez.sirca.data.local.RepositorioArqueosCajaRoom
 import com.larrysuarez.sirca.data.security.AlmacenIntentosPinCifrado
 import com.larrysuarez.sirca.data.security.DatosCajaManager
 import com.larrysuarez.sirca.data.security.RepositorioCredencialesPinCifrado
@@ -23,6 +24,8 @@ import com.larrysuarez.sirca.domain.model.DesembolsarPrestamoUseCase
 import com.larrysuarez.sirca.domain.model.RegistrarPagoPrestamoUseCase
 import com.larrysuarez.sirca.domain.model.RechazarPrestamoUseCase
 import com.larrysuarez.sirca.domain.model.GestionarCustodiaEfectivoUseCase
+import com.larrysuarez.sirca.domain.model.RepositorioArqueosCaja
+import com.larrysuarez.sirca.domain.model.RealizarArqueoCajaUseCase
 import com.larrysuarez.sirca.domain.model.RepositorioMovimientosCaja
 import com.larrysuarez.sirca.domain.model.RepositorioDatosCaja
 import com.larrysuarez.sirca.domain.model.RegistrarCajaInicialUseCase
@@ -67,8 +70,18 @@ class SIRCAApplication : Application() {
         RepositorioCustodiaEfectivoRoom(baseDatos)
     }
 
+    val repositorioArqueosCaja: RepositorioArqueosCaja by lazy {
+        RepositorioArqueosCajaRoom(baseDatos)
+    }
+
     val gestionarCustodiaEfectivoUseCase: GestionarCustodiaEfectivoUseCase by lazy {
         GestionarCustodiaEfectivoUseCase(repositorioCustodiaEfectivo, repositorioSocios, gestorSesion)
+    }
+
+    val realizarArqueoCajaUseCase: RealizarArqueoCajaUseCase by lazy {
+        RealizarArqueoCajaUseCase(
+            repositorioArqueosCaja, repositorioSocios, gestorSesion
+        )
     }
 
     /** Se comparte el mismo limitador entre las pantallas que autentican socios. */
