@@ -5,15 +5,11 @@
 -->
 <data-extraction-rules>
     <cloud-backup>
-        <!-- TODO: Use <include> and <exclude> to control what is backed up.
-        <include .../>
-        <exclude .../>
-        -->
+        <!-- El archivo depende de una clave local que no se incluye en la copia. -->
+        <exclude domain="sharedpref" path="intentos_pin_cifrados.xml" />
     </cloud-backup>
-    <!--
     <device-transfer>
-        <include .../>
-        <exclude .../>
+        <!-- Evita restaurar datos cifrados sin su clave del Android Keystore. -->
+        <exclude domain="sharedpref" path="intentos_pin_cifrados.xml" />
     </device-transfer>
-    -->
 </data-extraction-rules>

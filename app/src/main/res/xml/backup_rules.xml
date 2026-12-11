@@ -6,8 +6,6 @@
    See https://developer.android.com/about/versions/12/backup-restore
 -->
 <full-backup-content>
-    <!--
-   <include domain="sharedpref" path="."/>
-   <exclude domain="sharedpref" path="device.xml"/>
--->
+    <!-- La clave del Android Keystore no se restaura en otro dispositivo. -->
+    <exclude domain="sharedpref" path="intentos_pin_cifrados.xml" />
 </full-backup-content>
