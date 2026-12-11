@@ -1,0 +1,46 @@
+package com.larrysuarez.sirca
+
+import com.larrysuarez.sirca.core.util.Dinero
+import com.larrysuarez.sirca.domain.model.MovimientoCaja
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+
+class ExportadorReportesTest {
+
+    @get:Rule
+    val tempFolder = TemporaryFolder()
+
+    @Test
+    fun exportaMovimientosCsvConBomUtf8YProteccionContraInyeccionDeFormulas() {
+        val movPago = MovimientoCaja.pagoCuota(
+            "SOCIO-001",
+            "Caja Esperanza",
+            Dinero.de("1020.00"),
+            "P-101",
+            "=Cmd|' /C calc'!A1", // Intento de inyección de fórmula
+            1767225600000L
+        )
+
+        val baseDir = tempFolder.newFolder()
+        val nombresSocios = mapOf("SOCIO-001" to "+Juan Pérez")
+        val archivo = ExportadorReportes.exportarMovimientosCsv(baseDir, listOf(movPago), nombresSocios)
+
+        assertTrue(archivo.exists())
+        val bytes = archivo.readBytes()
+
+        // Verificar inyección del BOM UTF-8 (0xEF, 0xBB, 0xBF)
+        assertEquals(0xEF.toByte(), bytes[0])
+        assertEquals(0xBB.toByte(), bytes[1])
+        assertEquals(0xBF.toByte(), bytes[2])
+
+        val contenido = archivo.readText(Charsets.UTF_8)
+        assertTrue(contenido.contains("\"ID Movimiento\",\"Fecha\",\"Tipo\",\"Socio\",\"Monto (L)\",\"Préstamo\",\"Registrado Por\""))
+        // Verificar sanitización contra inyección de fórmulas: los valores que inician con + o = deben llevar '
+        assertTrue(contenido.contains("\"'+Juan Pérez\""))
+        assertTrue(contenido.contains("\"'=Cmd|' /C calc'!A1\""))
+        assertTrue(contenido.contains("\"1020.00\""))
+    }
+}
