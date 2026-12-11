@@ -1,5 +1,6 @@
 package com.larrysuarez.sirca
 
+import android.app.DatePickerDialog
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -24,6 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -32,6 +34,7 @@ import com.larrysuarez.sirca.domain.model.EstadoPrestamo
 import com.larrysuarez.sirca.domain.model.Prestamo
 import com.larrysuarez.sirca.domain.model.VotoAprobacionPrestamo
 import java.text.DateFormat
+import java.util.Calendar
 import java.util.Date
 
 @Composable
@@ -70,6 +73,14 @@ fun PantallaPrincipal(
     mensajePapeleoPrestamo: String?,
     errorPapeleoPrestamo: Boolean,
     onPasarAPapeleo: (String) -> Unit,
+    puedeDesembolsarPrestamos: Boolean,
+    prestamosEnPapeleo: List<Prestamo>,
+    cargandoPrestamosEnPapeleo: Boolean,
+    errorPrestamosEnPapeleo: Boolean,
+    cargandoDesembolsoPrestamoId: String?,
+    mensajeDesembolsoPrestamo: String?,
+    errorDesembolsoPrestamo: Boolean,
+    onDesembolsarPrestamo: (String, Long) -> Unit,
     movimientos: List<MovimientoCaja>,
     error: String?,
     modifier: Modifier = Modifier,
@@ -229,6 +240,38 @@ fun PantallaPrincipal(
             }
         }
 
+        if (puedeDesembolsarPrestamos) {
+            item { Text("Créditos listos para desembolso", style = MaterialTheme.typography.titleMedium) }
+            if (mensajeDesembolsoPrestamo != null) {
+                item {
+                    Text(
+                        mensajeDesembolsoPrestamo,
+                        color = if (errorDesembolsoPrestamo) MaterialTheme.colorScheme.error
+                        else MaterialTheme.colorScheme.primary
+                    )
+                }
+            }
+            when {
+                cargandoPrestamosEnPapeleo -> item { CircularProgressIndicator() }
+                errorPrestamosEnPapeleo -> item {
+                    Text("No se pudieron consultar los créditos en papeleo.",
+                        color = MaterialTheme.colorScheme.error)
+                }
+                prestamosEnPapeleo.isEmpty() -> item {
+                    Text("No hay créditos listos para desembolso.")
+                }
+                else -> items(prestamosEnPapeleo, key = { "desembolso-${it.id}" }) { prestamo ->
+                    TarjetaPrestamoEnPapeleo(
+                        prestamo = prestamo,
+                        nombreSocio = nombresSociosPorPrestamo[prestamo.id] ?: "Socio sin nombre",
+                        cargando = cargandoDesembolsoPrestamoId != null,
+                        yaEstaCargando = cargandoDesembolsoPrestamoId == prestamo.id,
+                        onDesembolsar = onDesembolsarPrestamo
+                    )
+                }
+            }
+        }
+
         item { Text("Mis préstamos", style = MaterialTheme.typography.titleMedium) }
         when {
             cargandoPrestamos -> item { CircularProgressIndicator() }
@@ -270,6 +313,106 @@ fun PantallaPrincipal(
         }
     }
 }
+
+@Composable
+private fun TarjetaPrestamoEnPapeleo(
+    prestamo: Prestamo,
+    nombreSocio: String,
+    cargando: Boolean,
+    yaEstaCargando: Boolean,
+    onDesembolsar: (String, Long) -> Unit
+) {
+    val context = LocalContext.current
+    var primerVencimiento by remember(prestamo.id) {
+        mutableStateOf(fechaUnMesDespues())
+    }
+    var confirmarDesembolso by remember(prestamo.id) { mutableStateOf(false) }
+    val fechaVisible = DateFormat.getDateInstance(DateFormat.MEDIUM)
+        .format(Date(primerVencimiento))
+
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(nombreSocio, style = MaterialTheme.typography.titleSmall)
+            Text("Monto aprobado: L ${prestamo.montoBase}")
+            Text("Plazo: ${prestamo.plazoMeses} meses")
+            Button(
+                onClick = {
+                    val fecha = Calendar.getInstance().apply {
+                        timeInMillis = primerVencimiento
+                    }
+                    DatePickerDialog(
+                        context,
+                        { _, year, month, day ->
+                            primerVencimiento = Calendar.getInstance().apply {
+                                set(year, month, day, 12, 0, 0)
+                                set(Calendar.MILLISECOND, 0)
+                            }.timeInMillis
+                        },
+                        fecha.get(Calendar.YEAR),
+                        fecha.get(Calendar.MONTH),
+                        fecha.get(Calendar.DAY_OF_MONTH)
+                    ).apply {
+                        datePicker.minDate = inicioDeManana()
+                    }.show()
+                },
+                enabled = !cargando
+            ) {
+                Text("Primer vencimiento: $fechaVisible")
+            }
+            Button(
+                onClick = { confirmarDesembolso = true },
+                enabled = !cargando
+            ) {
+                if (yaEstaCargando) CircularProgressIndicator()
+                else Text("Registrar desembolso")
+            }
+        }
+    }
+    if (confirmarDesembolso) {
+        AlertDialog(
+            onDismissRequest = { confirmarDesembolso = false },
+            title = { Text("Confirmar desembolso") },
+            text = {
+                Text("Se registrará un egreso de L ${prestamo.montoBase} para $nombreSocio. " +
+                    "El primer vencimiento será $fechaVisible.")
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        confirmarDesembolso = false
+                        onDesembolsar(prestamo.id, primerVencimiento)
+                    }
+                ) {
+                    Text("Confirmar")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmarDesembolso = false }) {
+                    Text("Cancelar")
+                }
+            }
+        )
+    }
+}
+
+private fun fechaUnMesDespues(): Long = Calendar.getInstance().apply {
+    add(Calendar.MONTH, 1)
+    set(Calendar.HOUR_OF_DAY, 12)
+    set(Calendar.MINUTE, 0)
+    set(Calendar.SECOND, 0)
+    set(Calendar.MILLISECOND, 0)
+}.timeInMillis
+
+private fun inicioDeManana(): Long = Calendar.getInstance().apply {
+    add(Calendar.DAY_OF_MONTH, 1)
+    set(Calendar.HOUR_OF_DAY, 0)
+    set(Calendar.MINUTE, 0)
+    set(Calendar.SECOND, 0)
+    set(Calendar.MILLISECOND, 0)
+}.timeInMillis
 
 @Composable
 private fun TarjetaExpedienteAprobado(

@@ -68,6 +68,13 @@ class MainActivity : ComponentActivity() {
     private var cargandoPapeleoPrestamoId by mutableStateOf<String?>(null)
     private var mensajePapeleoPrestamo by mutableStateOf<String?>(null)
     private var errorPapeleoPrestamo by mutableStateOf(false)
+    private var puedeDesembolsarPrestamos by mutableStateOf(false)
+    private var prestamosEnPapeleo by mutableStateOf<List<Prestamo>>(emptyList())
+    private var cargandoPrestamosEnPapeleo by mutableStateOf(true)
+    private var errorPrestamosEnPapeleo by mutableStateOf(false)
+    private var cargandoDesembolsoPrestamoId by mutableStateOf<String?>(null)
+    private var mensajeDesembolsoPrestamo by mutableStateOf<String?>(null)
+    private var errorDesembolsoPrestamo by mutableStateOf(false)
     private var movimientos by mutableStateOf<List<MovimientoCaja>>(emptyList())
     private var socioIdActivo: String? = null
     private var errorCaja by mutableStateOf<String?>(null)
@@ -140,6 +147,14 @@ class MainActivity : ComponentActivity() {
                             mensajePapeleoPrestamo = mensajePapeleoPrestamo,
                             errorPapeleoPrestamo = errorPapeleoPrestamo,
                             onPasarAPapeleo = ::pasarPrestamoAPapeleo,
+                            puedeDesembolsarPrestamos = puedeDesembolsarPrestamos,
+                            prestamosEnPapeleo = prestamosEnPapeleo,
+                            cargandoPrestamosEnPapeleo = cargandoPrestamosEnPapeleo,
+                            errorPrestamosEnPapeleo = errorPrestamosEnPapeleo,
+                            cargandoDesembolsoPrestamoId = cargandoDesembolsoPrestamoId,
+                            mensajeDesembolsoPrestamo = mensajeDesembolsoPrestamo,
+                            errorDesembolsoPrestamo = errorDesembolsoPrestamo,
+                            onDesembolsarPrestamo = ::desembolsarPrestamo,
                             movimientos = movimientos,
                             error = errorCaja,
                             modifier = Modifier.padding(innerPadding),
@@ -269,6 +284,13 @@ class MainActivity : ComponentActivity() {
         cargandoPapeleoPrestamoId = null
         mensajePapeleoPrestamo = null
         errorPapeleoPrestamo = false
+        puedeDesembolsarPrestamos = false
+        prestamosEnPapeleo = emptyList()
+        cargandoPrestamosEnPapeleo = false
+        errorPrestamosEnPapeleo = false
+        cargandoDesembolsoPrestamoId = null
+        mensajeDesembolsoPrestamo = null
+        errorDesembolsoPrestamo = false
         movimientos = emptyList()
         errorCaja = null
         errorLiquidez = false
@@ -358,6 +380,13 @@ class MainActivity : ComponentActivity() {
         cargandoPapeleoPrestamoId = null
         mensajePapeleoPrestamo = null
         errorPapeleoPrestamo = false
+        puedeDesembolsarPrestamos = false
+        prestamosEnPapeleo = emptyList()
+        cargandoPrestamosEnPapeleo = true
+        errorPrestamosEnPapeleo = false
+        cargandoDesembolsoPrestamoId = null
+        mensajeDesembolsoPrestamo = null
+        errorDesembolsoPrestamo = false
         movimientos = emptyList()
         errorCaja = null
         errorLiquidez = false
@@ -394,10 +423,13 @@ class MainActivity : ComponentActivity() {
             var puedeSolicitar = false
             var puedeAprobar = false
             var puedeValidar = false
+            var puedeDesembolsar = false
             var solicitudesPorAprobar = emptyList<Prestamo>()
             var errorSolicitudes = false
             var prestamosAprobados = emptyList<Prestamo>()
             var errorExpedientes = false
+            var prestamosListosParaDesembolso = emptyList<Prestamo>()
+            var errorDesembolsos = false
             var nombresSocios = emptyMap<String, String>()
             val errores = mutableListOf<String>()
             try {
@@ -423,13 +455,15 @@ class MainActivity : ComponentActivity() {
                 puedeSolicitar = PoliticaDeAcceso.puede(cargo, Permiso.GESTIONAR_PRESTAMOS)
                 puedeAprobar = PoliticaDeAcceso.puede(cargo, Permiso.APROBAR_CREDITO)
                 puedeValidar = PoliticaDeAcceso.puede(cargo, Permiso.VALIDAR_EXPEDIENTE)
+                puedeDesembolsar = PoliticaDeAcceso.puede(cargo, Permiso.DESEMBOLSAR)
             } catch (exception: RuntimeException) {
                 puedeSolicitar = false
                 puedeAprobar = false
                 puedeValidar = false
+                puedeDesembolsar = false
                 errores.add("No se pudieron verificar tus permisos.")
             }
-            if (puedeAprobar || puedeValidar) {
+            if (puedeAprobar || puedeValidar || puedeDesembolsar) {
                 try {
                     val prestamosCaja = aplicacion.repositorioPrestamos.listarPorCaja(caja)
                     if (puedeAprobar) {
@@ -440,7 +474,13 @@ class MainActivity : ComponentActivity() {
                         prestamosAprobados = prestamosCaja
                             .filter { it.estado == EstadoPrestamo.APROBADO }
                     }
-                    val prestamosARevisar = solicitudesPorAprobar + prestamosAprobados
+                    if (puedeDesembolsar) {
+                        prestamosListosParaDesembolso = prestamosCaja
+                            .filter { it.estado == EstadoPrestamo.EN_PAPELEO }
+                    }
+                    val prestamosARevisar = solicitudesPorAprobar +
+                        prestamosAprobados +
+                        prestamosListosParaDesembolso
                     nombresSocios = prestamosARevisar.associate { prestamo ->
                         val nombre = try {
                             aplicacion.repositorioSocios.obtenerPorId(prestamo.socioId)
@@ -459,6 +499,10 @@ class MainActivity : ComponentActivity() {
                     if (puedeValidar) {
                         errorExpedientes = true
                         errores.add("No se pudieron cargar los expedientes aprobados.")
+                    }
+                    if (puedeDesembolsar) {
+                        errorDesembolsos = true
+                        errores.add("No se pudieron cargar los préstamos listos para desembolso.")
                     }
                 }
             }
@@ -484,6 +528,7 @@ class MainActivity : ComponentActivity() {
                     puedeSolicitarPrestamo = puedeSolicitar
                     puedeAprobarPrestamos = puedeAprobar
                     puedeValidarExpedientes = puedeValidar
+                    puedeDesembolsarPrestamos = puedeDesembolsar
                     solicitudesPendientes = solicitudesPorAprobar
                     nombresSociosPorPrestamo = nombresSocios
                     cargandoSolicitudesPendientes = false
@@ -491,6 +536,9 @@ class MainActivity : ComponentActivity() {
                     expedientesAprobados = prestamosAprobados
                     cargandoExpedientesAprobados = false
                     errorExpedientesAprobados = errorExpedientes
+                    prestamosEnPapeleo = prestamosListosParaDesembolso
+                    cargandoPrestamosEnPapeleo = false
+                    errorPrestamosEnPapeleo = errorDesembolsos
                     if (errorLiquidez) {
                         errores.add("No se pudo actualizar la información de caja.")
                     }
@@ -618,6 +666,43 @@ class MainActivity : ComponentActivity() {
                     else -> "No se pudo actualizar el expediente. Intenta de nuevo."
                 }
                 errorPapeleoPrestamo = true
+            }
+        }
+    }
+
+    private fun desembolsarPrestamo(prestamoId: String, primerVencimientoMillis: Long) {
+        if (cargandoDesembolsoPrestamoId != null || !puedeDesembolsarPrestamos) return
+        val socioId = socioIdActivo ?: return
+        val caja = nombreCaja ?: return
+        cargandoDesembolsoPrestamoId = prestamoId
+        mensajeDesembolsoPrestamo = null
+        errorDesembolsoPrestamo = false
+        lifecycleScope.launch {
+            val error = try {
+                withContext(Dispatchers.IO) {
+                    aplicacion.desembolsarPrestamoUseCase.ejecutar(
+                        prestamoId,
+                        primerVencimientoMillis,
+                        System.currentTimeMillis(),
+                        SystemClock.elapsedRealtime()
+                    )
+                }
+                null
+            } catch (exception: RuntimeException) {
+                exception
+            }
+            if (socioIdActivo != socioId || nombreCaja != caja) return@launch
+            cargandoDesembolsoPrestamoId = null
+            if (error == null) {
+                mensajeDesembolsoPrestamo = "Desembolso registrado en caja."
+                cargarDatosCaja(caja, socioId)
+            } else {
+                mensajeDesembolsoPrestamo = when (error) {
+                    is SecurityException -> "Tu perfil no tiene permiso para desembolsar créditos."
+                    is IllegalStateException -> "El préstamo ya no está listo para desembolsarse."
+                    else -> "No se pudo registrar el desembolso. Intenta de nuevo."
+                }
+                errorDesembolsoPrestamo = true
             }
         }
     }
