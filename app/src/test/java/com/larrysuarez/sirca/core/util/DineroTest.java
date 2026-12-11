@@ -117,4 +117,17 @@ public class DineroTest {
         assertEquals(false, Dinero.de("0.00").esPositivo());
         assertEquals(false, Dinero.de("-0.01").esPositivo());
     }
+
+    @Test
+    public void testIdentificaSiLaCantidadEsNegativa() {
+        assertEquals(true, Dinero.de("-0.01").esNegativo());
+        assertEquals(false, Dinero.de("0.00").esNegativo());
+        assertEquals(false, Dinero.de("0.01").esNegativo());
+    }
+
+    @Test
+    public void testMinimoEntreDosCantidades() {
+        assertEquals(Dinero.de("3.00"), Dinero.de("3.00").minimo(Dinero.de("5.00")));
+        assertEquals(Dinero.de("3.00"), Dinero.de("5.00").minimo(Dinero.de("3.00")));
+    }
 }

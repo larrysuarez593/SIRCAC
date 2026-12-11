@@ -84,6 +84,17 @@ public final class Dinero {
     }
 
     /**
+     * Devuelve la menor de dos cantidades sin modificar ninguna de ellas.
+     *
+     * @param otro cantidad que se comparará con esta
+     * @return nueva cantidad con el menor valor
+     */
+    public Dinero minimo(Dinero otro) {
+        Objects.requireNonNull(otro, "otro no puede ser null");
+        return new Dinero(valor.min(otro.valor));
+    }
+
+    /**
      * Multiplica esta cantidad por un factor y devuelve un objeto nuevo.
      * El resultado se redondea a dos decimales al crear el nuevo Dinero.
      *
@@ -123,6 +134,15 @@ public final class Dinero {
      */
     public boolean esPositivo() {
         return valor.signum() > 0;
+    }
+
+    /**
+     * Indica si la cantidad representa un valor menor que cero.
+     *
+     * @return true cuando la cantidad es negativa
+     */
+    public boolean esNegativo() {
+        return valor.signum() < 0;
     }
 
     /**

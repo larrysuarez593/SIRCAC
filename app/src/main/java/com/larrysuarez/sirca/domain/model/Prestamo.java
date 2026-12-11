@@ -80,6 +80,13 @@ public final class Prestamo {
                 interesPendiente,
                 "interesPendiente no puede ser null"
         );
+
+        if (this.montoBase.esNegativo()
+                || this.saldoPendiente.esNegativo()
+                || this.moraPendiente.esNegativo()
+                || this.interesPendiente.esNegativo()) {
+            throw new IllegalArgumentException("Los importes del préstamo no pueden ser negativos");
+        }
     }
 
     /** @return identificador estable del préstamo */
@@ -147,6 +154,42 @@ public final class Prestamo {
                 estado,
                 saldoPendiente,
                 nuevoProximoVencimiento,
+                nuevaMora,
+                nuevoInteres
+        );
+    }
+
+    /**
+     * Devuelve una copia con el resultado de un pago aplicado.
+     * El préstamo cambia a CANCELADO cuando ya no queda capital, mora ni interés.
+     *
+     * @param nuevoSaldo capital pendiente después del pago
+     * @param nuevaMora mora pendiente después del pago
+     * @param nuevoInteres interés pendiente después del pago
+     * @return copia del préstamo con los saldos actualizados
+     */
+    public Prestamo conPago(Dinero nuevoSaldo, Dinero nuevaMora, Dinero nuevoInteres) {
+        if (estado != EstadoPrestamo.DESEMBOLSADO) {
+            throw new IllegalStateException("Solo se puede aplicar un pago a un préstamo desembolsado");
+        }
+
+        Objects.requireNonNull(nuevoSaldo, "nuevoSaldo no puede ser null");
+        Objects.requireNonNull(nuevaMora, "nuevaMora no puede ser null");
+        Objects.requireNonNull(nuevoInteres, "nuevoInteres no puede ser null");
+
+        EstadoPrestamo nuevoEstado = EstadoPrestamo.DESEMBOLSADO;
+        Dinero cero = Dinero.de("0.00");
+        if (nuevoSaldo.equals(cero) && nuevaMora.equals(cero) && nuevoInteres.equals(cero)) {
+            nuevoEstado = EstadoPrestamo.CANCELADO;
+        }
+
+        return new Prestamo(
+                id,
+                montoBase,
+                plazoMeses,
+                nuevoEstado,
+                nuevoSaldo,
+                proximoVencimiento,
                 nuevaMora,
                 nuevoInteres
         );

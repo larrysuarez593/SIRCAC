@@ -87,4 +87,27 @@ public class PrestamoTest {
                 Dinero.de("0.00")
         );
     }
+
+    @Test
+    public void conPagoMarcaComoCanceladoCuandoYaNoHayDeuda() {
+        Prestamo actualizado = prestamoDesembolsado().conPago(
+                Dinero.de("0.00"),
+                Dinero.de("0.00"),
+                Dinero.de("0.00")
+        );
+
+        assertEquals(EstadoPrestamo.CANCELADO, actualizado.getEstado());
+    }
+
+    @Test
+    public void conPagoConservaEstadoDesembolsadoSiQuedaDeuda() {
+        Prestamo actualizado = prestamoDesembolsado().conPago(
+                Dinero.de("500.00"),
+                Dinero.de("0.00"),
+                Dinero.de("0.00")
+        );
+
+        assertEquals(EstadoPrestamo.DESEMBOLSADO, actualizado.getEstado());
+        assertEquals(Dinero.de("500.00"), actualizado.getSaldoPendiente());
+    }
 }
