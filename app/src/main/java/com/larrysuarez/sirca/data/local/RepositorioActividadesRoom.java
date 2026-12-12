@@ -4,6 +4,8 @@ import com.larrysuarez.sirca.core.util.Dinero;
 import com.larrysuarez.sirca.domain.model.ActividadCaja;
 import com.larrysuarez.sirca.domain.model.CargoActividad;
 import com.larrysuarez.sirca.domain.model.PagoActividad;
+import com.larrysuarez.sirca.domain.model.GastoActividad;
+import com.larrysuarez.sirca.domain.model.ResumenActividad;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -15,6 +17,7 @@ public final class RepositorioActividadesRoom {
     private final ActividadCajaDao dao;
     private final CargoActividadDao cargos;
     private final PagoActividadDao pagos;
+    private final GastoActividadDao gastos;
     private final AppDatabase db;
 
     public RepositorioActividadesRoom(AppDatabase db) {
@@ -23,6 +26,7 @@ public final class RepositorioActividadesRoom {
         dao = db.actividadCajaDao();
         cargos = db.cargoActividadDao();
         pagos = db.pagoActividadDao();
+        gastos = db.gastoActividadDao();
     }
 
     public ActividadCaja crear(String caja, String nombre, ActividadCaja.Tipo tipo,
@@ -79,6 +83,65 @@ public final class RepositorioActividadesRoom {
                     fila.monto, fila.observacion, fila.registradoPor, fila.fechaMillis));
         }
         return resultado;
+    }
+
+    public List<GastoActividad> listarGastos(String actividadId) {
+        List<GastoActividad> resultado = new ArrayList<>();
+        for (GastoActividadEntity fila : gastos.listarPorActividad(requerido(actividadId, "actividadId"))) {
+            resultado.add(new GastoActividad(fila.id, fila.actividadId, fila.concepto,
+                    fila.monto, fila.pagadoPor, fila.registradoPor, fila.fechaMillis));
+        }
+        return resultado;
+    }
+
+    public List<ResumenActividad> listarResumenPorCaja(String caja) {
+        List<ResumenActividad> resultado = new ArrayList<>();
+        for (ActividadCaja actividad : listarPorCaja(caja)) {
+            List<String> montosCargados = new ArrayList<>();
+            for (CargoActividadEntity fila : cargos.listarPorActividad(actividad.getId())) {
+                montosCargados.add(fila.monto);
+            }
+            List<String> montosPagados = new ArrayList<>();
+            for (PagoActividadEntity fila : pagos.listarPorActividad(actividad.getId())) {
+                montosPagados.add(fila.monto);
+            }
+            Dinero totalCargos = total(montosCargados);
+            Dinero totalPagos = total(montosPagados);
+            Dinero totalGastos = total(gastos.montosPorActividad(actividad.getId()));
+            resultado.add(new ResumenActividad(actividad, totalCargos.toString(),
+                    totalPagos.toString(), totalCargos.restar(totalPagos).toString(),
+                    totalGastos.toString(), totalPagos.restar(totalGastos).toString()));
+        }
+        return resultado;
+    }
+
+    public void registrarGasto(String actividadId, String concepto, String montoTexto,
+                               String pagadoPor, String registradoPor, long fechaMillis) {
+        String actividad = requerido(actividadId, "actividadId");
+        String textoConcepto = requerido(concepto, "concepto");
+        String persona = requerido(pagadoPor, "pagadoPor");
+        String actor = requerido(registradoPor, "registradoPor");
+        Dinero monto = Dinero.de(requerido(montoTexto, "monto"));
+        if (!monto.esPositivo()) throw new IllegalArgumentException("El monto del gasto debe ser mayor que cero");
+        if (fechaMillis <= 0L || fechaMillis > System.currentTimeMillis()) {
+            throw new IllegalArgumentException("La fecha del gasto no puede ser futura");
+        }
+        GastoActividadEntity fila = new GastoActividadEntity();
+        fila.id = UUID.randomUUID().toString();
+        fila.actividadId = actividad;
+        fila.concepto = textoConcepto;
+        fila.monto = monto.toString();
+        fila.pagadoPor = persona;
+        fila.registradoPor = actor;
+        fila.fechaMillis = fechaMillis;
+        db.runInTransaction(() -> {
+            ActividadCajaEntity cabecera = dao.obtenerPorId(actividad);
+            if (cabecera == null || cabecera.estado.equals(ActividadCaja.Estado.CERRADA.name())) {
+                throw new IllegalStateException("La actividad está cerrada o no existe");
+            }
+            validarSocio(actor, cabecera.nombreCaja);
+            gastos.insertar(fila);
+        });
     }
 
     public void registrarCargo(String actividadId, String socioId, String concepto,

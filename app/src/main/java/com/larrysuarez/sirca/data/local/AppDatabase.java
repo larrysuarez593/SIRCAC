@@ -21,8 +21,8 @@ import java.util.Arrays;
         entities = {SocioEntity.class, PrestamoEntity.class, VotoAprobacionEntity.class,
                 MovimientoCajaEntity.class, TransferenciaEfectivoEntity.class, AperturaCustodiaEntity.class,
                 ArqueoCajaEntity.class, AporteEntity.class, ActividadCajaEntity.class,
-                CargoActividadEntity.class, PagoActividadEntity.class},
-        version = 9,
+                CargoActividadEntity.class, PagoActividadEntity.class, GastoActividadEntity.class},
+        version = 10,
         exportSchema = true
 )
 public abstract class AppDatabase extends RoomDatabase {
@@ -53,6 +53,7 @@ public abstract class AppDatabase extends RoomDatabase {
     public abstract ActividadCajaDao actividadCajaDao();
     public abstract CargoActividadDao cargoActividadDao();
     public abstract PagoActividadDao pagoActividadDao();
+    public abstract GastoActividadDao gastoActividadDao();
 
     /** Añade préstamos sin alterar los perfiles existentes en la base de versión 1. */
     private static final Migration MIGRACION_1_2 = new Migration(1, 2) {
@@ -279,6 +280,24 @@ public abstract class AppDatabase extends RoomDatabase {
         }
     };
 
+    /** Añade los gastos pagados de las actividades para calcular su resultado neto. */
+    private static final Migration MIGRACION_9_10 = new Migration(9, 10) {
+        @Override public void migrate(SupportSQLiteDatabase db) {
+            db.execSQL("CREATE TABLE IF NOT EXISTS `gastos_actividad` ("
+                    + "`id` TEXT NOT NULL, `actividadId` TEXT NOT NULL, `concepto` TEXT NOT NULL, "
+                    + "`monto` TEXT NOT NULL, `pagadoPor` TEXT NOT NULL, `registradoPor` TEXT NOT NULL, "
+                    + "`fechaMillis` INTEGER NOT NULL, PRIMARY KEY(`id`), "
+                    + "FOREIGN KEY(`actividadId`) REFERENCES `actividades_caja`(`id`) "
+                    + "ON UPDATE NO ACTION ON DELETE RESTRICT, "
+                    + "FOREIGN KEY(`registradoPor`) REFERENCES `socios`(`id`) "
+                    + "ON UPDATE NO ACTION ON DELETE RESTRICT)");
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_gastos_actividad_actividadId` "
+                    + "ON `gastos_actividad` (`actividadId`)");
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_gastos_actividad_registradoPor` "
+                    + "ON `gastos_actividad` (`registradoPor`)");
+        }
+    };
+
     private static boolean tieneColumna(
             SupportSQLiteDatabase db, String tabla, String columna
     ) {
@@ -324,6 +343,7 @@ public abstract class AppDatabase extends RoomDatabase {
                         .addMigrations(MIGRACION_6_7)
                         .addMigrations(MIGRACION_7_8)
                         .addMigrations(MIGRACION_8_9)
+                        .addMigrations(MIGRACION_9_10)
                         .build();
             }
             return instancia;
@@ -337,7 +357,7 @@ public abstract class AppDatabase extends RoomDatabase {
                 .openHelperFactory(new SupportOpenHelperFactory(clave))
                 .addMigrations(MIGRACION_1_2, MIGRACION_2_3, MIGRACION_3_4,
                         MIGRACION_4_5, MIGRACION_5_6, MIGRACION_6_7, MIGRACION_7_8,
-                        MIGRACION_8_9)
+                        MIGRACION_8_9, MIGRACION_9_10)
                 .build();
     }
 

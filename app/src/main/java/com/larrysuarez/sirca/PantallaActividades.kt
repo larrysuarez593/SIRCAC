@@ -29,6 +29,8 @@ import androidx.compose.ui.unit.dp
 import com.larrysuarez.sirca.domain.model.ActividadCaja
 import com.larrysuarez.sirca.domain.model.CargoActividad
 import com.larrysuarez.sirca.domain.model.PagoActividad
+import com.larrysuarez.sirca.domain.model.GastoActividad
+import com.larrysuarez.sirca.domain.model.ResumenActividad
 import com.larrysuarez.sirca.domain.model.Socio
 import com.larrysuarez.sirca.core.util.Dinero
 import java.text.DateFormat
@@ -38,6 +40,7 @@ import java.util.Date
 @Composable
 fun PantallaActividades(
     actividades: List<ActividadCaja>,
+    resumenes: List<ResumenActividad>,
     cargando: Boolean,
     procesando: Boolean,
     mensaje: String?,
@@ -45,10 +48,12 @@ fun PantallaActividades(
     socios: List<Socio>,
     cargos: List<CargoActividad>,
     pagos: List<PagoActividad>,
+    gastos: List<GastoActividad>,
     cargandoDetalle: Boolean,
     onSeleccionar: (String) -> Unit,
     onCrearCargo: (String, String, String, Int, String) -> Unit,
     onRegistrarPago: (String, String, String, String) -> Unit,
+    onRegistrarGasto: (String, String, String, String, Long) -> Unit,
     onCrear: (String, ActividadCaja.Tipo, String, Long, String) -> Unit
 ) {
     val contexto = LocalContext.current
@@ -133,6 +138,8 @@ fun PantallaActividades(
                     socios = socios,
                     cargos = cargos,
                     pagos = pagos,
+                    gastos = gastos,
+                    resumen = resumenes.firstOrNull { it.actividad.id == actividadSeleccionada.id },
                     cargando = cargandoDetalle,
                     mensaje = mensaje,
                     error = error,
@@ -142,6 +149,9 @@ fun PantallaActividades(
                     },
                     onRegistrarPago = { socioId, monto, observacion ->
                         onRegistrarPago(actividadSeleccionada.id, socioId, monto, observacion)
+                    },
+                    onRegistrarGasto = { concepto, monto, pagadoPor, fechaMillis ->
+                        onRegistrarGasto(actividadSeleccionada.id, concepto, monto, pagadoPor, fechaMillis)
                     }
                 )
             }
@@ -160,6 +170,11 @@ fun PantallaActividades(
                         }
                         Text(if (actividad.estado == ActividadCaja.Estado.ABIERTA) "Abierta" else "Cerrada")
                         if (actividad.descripcion.isNotBlank()) Text(actividad.descripcion)
+                        resumenes.firstOrNull { it.actividad.id == actividad.id }?.let { resumen ->
+                            Text("Cobrado L ${resumen.totalCargos} · recibido L ${resumen.totalRecibido}")
+                            Text("Pendiente L ${resumen.pendiente} · gastos L ${resumen.totalGastos}")
+                            Text("Resultado neto L ${resumen.resultadoNeto}")
+                        }
                         OutlinedButton(onClick = {
                             actividadSeleccionadaId = actividad.id
                             onSeleccionar(actividad.id)
@@ -177,13 +192,17 @@ private fun DetalleActividadCaja(
     socios: List<Socio>,
     cargos: List<CargoActividad>,
     pagos: List<PagoActividad>,
+    gastos: List<GastoActividad>,
+    resumen: ResumenActividad?,
     cargando: Boolean,
     mensaje: String?,
     error: Boolean,
     onVolver: () -> Unit,
     onCrearCargo: (String, String, Int, String) -> Unit,
-    onRegistrarPago: (String, String, String) -> Unit
+    onRegistrarPago: (String, String, String) -> Unit,
+    onRegistrarGasto: (String, String, String, Long) -> Unit
 ) {
+    val contexto = LocalContext.current
     var socioSeleccionado by remember(socios) { mutableStateOf(socios.firstOrNull()?.id.orEmpty()) }
     var mostrarSocios by remember { mutableStateOf(false) }
     var concepto by remember { mutableStateOf("Plato de comida") }
@@ -191,6 +210,10 @@ private fun DetalleActividadCaja(
     var precio by remember { mutableStateOf("") }
     var montoPago by remember { mutableStateOf("") }
     var observacionPago by remember { mutableStateOf("") }
+    var conceptoGasto by remember { mutableStateOf("") }
+    var montoGasto by remember { mutableStateOf("") }
+    var pagadoPor by remember { mutableStateOf("") }
+    var fechaGasto by remember { mutableStateOf(System.currentTimeMillis()) }
     val nombres = socios.associate { it.id to it.nombre }
     val totalCargos = cargos.fold(Dinero.de("0.00")) { total, cargo -> total.sumar(Dinero.de(cargo.monto)) }
     val totalPagos = pagos.fold(Dinero.de("0.00")) { total, pago -> total.sumar(Dinero.de(pago.monto)) }
@@ -204,6 +227,9 @@ private fun DetalleActividadCaja(
             }
             Text("Total cobrado: L ${totalCargos} · Recibido: L ${totalPagos}")
             Text("Pendiente: L $pendiente", style = MaterialTheme.typography.titleSmall)
+            if (resumen != null) {
+                Text("Gastos pagados: L ${resumen.totalGastos} · Resultado neto: L ${resumen.resultadoNeto}")
+            }
 
             Text("Registrar participación", style = MaterialTheme.typography.titleSmall)
             OutlinedButton(onClick = { mostrarSocios = true }, enabled = socios.isNotEmpty()) {
@@ -251,6 +277,46 @@ private fun DetalleActividadCaja(
                 },
                 enabled = !cargando && socioSeleccionado.isNotBlank() && montoPago.isNotBlank()
             ) { Text("Registrar pago") }
+            Text("Registrar gasto pagado", style = MaterialTheme.typography.titleSmall)
+            Text("El gasto se descuenta de la liquidez de caja.", style = MaterialTheme.typography.bodySmall)
+            OutlinedTextField(
+                value = conceptoGasto, onValueChange = { conceptoGasto = it },
+                modifier = Modifier.fillMaxWidth(), label = { Text("Concepto del gasto") }, singleLine = true
+            )
+            OutlinedTextField(
+                value = montoGasto, onValueChange = { montoGasto = it },
+                modifier = Modifier.fillMaxWidth(), label = { Text("Monto pagado (L)") }, singleLine = true
+            )
+            OutlinedTextField(
+                value = pagadoPor, onValueChange = { pagadoPor = it },
+                modifier = Modifier.fillMaxWidth(), label = { Text("Quién pagó") }, singleLine = true
+            )
+            OutlinedButton(onClick = {
+                val calendario = Calendar.getInstance().apply { timeInMillis = fechaGasto }
+                DatePickerDialog(
+                    contexto,
+                    { _, anio, mes, dia ->
+                        fechaGasto = Calendar.getInstance().apply {
+                            set(anio, mes, dia, 12, 0, 0)
+                            set(Calendar.MILLISECOND, 0)
+                        }.timeInMillis
+                    },
+                    calendario.get(Calendar.YEAR), calendario.get(Calendar.MONTH),
+                    calendario.get(Calendar.DAY_OF_MONTH)
+                ).show()
+            }) {
+                Text("Fecha del gasto: ${DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(fechaGasto))}")
+            }
+            Button(
+                onClick = {
+                    onRegistrarGasto(conceptoGasto.trim(), montoGasto, pagadoPor.trim(), fechaGasto)
+                    conceptoGasto = ""
+                    montoGasto = ""
+                    pagadoPor = ""
+                },
+                enabled = !cargando && actividad.estado == ActividadCaja.Estado.ABIERTA &&
+                    conceptoGasto.isNotBlank() && montoGasto.isNotBlank() && pagadoPor.isNotBlank()
+            ) { Text("Guardar gasto") }
             if (mensaje != null) {
                 Text(mensaje, color = if (error) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary)
             }
@@ -276,6 +342,12 @@ private fun DetalleActividadCaja(
                 Text("Pagos recibidos", style = MaterialTheme.typography.titleSmall)
                 pagos.forEach { pago ->
                     Text("${nombres[pago.socioId] ?: "Socio"} · L ${pago.monto}${if (pago.observacion.isBlank()) "" else " · ${pago.observacion}"}")
+                }
+            }
+            if (gastos.isNotEmpty()) {
+                Text("Gastos", style = MaterialTheme.typography.titleSmall)
+                gastos.forEach { gasto ->
+                    Text("${gasto.concepto} · L ${gasto.monto} · pagado por ${gasto.pagadoPor}")
                 }
             }
         }

@@ -57,6 +57,9 @@ public final class RepositorioMovimientosCajaRoom implements RepositorioMovimien
         total = total.sumar(sumarMontos(baseDatos.pagoActividadDao()
                 .montosRecibidosPorCaja(caja,
                         aperturaInicial == null ? Long.MIN_VALUE : aperturaInicial)));
+        total = total.restar(sumarMontos(baseDatos.gastoActividadDao()
+                .montosPagadosPorCaja(caja,
+                        aperturaInicial == null ? Long.MIN_VALUE : aperturaInicial)));
         return total;
     }
 
@@ -75,7 +78,7 @@ public final class RepositorioMovimientosCajaRoom implements RepositorioMovimien
         AtomicBoolean activo = new AtomicBoolean(true);
         InvalidationTracker.Observer invalidationObserver =
                 new InvalidationTracker.Observer("movimientos_caja", "transferencias_efectivo",
-                        "aperturas_custodia", "pagos_actividad") {
+                        "aperturas_custodia", "pagos_actividad", "gastos_actividad") {
                     @Override
                     public void onInvalidated(Set<String> tablas) {
                         publicarSaldo(caja, ejecutorConsulta, ejecutorNotificacion,

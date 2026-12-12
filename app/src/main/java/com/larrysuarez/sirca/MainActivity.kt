@@ -24,6 +24,8 @@ import com.larrysuarez.sirca.domain.model.Aporte
 import com.larrysuarez.sirca.domain.model.ActividadCaja
 import com.larrysuarez.sirca.domain.model.CargoActividad
 import com.larrysuarez.sirca.domain.model.PagoActividad
+import com.larrysuarez.sirca.domain.model.GastoActividad
+import com.larrysuarez.sirca.domain.model.ResumenActividad
 import com.larrysuarez.sirca.domain.model.Prestamo
 import com.larrysuarez.sirca.domain.model.TransferenciaEfectivo
 import com.larrysuarez.sirca.domain.model.ArqueoCaja
@@ -121,8 +123,10 @@ class MainActivity : ComponentActivity() {
     private var errorAporte by mutableStateOf(false)
     private var puedeGestionarActividades by mutableStateOf(false)
     private var actividadesCaja by mutableStateOf<List<ActividadCaja>>(emptyList())
+    private var resumenesActividad by mutableStateOf<List<ResumenActividad>>(emptyList())
     private var cargosActividad by mutableStateOf<List<CargoActividad>>(emptyList())
     private var pagosActividad by mutableStateOf<List<PagoActividad>>(emptyList())
+    private var gastosActividad by mutableStateOf<List<GastoActividad>>(emptyList())
     private var actividadDetalleId by mutableStateOf<String?>(null)
     private var cargandoDetalleActividad by mutableStateOf(false)
     private var cargandoActividades by mutableStateOf(true)
@@ -276,8 +280,10 @@ class MainActivity : ComponentActivity() {
                             onRegistrarAporte = ::registrarAporte,
                             puedeGestionarActividades = puedeGestionarActividades,
                             actividades = actividadesCaja,
+                            resumenesActividad = resumenesActividad,
                             cargosActividad = cargosActividad,
                             pagosActividad = pagosActividad,
+                            gastosActividad = gastosActividad,
                             cargandoDetalleActividad = cargandoDetalleActividad,
                             cargandoActividades = cargandoActividades,
                             procesandoActividad = procesandoActividad,
@@ -286,6 +292,7 @@ class MainActivity : ComponentActivity() {
                             onSeleccionarActividad = ::seleccionarActividad,
                             onRegistrarCargoActividad = ::registrarCargoActividad,
                             onRegistrarPagoActividad = ::registrarPagoActividad,
+                            onRegistrarGastoActividad = ::registrarGastoActividad,
                             onCrearActividad = ::crearActividad,
                             puedeRespaldarDatos = puedeRespaldarDatos,
                             procesandoRespaldo = procesandoRespaldo,
@@ -456,8 +463,10 @@ class MainActivity : ComponentActivity() {
         puedeRegistrarAhorros = false
         puedeGestionarActividades = false
         actividadesCaja = emptyList()
+        resumenesActividad = emptyList()
         cargosActividad = emptyList()
         pagosActividad = emptyList()
+        gastosActividad = emptyList()
         actividadDetalleId = null
         cargandoDetalleActividad = false
         cargandoActividades = false
@@ -603,8 +612,10 @@ class MainActivity : ComponentActivity() {
         puedeRegistrarAhorros = false
         puedeGestionarActividades = false
         actividadesCaja = emptyList()
+        resumenesActividad = emptyList()
         cargosActividad = emptyList()
         pagosActividad = emptyList()
+        gastosActividad = emptyList()
         actividadDetalleId = null
         cargandoDetalleActividad = false
         cargandoActividades = true
@@ -678,6 +689,7 @@ class MainActivity : ComponentActivity() {
             var puedeAhorro = false
             var puedeActividades = false
             var actividades = emptyList<ActividadCaja>()
+            var resumenes = emptyList<ResumenActividad>()
             var errorActividadesLocal = false
             var puedeRespaldar = false
             var miembrosCaja = emptyList<Socio>()
@@ -759,7 +771,8 @@ class MainActivity : ComponentActivity() {
             }
             if (puedeActividades) {
                 try {
-                    actividades = aplicacion.repositorioActividades.listarPorCaja(caja)
+                    resumenes = aplicacion.repositorioActividades.listarResumenPorCaja(caja)
+                    actividades = resumenes.map { it.actividad }
                 } catch (exception: RuntimeException) {
                     errorActividadesLocal = true
                     errores.add("No se pudieron cargar las actividades.")
@@ -871,6 +884,7 @@ class MainActivity : ComponentActivity() {
                     puedeRegistrarAhorros = puedeAhorro
                     puedeGestionarActividades = puedeActividades
                     actividadesCaja = actividades
+                    resumenesActividad = resumenes
                     cargandoActividades = false
                     if (errorActividadesLocal && !procesandoActividad) {
                         mensajeActividad = "No se pudieron cargar las actividades."
@@ -1407,9 +1421,10 @@ class MainActivity : ComponentActivity() {
             }
             procesandoActividad = false
             if (fallo == null) {
-                actividadesCaja = withContext(Dispatchers.IO) {
-                    aplicacion.repositorioActividades.listarPorCaja(caja)
+                resumenesActividad = withContext(Dispatchers.IO) {
+                    aplicacion.repositorioActividades.listarResumenPorCaja(caja)
                 }
+                actividadesCaja = resumenesActividad.map { it.actividad }
                 mensajeActividad = "Actividad creada."
                 errorActividad = false
             } else {
@@ -1424,6 +1439,7 @@ class MainActivity : ComponentActivity() {
         actividadDetalleId = actividadId
         cargosActividad = emptyList()
         pagosActividad = emptyList()
+        gastosActividad = emptyList()
         cargarDetalleActividad(actividadId)
     }
 
@@ -1432,12 +1448,16 @@ class MainActivity : ComponentActivity() {
         lifecycleScope.launch {
             try {
                 val detalle = withContext(Dispatchers.IO) {
-                    aplicacion.repositorioActividades.listarCargos(actividadId) to
-                        aplicacion.repositorioActividades.listarPagos(actividadId)
+                    Triple(
+                        aplicacion.repositorioActividades.listarCargos(actividadId),
+                        aplicacion.repositorioActividades.listarPagos(actividadId),
+                        aplicacion.repositorioActividades.listarGastos(actividadId)
+                    )
                 }
                 if (actividadDetalleId == actividadId) {
                     cargosActividad = detalle.first
                     pagosActividad = detalle.second
+                    gastosActividad = detalle.third
                 }
             } catch (exception: Exception) {
                 mensajeActividad = "No se pudo cargar el detalle de la actividad."
@@ -1479,6 +1499,22 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    private fun registrarGastoActividad(
+        actividadId: String,
+        concepto: String,
+        monto: String,
+        pagadoPor: String,
+        fechaMillis: Long
+    ) {
+        ejecutarOperacionActividad(actividadId, "Gasto registrado.") {
+            aplicacion.repositorioActividades.registrarGasto(
+                actividadId, concepto, monto, pagadoPor,
+                socioIdActivo ?: throw IllegalStateException("La sesión no está disponible"),
+                fechaMillis
+            )
+        }
+    }
+
     private fun ejecutarOperacionActividad(
         actividadId: String,
         mensajeExito: String,
@@ -1499,6 +1535,12 @@ class MainActivity : ComponentActivity() {
             if (fallo == null) {
                 mensajeActividad = mensajeExito
                 cargarDetalleActividad(actividadId)
+                nombreCaja?.let { caja ->
+                    resumenesActividad = withContext(Dispatchers.IO) {
+                        aplicacion.repositorioActividades.listarResumenPorCaja(caja)
+                    }
+                    actividadesCaja = resumenesActividad.map { it.actividad }
+                }
             } else {
                 mensajeActividad = fallo.message ?: "No se pudo guardar el movimiento de la actividad."
                 errorActividad = true

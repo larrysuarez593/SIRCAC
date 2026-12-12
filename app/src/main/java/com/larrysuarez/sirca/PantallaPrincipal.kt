@@ -41,6 +41,8 @@ import com.larrysuarez.sirca.domain.model.Aporte
 import com.larrysuarez.sirca.domain.model.ActividadCaja
 import com.larrysuarez.sirca.domain.model.CargoActividad
 import com.larrysuarez.sirca.domain.model.PagoActividad
+import com.larrysuarez.sirca.domain.model.GastoActividad
+import com.larrysuarez.sirca.domain.model.ResumenActividad
 import com.larrysuarez.sirca.domain.model.EstadoPrestamo
 import com.larrysuarez.sirca.domain.model.Prestamo
 import com.larrysuarez.sirca.domain.model.VotoAprobacionPrestamo
@@ -153,8 +155,10 @@ fun PantallaPrincipal(
     onRegistrarAporte: (String, String, String, String) -> Unit,
     puedeGestionarActividades: Boolean,
     actividades: List<ActividadCaja>,
+    resumenesActividad: List<ResumenActividad>,
     cargosActividad: List<CargoActividad>,
     pagosActividad: List<PagoActividad>,
+    gastosActividad: List<GastoActividad>,
     cargandoDetalleActividad: Boolean,
     cargandoActividades: Boolean,
     procesandoActividad: Boolean,
@@ -163,6 +167,7 @@ fun PantallaPrincipal(
     onSeleccionarActividad: (String) -> Unit,
     onRegistrarCargoActividad: (String, String, String, Int, String) -> Unit,
     onRegistrarPagoActividad: (String, String, String, String) -> Unit,
+    onRegistrarGastoActividad: (String, String, String, String, Long) -> Unit,
     onCrearActividad: (String, ActividadCaja.Tipo, String, Long, String) -> Unit,
     puedeRespaldarDatos: Boolean,
     procesandoRespaldo: Boolean,
@@ -528,9 +533,11 @@ fun PantallaPrincipal(
             item {
                 PantallaActividades(
                     actividades = actividades,
+                    resumenes = resumenesActividad,
                     socios = sociosCaja,
                     cargos = cargosActividad,
                     pagos = pagosActividad,
+                    gastos = gastosActividad,
                     cargandoDetalle = cargandoDetalleActividad,
                     cargando = cargandoActividades,
                     procesando = procesandoActividad,
@@ -539,6 +546,7 @@ fun PantallaPrincipal(
                     onSeleccionar = onSeleccionarActividad,
                     onCrearCargo = onRegistrarCargoActividad,
                     onRegistrarPago = onRegistrarPagoActividad,
+                    onRegistrarGasto = onRegistrarGastoActividad,
                     onCrear = onCrearActividad
                 )
             }
