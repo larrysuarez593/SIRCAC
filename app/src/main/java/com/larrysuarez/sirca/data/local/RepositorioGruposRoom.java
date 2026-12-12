@@ -5,6 +5,7 @@ import com.larrysuarez.sirca.domain.model.GrupoTurno;
 import com.larrysuarez.sirca.domain.model.CalculadorRotacionGrupos;
 
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.UUID;

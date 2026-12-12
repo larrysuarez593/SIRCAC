@@ -339,6 +339,57 @@ fun PantallaActividades(
             }
         }
     }
+    if (mostrarGrupos) {
+        AlertDialog(
+            onDismissRequest = { mostrarGrupos = false },
+            title = { Text("Seleccionar grupo responsable") },
+            text = {
+                LazyColumn(Modifier.heightIn(max = 320.dp)) {
+                    items(grupos, key = { it.id }) { grupoTurno ->
+                        TextButton(onClick = {
+                            grupo = grupoTurno.nombre
+                            asignacionAutomatica = false
+                            mostrarGrupos = false
+                        }) { Text("${grupoTurno.ordenRotacion}. ${grupoTurno.nombre}") }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { mostrarGrupos = false }) { Text("Cancelar") } }
+        )
+    }
+    if (editarIntegrantes) {
+        AlertDialog(
+            onDismissRequest = { editarIntegrantes = false },
+            title = { Text(if (grupoEditandoId == null) "Integrantes del grupo nuevo" else "Editar integrantes") },
+            text = {
+                LazyColumn(Modifier.heightIn(max = 360.dp)) {
+                    items(socios, key = { it.id }) { socio ->
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                            Checkbox(
+                                checked = socio.id in sociosGrupo,
+                                onCheckedChange = { marcado ->
+                                    sociosGrupo = if (marcado) sociosGrupo + socio.id else sociosGrupo - socio.id
+                                }
+                            )
+                            Text(socio.nombre)
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val idGrupo = grupoEditandoId
+                    if (idGrupo != null && sociosGrupo.isNotEmpty()) {
+                        onActualizarGrupo(idGrupo, sociosGrupo.toList())
+                    }
+                    grupoEditandoId = null
+                    editarIntegrantes = false
+                }, enabled = grupoEditandoId == null || sociosGrupo.isNotEmpty()) {
+                    Text(if (grupoEditandoId == null) "Listo" else "Guardar")
+                }
+            }
+        )
+    }
 }
 
 @Composable
@@ -522,57 +573,6 @@ private fun DetalleActividadCaja(
                 }
             },
             confirmButton = { TextButton(onClick = { mostrarSocios = false }) { Text("Cancelar") } }
-        )
-    }
-    if (mostrarGrupos) {
-        AlertDialog(
-            onDismissRequest = { mostrarGrupos = false },
-            title = { Text("Seleccionar grupo responsable") },
-            text = {
-                LazyColumn(Modifier.heightIn(max = 320.dp)) {
-                    items(grupos, key = { it.id }) { grupoTurno ->
-                        TextButton(onClick = {
-                            grupo = grupoTurno.nombre
-                            asignacionAutomatica = false
-                            mostrarGrupos = false
-                        }) { Text("${grupoTurno.ordenRotacion}. ${grupoTurno.nombre}") }
-                    }
-                }
-            },
-            confirmButton = { TextButton(onClick = { mostrarGrupos = false }) { Text("Cancelar") } }
-        )
-    }
-    if (editarIntegrantes) {
-        AlertDialog(
-            onDismissRequest = { editarIntegrantes = false },
-            title = { Text(if (grupoEditandoId == null) "Integrantes del grupo nuevo" else "Editar integrantes") },
-            text = {
-                LazyColumn(Modifier.heightIn(max = 360.dp)) {
-                    items(socios, key = { it.id }) { socio ->
-                        Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                            Checkbox(
-                                checked = socio.id in sociosGrupo,
-                                onCheckedChange = { marcado ->
-                                    sociosGrupo = if (marcado) sociosGrupo + socio.id else sociosGrupo - socio.id
-                                }
-                            )
-                            Text(socio.nombre)
-                        }
-                    }
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    val idGrupo = grupoEditandoId
-                    if (idGrupo != null && sociosGrupo.isNotEmpty()) {
-                        onActualizarGrupo(idGrupo, sociosGrupo.toList())
-                    }
-                    grupoEditandoId = null
-                    editarIntegrantes = false
-                }, enabled = grupoEditandoId == null || sociosGrupo.isNotEmpty()) {
-                    Text(if (grupoEditandoId == null) "Listo" else "Guardar")
-                }
-            }
         )
     }
 }

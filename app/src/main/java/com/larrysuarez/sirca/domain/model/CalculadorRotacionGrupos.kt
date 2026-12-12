@@ -4,6 +4,7 @@ import java.util.Calendar
 
 /** Regla pura para elegir el grupo responsable de un mes según el orden configurado. */
 object CalculadorRotacionGrupos {
+    @JvmStatic
     fun sugerir(
         grupos: List<GrupoTurno>,
         mesInicioMillis: Long,
