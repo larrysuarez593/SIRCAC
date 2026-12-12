@@ -1,6 +1,5 @@
-package com.larrysuarez.sirca.ui.dashboard
+package com.larrysuarez.sirca.ui.dashboard.components
 
-import com.larrysuarez.sirca.ui.dashboard.components.*
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -13,8 +12,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.font.FontWeight
@@ -23,6 +24,7 @@ import com.larrysuarez.sirca.domain.model.EstadoPrestamo
 import com.larrysuarez.sirca.domain.model.Prestamo
 import com.larrysuarez.sirca.domain.model.VotoAprobacionPrestamo
 
+@Composable
 internal fun TarjetaSolicitudPendiente(
     prestamo: Prestamo,
     nombreSocio: String,
@@ -71,7 +73,6 @@ internal fun TarjetaSolicitudPendiente(
 }
 
 @Composable
-
 internal fun FormularioSolicitudPrestamo(
     cargando: Boolean,
     mensaje: String?,
@@ -135,7 +136,6 @@ internal fun FormularioSolicitudPrestamo(
 }
 
 @Composable
-
 internal fun TarjetaPrestamo(prestamo: Prestamo) {
     val estado = when (prestamo.estado) {
         EstadoPrestamo.SOLICITADO -> "En revisión"

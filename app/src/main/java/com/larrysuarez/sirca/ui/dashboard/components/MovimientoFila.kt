@@ -1,6 +1,5 @@
-package com.larrysuarez.sirca.ui.dashboard
+package com.larrysuarez.sirca.ui.dashboard.components
 
-import com.larrysuarez.sirca.ui.dashboard.components.*
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -9,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -17,6 +17,7 @@ import com.larrysuarez.sirca.domain.model.MovimientoCaja
 import java.text.DateFormat
 import java.util.Date
 
+@Composable
 internal fun MovimientoFila(movimiento: MovimientoCaja) {
     val tipo = when (movimiento.tipo) {
         MovimientoCaja.TIPO_PAGO_CUOTA -> "Pago de cuota"
