@@ -34,13 +34,18 @@ public final class RepositorioArqueosCajaRoom implements RepositorioArqueosCaja 
                     || "COMITE_FISCALIZACION".equals(operador.cargo))) {
                 throw new IllegalStateException("El operador del arqueo no está activo en esta caja");
             }
-            Dinero esperado = new RepositorioMovimientosCajaRoom(db).calcularLiquidezCaja(caja);
+            Dinero esperado = new RepositorioMovimientosCajaRoom(db).calcularLiquidezCaja(caja)
+                    .restar(SaldoCustodiaEfectivo.sumar(daoMontosPendientes(caja)));
             ArqueoCaja arqueo = ArqueoCaja.crear(caja, operadorId, esperado,
                     contado, observaciones, fechaMillis);
             dao.insertar(ArqueoCajaMapper.deDominio(arqueo));
             resultado[0] = arqueo;
         });
         return resultado[0];
+    }
+
+    private List<String> daoMontosPendientes(String caja) {
+        return db.transferenciaEfectivoDao().listarMontosPendientes(caja.trim());
     }
 
     @Override public List<ArqueoCaja> listarPorCaja(String caja, int limite) {
