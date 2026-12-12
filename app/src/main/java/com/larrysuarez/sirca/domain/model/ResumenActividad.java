@@ -1,0 +1,30 @@
+package com.larrysuarez.sirca.domain.model;
+
+import java.util.Objects;
+
+/** Resumen financiero propio de una actividad. */
+public final class ResumenActividad {
+    private final ActividadCaja actividad;
+    private final String totalCargos;
+    private final String totalRecibido;
+    private final String pendiente;
+    private final String totalGastos;
+    private final String resultadoNeto;
+
+    public ResumenActividad(ActividadCaja actividad, String totalCargos, String totalRecibido,
+            String pendiente, String totalGastos, String resultadoNeto) {
+        this.actividad = Objects.requireNonNull(actividad, "actividad");
+        this.totalCargos = Objects.requireNonNull(totalCargos, "totalCargos");
+        this.totalRecibido = Objects.requireNonNull(totalRecibido, "totalRecibido");
+        this.pendiente = Objects.requireNonNull(pendiente, "pendiente");
+        this.totalGastos = Objects.requireNonNull(totalGastos, "totalGastos");
+        this.resultadoNeto = Objects.requireNonNull(resultadoNeto, "resultadoNeto");
+    }
+
+    public ActividadCaja getActividad() { return actividad; }
+    public String getTotalCargos() { return totalCargos; }
+    public String getTotalRecibido() { return totalRecibido; }
+    public String getPendiente() { return pendiente; }
+    public String getTotalGastos() { return totalGastos; }
+    public String getResultadoNeto() { return resultadoNeto; }
+}
