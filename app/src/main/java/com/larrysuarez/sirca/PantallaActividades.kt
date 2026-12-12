@@ -13,11 +13,13 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.Switch
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -31,6 +33,8 @@ import com.larrysuarez.sirca.domain.model.CargoActividad
 import com.larrysuarez.sirca.domain.model.PagoActividad
 import com.larrysuarez.sirca.domain.model.GastoActividad
 import com.larrysuarez.sirca.domain.model.ResumenActividad
+import com.larrysuarez.sirca.domain.model.GrupoTurno
+import com.larrysuarez.sirca.domain.model.ConfiguracionRotacion
 import com.larrysuarez.sirca.domain.model.Socio
 import com.larrysuarez.sirca.core.util.Dinero
 import java.text.DateFormat
@@ -41,6 +45,8 @@ import java.util.Date
 fun PantallaActividades(
     actividades: List<ActividadCaja>,
     resumenes: List<ResumenActividad>,
+    grupos: List<GrupoTurno>,
+    configuracionRotacion: ConfiguracionRotacion,
     cargando: Boolean,
     procesando: Boolean,
     mensaje: String?,
@@ -54,7 +60,10 @@ fun PantallaActividades(
     onCrearCargo: (String, String, String, Int, String) -> Unit,
     onRegistrarPago: (String, String, String, String) -> Unit,
     onRegistrarGasto: (String, String, String, String, Long) -> Unit,
-    onCrear: (String, ActividadCaja.Tipo, String, Long, String) -> Unit,
+    onCrear: (String, ActividadCaja.Tipo, String, Long, String, ActividadCaja.AsignacionGrupo) -> Unit,
+    onCrearGrupo: (String, List<String>) -> Unit,
+    onMoverGrupo: (String, Int) -> Unit,
+    onConfigurarRotacion: (Long, Boolean) -> Unit,
     onExportarReporte: (List<ResumenActividad>) -> Unit
 ) {
     val contexto = LocalContext.current
@@ -62,10 +71,18 @@ fun PantallaActividades(
     var descripcion by remember { mutableStateOf("") }
     var grupo by remember { mutableStateOf("") }
     var tipo by remember { mutableStateOf(ActividadCaja.Tipo.COMIDA) }
+    var asignacionAutomatica by remember { mutableStateOf(false) }
     var fechaMillis by remember { mutableStateOf(System.currentTimeMillis()) }
     var actividadSeleccionadaId by remember { mutableStateOf<String?>(null) }
+    var mostrarGrupos by remember { mutableStateOf(false) }
     var periodoReporte by remember { mutableStateOf(Calendar.getInstance().get(Calendar.YEAR).toString()) }
     var grupoReporte by remember { mutableStateOf("") }
+    var nombreNuevoGrupo by remember { mutableStateOf("") }
+    var sociosGrupo by remember { mutableStateOf(setOf<String>()) }
+    var editarIntegrantes by remember { mutableStateOf(false) }
+    var fechaInicioRotacion by remember(configuracionRotacion) {
+        mutableStateOf(configuracionRotacion.mesInicioMillis.takeIf { it > 0L } ?: System.currentTimeMillis())
+    }
     val actividadesFiltradas = resumenes.filter { resumen ->
         val anio = Calendar.getInstance().apply { timeInMillis = resumen.actividad.fechaMillis }
             .get(Calendar.YEAR)
@@ -84,6 +101,15 @@ fun PantallaActividades(
         total.sumar(Dinero.de(item.pendiente))
     }
     val fechaTexto = DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(fechaMillis))
+    val grupoSugerido = remember(grupos, configuracionRotacion, fechaMillis) {
+        if (!configuracionRotacion.activa || grupos.isEmpty()) null else {
+            val inicio = Calendar.getInstance().apply { timeInMillis = configuracionRotacion.mesInicioMillis }
+            val objetivo = Calendar.getInstance().apply { timeInMillis = fechaMillis }
+            val indiceInicio = inicio.get(Calendar.YEAR) * 12 + inicio.get(Calendar.MONTH)
+            val indiceObjetivo = objetivo.get(Calendar.YEAR) * 12 + objetivo.get(Calendar.MONTH)
+            grupos[Math.floorMod(indiceObjetivo - indiceInicio, grupos.size)]
+        }
+    }
 
     LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
@@ -95,6 +121,9 @@ fun PantallaActividades(
                         modifier = Modifier.fillMaxWidth(), label = { Text("Nombre") },
                         singleLine = true
                     )
+                    OutlinedButton(onClick = { mostrarGrupos = true }, enabled = grupos.isNotEmpty()) {
+                        Text("Elegir grupo registrado")
+                    }
                     Text("Tipo de actividad", style = MaterialTheme.typography.bodyMedium)
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         ActividadCaja.Tipo.values().forEach { opcion ->
@@ -124,13 +153,25 @@ fun PantallaActividades(
                         ).show()
                     }) { Text("Fecha: $fechaTexto") }
                     OutlinedTextField(
-                        value = grupo, onValueChange = { grupo = it },
-                        modifier = Modifier.fillMaxWidth(), label = { Text("Grupo responsable") },
+                        value = grupo, onValueChange = { grupo = it; asignacionAutomatica = false },
+                        modifier = Modifier.fillMaxWidth(), label = { Text("Grupo responsable (manual)") },
                         singleLine = true
                     )
+                    if (configuracionRotacion.activa) {
+                        Text(if (grupoSugerido == null) "Configura la rotación para asignar turnos automáticamente."
+                            else "Turno del mes: ${grupoSugerido.nombre}")
+                        if (grupoSugerido != null) {
+                            OutlinedButton(onClick = {
+                                grupo = grupoSugerido.nombre
+                                asignacionAutomatica = true
+                            }) { Text("Usar turno automático") }
+                        }
+                    }
                     Button(
                         onClick = {
-                            onCrear(nombre.trim(), tipo, descripcion.trim(), fechaMillis, grupo.trim())
+                            val modo = if (asignacionAutomatica) ActividadCaja.AsignacionGrupo.ROTACION
+                            else ActividadCaja.AsignacionGrupo.MANUAL
+                            onCrear(nombre.trim(), tipo, descripcion.trim(), fechaMillis, grupo.trim(), modo)
                             nombre = ""
                             descripcion = ""
                             grupo = ""
@@ -147,6 +188,71 @@ fun PantallaActividades(
                             else MaterialTheme.colorScheme.primary
                         )
                     }
+                }
+            }
+        }
+        item {
+            val miembrosPorId = socios.associate { it.id to it.nombre }
+            Card(Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Grupos y turnos", style = MaterialTheme.typography.titleMedium)
+                    OutlinedTextField(
+                        value = nombreNuevoGrupo, onValueChange = { nombreNuevoGrupo = it },
+                        modifier = Modifier.fillMaxWidth(), label = { Text("Nombre del grupo") }, singleLine = true
+                    )
+                    OutlinedButton(onClick = { editarIntegrantes = true }, enabled = socios.isNotEmpty()) {
+                        Text("Integrantes: ${sociosGrupo.size} seleccionados")
+                    }
+                    Button(
+                        onClick = {
+                            onCrearGrupo(nombreNuevoGrupo.trim(), sociosGrupo.toList())
+                            nombreNuevoGrupo = ""
+                            sociosGrupo = emptySet()
+                        },
+                        enabled = !procesando && nombreNuevoGrupo.isNotBlank() && sociosGrupo.isNotEmpty()
+                    ) { Text("Crear grupo") }
+                    if (grupos.isEmpty()) Text("Crea los grupos y ordena sus turnos mensuales.")
+                    grupos.forEachIndexed { index, grupoTurno ->
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Column(Modifier.weight(1f)) {
+                                Text("${grupoTurno.ordenRotacion}. ${grupoTurno.nombre}")
+                                Text(grupoTurno.sociosIds.mapNotNull { miembrosPorId[it] }.joinToString(", "))
+                            }
+                            OutlinedButton(onClick = { onMoverGrupo(grupoTurno.id, -1) }, enabled = index > 0) {
+                                Text("↑")
+                            }
+                            OutlinedButton(onClick = { onMoverGrupo(grupoTurno.id, 1) }, enabled = index < grupos.lastIndex) {
+                                Text("↓")
+                            }
+                        }
+                    }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Column(Modifier.weight(1f)) {
+                            Text("Rotación automática mensual")
+                            Text("Inicio: ${DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(fechaInicioRotacion))}")
+                        }
+                        Switch(
+                            checked = configuracionRotacion.activa,
+                            onCheckedChange = { onConfigurarRotacion(fechaInicioRotacion, it) },
+                            enabled = grupos.isNotEmpty() && !procesando
+                        )
+                    }
+                    OutlinedButton(onClick = {
+                        val calendario = Calendar.getInstance().apply { timeInMillis = fechaInicioRotacion }
+                        DatePickerDialog(
+                            contexto,
+                            { _, anio, mes, dia ->
+                                fechaInicioRotacion = Calendar.getInstance().apply {
+                                    set(anio, mes, dia, 0, 0, 0)
+                                    set(Calendar.MILLISECOND, 0)
+                                    set(Calendar.DAY_OF_MONTH, 1)
+                                }.timeInMillis
+                                onConfigurarRotacion(fechaInicioRotacion, configuracionRotacion.activa)
+                            },
+                            calendario.get(Calendar.YEAR), calendario.get(Calendar.MONTH),
+                            calendario.get(Calendar.DAY_OF_MONTH)
+                        ).show()
+                    }) { Text("Elegir mes de inicio") }
                 }
             }
         }
@@ -211,7 +317,7 @@ fun PantallaActividades(
                         Text(actividad.nombre, style = MaterialTheme.typography.titleSmall)
                         Text("${actividad.tipo.etiqueta()} · ${DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(actividad.fechaMillis))}")
                         if (actividad.grupoResponsable.isNotBlank()) {
-                            Text("Grupo: ${actividad.grupoResponsable}")
+                            Text("Grupo: ${actividad.grupoResponsable} · ${if (actividad.asignacionGrupo == ActividadCaja.AsignacionGrupo.ROTACION) "Rotación" else "Manual"}")
                         }
                         Text(if (actividad.estado == ActividadCaja.Estado.ABIERTA) "Abierta" else "Cerrada")
                         if (actividad.descripcion.isNotBlank()) Text(actividad.descripcion)
@@ -412,6 +518,48 @@ private fun DetalleActividadCaja(
                 }
             },
             confirmButton = { TextButton(onClick = { mostrarSocios = false }) { Text("Cancelar") } }
+        )
+    }
+    if (mostrarGrupos) {
+        AlertDialog(
+            onDismissRequest = { mostrarGrupos = false },
+            title = { Text("Seleccionar grupo responsable") },
+            text = {
+                LazyColumn(Modifier.heightIn(max = 320.dp)) {
+                    items(grupos, key = { it.id }) { grupoTurno ->
+                        TextButton(onClick = {
+                            grupo = grupoTurno.nombre
+                            asignacionAutomatica = false
+                            mostrarGrupos = false
+                        }) { Text("${grupoTurno.ordenRotacion}. ${grupoTurno.nombre}") }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { mostrarGrupos = false }) { Text("Cancelar") } }
+        )
+    }
+    if (editarIntegrantes) {
+        AlertDialog(
+            onDismissRequest = { editarIntegrantes = false },
+            title = { Text("Integrantes del grupo") },
+            text = {
+                LazyColumn(Modifier.heightIn(max = 360.dp)) {
+                    items(socios, key = { it.id }) { socio ->
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                            Checkbox(
+                                checked = socio.id in sociosGrupo,
+                                onCheckedChange = { marcado ->
+                                    sociosGrupo = if (marcado) sociosGrupo + socio.id else sociosGrupo - socio.id
+                                }
+                            )
+                            Text(socio.nombre)
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { editarIntegrantes = false }) { Text("Listo") }
+            }
         )
     }
 }

@@ -26,6 +26,8 @@ import com.larrysuarez.sirca.domain.model.CargoActividad
 import com.larrysuarez.sirca.domain.model.PagoActividad
 import com.larrysuarez.sirca.domain.model.GastoActividad
 import com.larrysuarez.sirca.domain.model.ResumenActividad
+import com.larrysuarez.sirca.domain.model.GrupoTurno
+import com.larrysuarez.sirca.domain.model.ConfiguracionRotacion
 import com.larrysuarez.sirca.domain.model.Prestamo
 import com.larrysuarez.sirca.domain.model.TransferenciaEfectivo
 import com.larrysuarez.sirca.domain.model.ArqueoCaja
@@ -124,6 +126,8 @@ class MainActivity : ComponentActivity() {
     private var puedeGestionarActividades by mutableStateOf(false)
     private var actividadesCaja by mutableStateOf<List<ActividadCaja>>(emptyList())
     private var resumenesActividad by mutableStateOf<List<ResumenActividad>>(emptyList())
+    private var gruposTurno by mutableStateOf<List<GrupoTurno>>(emptyList())
+    private var configuracionRotacion by mutableStateOf(ConfiguracionRotacion(0L, false))
     private var cargosActividad by mutableStateOf<List<CargoActividad>>(emptyList())
     private var pagosActividad by mutableStateOf<List<PagoActividad>>(emptyList())
     private var gastosActividad by mutableStateOf<List<GastoActividad>>(emptyList())
@@ -281,6 +285,8 @@ class MainActivity : ComponentActivity() {
                             puedeGestionarActividades = puedeGestionarActividades,
                             actividades = actividadesCaja,
                             resumenesActividad = resumenesActividad,
+                            gruposTurno = gruposTurno,
+                            configuracionRotacion = configuracionRotacion,
                             cargosActividad = cargosActividad,
                             pagosActividad = pagosActividad,
                             gastosActividad = gastosActividad,
@@ -295,6 +301,9 @@ class MainActivity : ComponentActivity() {
                             onRegistrarGastoActividad = ::registrarGastoActividad,
                             onExportarReporteActividades = ::exportarReporteActividades,
                             onCrearActividad = ::crearActividad,
+                            onCrearGrupoTurno = ::crearGrupoTurno,
+                            onMoverGrupoTurno = ::moverGrupoTurno,
+                            onConfigurarRotacion = ::configurarRotacion,
                             puedeRespaldarDatos = puedeRespaldarDatos,
                             procesandoRespaldo = procesandoRespaldo,
                             mensajeRespaldo = mensajeRespaldo,
@@ -465,6 +474,8 @@ class MainActivity : ComponentActivity() {
         puedeGestionarActividades = false
         actividadesCaja = emptyList()
         resumenesActividad = emptyList()
+        gruposTurno = emptyList()
+        configuracionRotacion = ConfiguracionRotacion(0L, false)
         cargosActividad = emptyList()
         pagosActividad = emptyList()
         gastosActividad = emptyList()
@@ -614,6 +625,8 @@ class MainActivity : ComponentActivity() {
         puedeGestionarActividades = false
         actividadesCaja = emptyList()
         resumenesActividad = emptyList()
+        gruposTurno = emptyList()
+        configuracionRotacion = ConfiguracionRotacion(0L, false)
         cargosActividad = emptyList()
         pagosActividad = emptyList()
         gastosActividad = emptyList()
@@ -691,6 +704,8 @@ class MainActivity : ComponentActivity() {
             var puedeActividades = false
             var actividades = emptyList<ActividadCaja>()
             var resumenes = emptyList<ResumenActividad>()
+            var grupos = emptyList<GrupoTurno>()
+            var configRotacion = ConfiguracionRotacion(0L, false)
             var errorActividadesLocal = false
             var puedeRespaldar = false
             var miembrosCaja = emptyList<Socio>()
@@ -774,6 +789,8 @@ class MainActivity : ComponentActivity() {
                 try {
                     resumenes = aplicacion.repositorioActividades.listarResumenPorCaja(caja)
                     actividades = resumenes.map { it.actividad }
+                    grupos = aplicacion.repositorioGrupos.listar(caja)
+                    configRotacion = aplicacion.repositorioGrupos.obtenerConfiguracion(caja)
                 } catch (exception: RuntimeException) {
                     errorActividadesLocal = true
                     errores.add("No se pudieron cargar las actividades.")
@@ -886,6 +903,8 @@ class MainActivity : ComponentActivity() {
                     puedeGestionarActividades = puedeActividades
                     actividadesCaja = actividades
                     resumenesActividad = resumenes
+                    gruposTurno = grupos
+                    configuracionRotacion = configRotacion
                     cargandoActividades = false
                     if (errorActividadesLocal && !procesandoActividad) {
                         mensajeActividad = "No se pudieron cargar las actividades."
@@ -1406,7 +1425,8 @@ class MainActivity : ComponentActivity() {
         tipo: ActividadCaja.Tipo,
         descripcion: String,
         fechaMillis: Long,
-        grupo: String
+        grupo: String,
+        asignacionGrupo: ActividadCaja.AsignacionGrupo
     ) {
         if (!puedeGestionarActividades || procesandoActividad) return
         val caja = nombreCaja ?: return
@@ -1417,8 +1437,12 @@ class MainActivity : ComponentActivity() {
         lifecycleScope.launch {
             val fallo = try {
                 withContext(Dispatchers.IO) {
+                    val grupoAsignado = if (asignacionGrupo == ActividadCaja.AsignacionGrupo.ROTACION) {
+                        aplicacion.repositorioGrupos.sugerir(caja, fechaMillis)?.nombre
+                            ?: throw IllegalStateException("No hay un grupo configurado para ese turno")
+                    } else grupo
                     aplicacion.repositorioActividades.crear(
-                        caja, nombre, tipo, descripcion, fechaMillis, grupo,
+                        caja, nombre, tipo, descripcion, fechaMillis, grupoAsignado, asignacionGrupo,
                         socioId, System.currentTimeMillis()
                     )
                 }
@@ -1436,6 +1460,55 @@ class MainActivity : ComponentActivity() {
                 errorActividad = false
             } else {
                 mensajeActividad = fallo.message ?: "No se pudo crear la actividad."
+                errorActividad = true
+            }
+        }
+    }
+
+    private fun crearGrupoTurno(nombre: String, socioIds: List<String>) {
+        val caja = nombreCaja ?: return
+        ejecutarCambioGrupo("Grupo creado.") {
+            aplicacion.repositorioGrupos.crear(caja, nombre, socioIds)
+        }
+    }
+
+    private fun moverGrupoTurno(grupoId: String, desplazamiento: Int) {
+        val caja = nombreCaja ?: return
+        ejecutarCambioGrupo("Orden de grupos actualizado.") {
+            aplicacion.repositorioGrupos.mover(caja, grupoId, desplazamiento)
+        }
+    }
+
+    private fun configurarRotacion(mesInicioMillis: Long, activa: Boolean) {
+        val caja = nombreCaja ?: return
+        ejecutarCambioGrupo(if (activa) "Rotación automática activada." else "Rotación automática pausada.") {
+            aplicacion.repositorioGrupos.configurarRotacion(caja, mesInicioMillis, activa)
+        }
+    }
+
+    private fun ejecutarCambioGrupo(mensajeExito: String, accion: () -> Unit) {
+        if (!puedeGestionarActividades || procesandoActividad) return
+        val caja = nombreCaja ?: return
+        procesandoActividad = true
+        mensajeActividad = null
+        errorActividad = false
+        lifecycleScope.launch {
+            val fallo = try {
+                withContext(Dispatchers.IO) { accion() }
+                null
+            } catch (exception: Exception) { exception }
+            procesandoActividad = false
+            if (fallo == null) {
+                val resultado = withContext(Dispatchers.IO) {
+                    aplicacion.repositorioGrupos.listar(caja) to
+                        aplicacion.repositorioGrupos.obtenerConfiguracion(caja)
+                }
+                gruposTurno = resultado.first
+                configuracionRotacion = resultado.second
+                mensajeActividad = mensajeExito
+                errorActividad = false
+            } else {
+                mensajeActividad = fallo.message ?: "No se pudo actualizar el turno de grupos."
                 errorActividad = true
             }
         }

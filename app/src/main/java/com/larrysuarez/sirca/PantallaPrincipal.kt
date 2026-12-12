@@ -43,6 +43,8 @@ import com.larrysuarez.sirca.domain.model.CargoActividad
 import com.larrysuarez.sirca.domain.model.PagoActividad
 import com.larrysuarez.sirca.domain.model.GastoActividad
 import com.larrysuarez.sirca.domain.model.ResumenActividad
+import com.larrysuarez.sirca.domain.model.GrupoTurno
+import com.larrysuarez.sirca.domain.model.ConfiguracionRotacion
 import com.larrysuarez.sirca.domain.model.EstadoPrestamo
 import com.larrysuarez.sirca.domain.model.Prestamo
 import com.larrysuarez.sirca.domain.model.VotoAprobacionPrestamo
@@ -156,6 +158,8 @@ fun PantallaPrincipal(
     puedeGestionarActividades: Boolean,
     actividades: List<ActividadCaja>,
     resumenesActividad: List<ResumenActividad>,
+    gruposTurno: List<GrupoTurno>,
+    configuracionRotacion: ConfiguracionRotacion,
     cargosActividad: List<CargoActividad>,
     pagosActividad: List<PagoActividad>,
     gastosActividad: List<GastoActividad>,
@@ -169,7 +173,10 @@ fun PantallaPrincipal(
     onRegistrarPagoActividad: (String, String, String, String) -> Unit,
     onRegistrarGastoActividad: (String, String, String, String, Long) -> Unit,
     onExportarReporteActividades: (List<ResumenActividad>) -> Unit,
-    onCrearActividad: (String, ActividadCaja.Tipo, String, Long, String) -> Unit,
+    onCrearActividad: (String, ActividadCaja.Tipo, String, Long, String, ActividadCaja.AsignacionGrupo) -> Unit,
+    onCrearGrupoTurno: (String, List<String>) -> Unit,
+    onMoverGrupoTurno: (String, Int) -> Unit,
+    onConfigurarRotacion: (Long, Boolean) -> Unit,
     puedeRespaldarDatos: Boolean,
     procesandoRespaldo: Boolean,
     mensajeRespaldo: String?,
@@ -535,6 +542,8 @@ fun PantallaPrincipal(
                 PantallaActividades(
                     actividades = actividades,
                     resumenes = resumenesActividad,
+                    grupos = gruposTurno,
+                    configuracionRotacion = configuracionRotacion,
                     socios = sociosCaja,
                     cargos = cargosActividad,
                     pagos = pagosActividad,
@@ -549,6 +558,9 @@ fun PantallaPrincipal(
                     onRegistrarPago = onRegistrarPagoActividad,
                     onRegistrarGasto = onRegistrarGastoActividad,
                     onCrear = onCrearActividad,
+                    onCrearGrupo = onCrearGrupoTurno,
+                    onMoverGrupo = onMoverGrupoTurno,
+                    onConfigurarRotacion = onConfigurarRotacion,
                     onExportarReporte = onExportarReporteActividades
                 )
             }

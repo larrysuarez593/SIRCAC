@@ -32,11 +32,24 @@ public final class RepositorioActividadesRoom {
     public ActividadCaja crear(String caja, String nombre, ActividadCaja.Tipo tipo,
                                String descripcion, long fechaMillis, String grupo,
                                String creadoPor, long ahoraMillis) {
+        return crear(caja, nombre, tipo, descripcion, fechaMillis, grupo,
+                ActividadCaja.AsignacionGrupo.MANUAL, creadoPor, ahoraMillis);
+    }
+
+    public ActividadCaja crear(String caja, String nombre, ActividadCaja.Tipo tipo,
+                               String descripcion, long fechaMillis, String grupo,
+                               ActividadCaja.AsignacionGrupo asignacionGrupo,
+                               String creadoPor, long ahoraMillis) {
+        ActividadCaja.AsignacionGrupo modo = requerido(asignacionGrupo, "asignacionGrupo");
+        String nombreGrupo = grupo == null ? "" : grupo.trim();
+        if (modo == ActividadCaja.AsignacionGrupo.ROTACION && nombreGrupo.isEmpty()) {
+            throw new IllegalArgumentException("La rotación no tiene un grupo asignado para ese mes");
+        }
         ActividadCaja actividad = new ActividadCaja(
                 UUID.randomUUID().toString(), requerido(caja, "caja"),
                 requerido(nombre, "nombre"), requerido(tipo, "tipo"),
                 descripcion == null ? "" : descripcion.trim(), fechaMillis,
-                grupo == null ? "" : grupo.trim(), ActividadCaja.AsignacionGrupo.MANUAL,
+                nombreGrupo, modo,
                 ActividadCaja.Estado.ABIERTA, requerido(creadoPor, "creadoPor"), ahoraMillis);
         ActividadCajaEntity fila = new ActividadCajaEntity();
         fila.id = actividad.getId();
@@ -240,6 +253,13 @@ public final class RepositorioActividadesRoom {
     }
 
     private static ActividadCaja.Tipo requerido(ActividadCaja.Tipo valor, String campo) {
+        if (valor == null) throw new IllegalArgumentException(campo + " es obligatorio");
+        return valor;
+    }
+
+    private static ActividadCaja.AsignacionGrupo requerido(
+            ActividadCaja.AsignacionGrupo valor, String campo
+    ) {
         if (valor == null) throw new IllegalArgumentException(campo + " es obligatorio");
         return valor;
     }

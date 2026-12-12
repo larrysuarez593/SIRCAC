@@ -21,8 +21,9 @@ import java.util.Arrays;
         entities = {SocioEntity.class, PrestamoEntity.class, VotoAprobacionEntity.class,
                 MovimientoCajaEntity.class, TransferenciaEfectivoEntity.class, AperturaCustodiaEntity.class,
                 ArqueoCajaEntity.class, AporteEntity.class, ActividadCajaEntity.class,
-                CargoActividadEntity.class, PagoActividadEntity.class, GastoActividadEntity.class},
-        version = 10,
+                CargoActividadEntity.class, PagoActividadEntity.class, GastoActividadEntity.class,
+                GrupoTurnoEntity.class, IntegranteGrupoEntity.class, ConfiguracionRotacionEntity.class},
+        version = 11,
         exportSchema = true
 )
 public abstract class AppDatabase extends RoomDatabase {
@@ -54,6 +55,9 @@ public abstract class AppDatabase extends RoomDatabase {
     public abstract CargoActividadDao cargoActividadDao();
     public abstract PagoActividadDao pagoActividadDao();
     public abstract GastoActividadDao gastoActividadDao();
+    public abstract GrupoTurnoDao grupoTurnoDao();
+    public abstract IntegranteGrupoDao integranteGrupoDao();
+    public abstract ConfiguracionRotacionDao configuracionRotacionDao();
 
     /** Añade préstamos sin alterar los perfiles existentes en la base de versión 1. */
     private static final Migration MIGRACION_1_2 = new Migration(1, 2) {
@@ -298,6 +302,36 @@ public abstract class AppDatabase extends RoomDatabase {
         }
     };
 
+    /** Añade grupos de turno, integrantes y configuración de rotación mensual. */
+    private static final Migration MIGRACION_10_11 = new Migration(10, 11) {
+        @Override public void migrate(SupportSQLiteDatabase db) {
+            db.execSQL("CREATE TABLE IF NOT EXISTS `grupos_turno` ("
+                    + "`id` TEXT NOT NULL, `nombreCaja` TEXT NOT NULL COLLATE NOCASE, "
+                    + "`nombre` TEXT NOT NULL, `ordenRotacion` INTEGER NOT NULL, "
+                    + "`activo` INTEGER NOT NULL, PRIMARY KEY(`id`))");
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_grupos_turno_nombreCaja` "
+                    + "ON `grupos_turno` (`nombreCaja`)");
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_grupos_turno_ordenRotacion` "
+                    + "ON `grupos_turno` (`ordenRotacion`)");
+            db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_grupos_turno_nombreCaja_nombre` "
+                    + "ON `grupos_turno` (`nombreCaja`, `nombre`)");
+            db.execSQL("CREATE TABLE IF NOT EXISTS `integrantes_grupo` ("
+                    + "`id` TEXT NOT NULL, `grupoId` TEXT NOT NULL, `socioId` TEXT NOT NULL, "
+                    + "PRIMARY KEY(`id`), FOREIGN KEY(`grupoId`) REFERENCES `grupos_turno`(`id`) "
+                    + "ON UPDATE NO ACTION ON DELETE CASCADE, FOREIGN KEY(`socioId`) REFERENCES `socios`(`id`) "
+                    + "ON UPDATE NO ACTION ON DELETE RESTRICT)");
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_integrantes_grupo_grupoId` "
+                    + "ON `integrantes_grupo` (`grupoId`)");
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_integrantes_grupo_socioId` "
+                    + "ON `integrantes_grupo` (`socioId`)");
+            db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_integrantes_grupo_grupoId_socioId` "
+                    + "ON `integrantes_grupo` (`grupoId`, `socioId`)");
+            db.execSQL("CREATE TABLE IF NOT EXISTS `configuracion_rotacion` ("
+                    + "`nombreCaja` TEXT NOT NULL COLLATE NOCASE, `mesInicioMillis` INTEGER NOT NULL, "
+                    + "`activa` INTEGER NOT NULL, PRIMARY KEY(`nombreCaja`))");
+        }
+    };
+
     private static boolean tieneColumna(
             SupportSQLiteDatabase db, String tabla, String columna
     ) {
@@ -344,6 +378,7 @@ public abstract class AppDatabase extends RoomDatabase {
                         .addMigrations(MIGRACION_7_8)
                         .addMigrations(MIGRACION_8_9)
                         .addMigrations(MIGRACION_9_10)
+                        .addMigrations(MIGRACION_10_11)
                         .build();
             }
             return instancia;
@@ -357,7 +392,7 @@ public abstract class AppDatabase extends RoomDatabase {
                 .openHelperFactory(new SupportOpenHelperFactory(clave))
                 .addMigrations(MIGRACION_1_2, MIGRACION_2_3, MIGRACION_3_4,
                         MIGRACION_4_5, MIGRACION_5_6, MIGRACION_6_7, MIGRACION_7_8,
-                        MIGRACION_8_9, MIGRACION_9_10)
+                        MIGRACION_8_9, MIGRACION_9_10, MIGRACION_10_11)
                 .build();
     }
 

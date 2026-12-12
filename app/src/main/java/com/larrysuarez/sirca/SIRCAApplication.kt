@@ -9,6 +9,7 @@ import com.larrysuarez.sirca.data.local.RepositorioCustodiaEfectivoRoom
 import com.larrysuarez.sirca.data.local.RepositorioArqueosCajaRoom
 import com.larrysuarez.sirca.data.local.RepositorioAportesRoom
 import com.larrysuarez.sirca.data.local.RepositorioActividadesRoom
+import com.larrysuarez.sirca.data.local.RepositorioGruposRoom
 import com.larrysuarez.sirca.data.security.AlmacenIntentosPinCifrado
 import com.larrysuarez.sirca.data.security.DatosCajaManager
 import com.larrysuarez.sirca.data.security.RepositorioCredencialesPinCifrado
@@ -86,6 +87,11 @@ class SIRCAApplication : Application() {
     /** Guarda las actividades sin mezclarlas con aportes ni movimientos de préstamos. */
     val repositorioActividades: RepositorioActividadesRoom by lazy {
         RepositorioActividadesRoom(baseDatos)
+    }
+
+    /** Catálogo de grupos, integrantes y turnos mensuales de la caja. */
+    val repositorioGrupos: RepositorioGruposRoom by lazy {
+        RepositorioGruposRoom(baseDatos)
     }
 
     val registrarAporteUseCase: RegistrarAporteUseCase by lazy {
