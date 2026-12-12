@@ -3,7 +3,7 @@ package com.larrysuarez.sirca.ui.navigation
 import android.os.SystemClock
 import androidx.lifecycle.lifecycleScope
 import com.larrysuarez.sirca.domain.model.ConfiguracionRotacion
-import com.larrysuarez.sirca.domain.model.RepositorioMovimientosCaja
+import com.larrysuarez.sirca.domain.repository.RepositorioMovimientosCaja
 import com.larrysuarez.sirca.core.util.Dinero
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch

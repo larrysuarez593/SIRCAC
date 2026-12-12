@@ -8,6 +8,8 @@ import static org.junit.Assert.assertTrue;
 import java.util.HashMap;
 import java.util.Map;
 
+import com.larrysuarez.sirca.domain.repository.AlmacenIntentosPin;
+
 import org.junit.Test;
 
 /** Pruebas del bloqueo progresivo y el aislamiento de intentos por socio. */

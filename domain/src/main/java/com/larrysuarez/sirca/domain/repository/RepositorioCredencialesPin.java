@@ -1,4 +1,4 @@
-package com.larrysuarez.sirca.domain.security;
+package com.larrysuarez.sirca.domain.repository;
 
 /**
  * Puerto para leer y guardar hashes de PIN sin exponer contraseñas en texto claro.

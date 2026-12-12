@@ -1,12 +1,16 @@
-package com.larrysuarez.sirca.domain.model;
+package com.larrysuarez.sirca.domain.usecase.socio;
 
+import com.larrysuarez.sirca.core.util.Dinero;
+import com.larrysuarez.sirca.domain.model.Socio;
+import com.larrysuarez.sirca.domain.repository.RepositorioCustodiaEfectivo;
+import com.larrysuarez.sirca.domain.repository.RepositorioSocios;
 import com.larrysuarez.sirca.domain.security.Cargo;
 import com.larrysuarez.sirca.domain.security.ConfigurarPinUseCase;
 import com.larrysuarez.sirca.domain.security.GestorSesion;
 import com.larrysuarez.sirca.domain.security.Permiso;
 import com.larrysuarez.sirca.domain.security.PoliticaDeAcceso;
 import com.larrysuarez.sirca.domain.security.SesionAutenticada;
-import com.larrysuarez.sirca.core.util.Dinero;
+
 import java.util.Arrays;
 import java.util.Objects;
 import java.util.UUID;

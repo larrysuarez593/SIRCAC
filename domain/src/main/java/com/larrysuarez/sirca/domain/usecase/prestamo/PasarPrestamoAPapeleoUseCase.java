@@ -1,5 +1,10 @@
-package com.larrysuarez.sirca.domain.model;
+package com.larrysuarez.sirca.domain.usecase.prestamo;
 
+import com.larrysuarez.sirca.domain.model.Prestamo;
+import com.larrysuarez.sirca.domain.model.Socio;
+import com.larrysuarez.sirca.domain.model.TransicionesPrestamo;
+import com.larrysuarez.sirca.domain.repository.RepositorioPrestamos;
+import com.larrysuarez.sirca.domain.repository.RepositorioSocios;
 import com.larrysuarez.sirca.domain.security.GestorSesion;
 import com.larrysuarez.sirca.domain.security.Permiso;
 import com.larrysuarez.sirca.domain.security.SesionAutenticada;
@@ -25,14 +30,7 @@ public final class PasarPrestamoAPapeleoUseCase {
         this.gestorSesion = Objects.requireNonNull(gestorSesion, "gestorSesion no puede ser null");
     }
 
-    /**
-     * Cambia APROBADO a EN_PAPELEO solo para un directivo activo autorizado
-     * en la misma caja. Las consultas y escrituras deben ejecutarse fuera del hilo UI.
-     *
-     * @param prestamoId identificador del préstamo aprobado
-     * @param ahoraMonotonoMillis instante usado para validar la sesión
-     * @return préstamo persistido en estado EN_PAPELEO
-     */
+    /** Cambia APROBADO a EN_PAPELEO solo para un directivo activo autorizado en la misma caja. */
     public synchronized Prestamo ejecutar(String prestamoId, long ahoraMonotonoMillis) {
         if (prestamoId == null || prestamoId.trim().isEmpty()) {
             throw new IllegalArgumentException("El identificador del préstamo no puede estar vacío");

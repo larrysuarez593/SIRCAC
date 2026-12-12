@@ -1,6 +1,8 @@
-package com.larrysuarez.sirca.domain.model;
+package com.larrysuarez.sirca.domain.repository;
 
 import com.larrysuarez.sirca.core.util.Dinero;
+import com.larrysuarez.sirca.domain.model.MovimientoCaja;
+import com.larrysuarez.sirca.domain.model.Prestamo;
 
 import java.util.List;
 import java.util.Optional;

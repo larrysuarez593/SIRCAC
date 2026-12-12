@@ -40,7 +40,7 @@ import com.larrysuarez.sirca.domain.model.TransferenciaEfectivo
 import com.larrysuarez.sirca.domain.model.ArqueoCaja
 import com.larrysuarez.sirca.domain.model.Socio
 import com.larrysuarez.sirca.domain.security.Cargo
-import com.larrysuarez.sirca.domain.model.RepositorioMovimientosCaja
+import com.larrysuarez.sirca.domain.repository.RepositorioMovimientosCaja
 import com.larrysuarez.sirca.domain.security.Permiso
 import com.larrysuarez.sirca.domain.security.PoliticaDeAcceso
 import com.larrysuarez.sirca.data.local.RespaldoDatosManager

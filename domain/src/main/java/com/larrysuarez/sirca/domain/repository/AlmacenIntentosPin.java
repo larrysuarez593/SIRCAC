@@ -1,4 +1,6 @@
-package com.larrysuarez.sirca.domain.security;
+package com.larrysuarez.sirca.domain.repository;
+
+import com.larrysuarez.sirca.domain.security.EstadoIntentosPin;
 
 /**
  * Puerto de persistencia para los intentos de PIN, separado de Android y de la base de datos.

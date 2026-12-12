@@ -13,7 +13,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 
 import com.larrysuarez.sirca.data.security.ClaveSqlCipherCifrada;
-import com.larrysuarez.sirca.domain.model.RepositorioSocios;
+import com.larrysuarez.sirca.domain.repository.RepositorioSocios;
 import com.larrysuarez.sirca.domain.model.Socio;
 import com.larrysuarez.sirca.domain.security.Cargo;
 

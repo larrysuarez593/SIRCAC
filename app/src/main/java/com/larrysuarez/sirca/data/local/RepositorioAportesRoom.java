@@ -2,7 +2,7 @@ package com.larrysuarez.sirca.data.local;
 
 import com.larrysuarez.sirca.core.util.Dinero;
 import com.larrysuarez.sirca.domain.model.Aporte;
-import com.larrysuarez.sirca.domain.model.RepositorioAportes;
+import com.larrysuarez.sirca.domain.repository.RepositorioAportes;
 
 import java.util.ArrayList;
 import java.util.List;

@@ -1,7 +1,7 @@
 package com.larrysuarez.sirca.data.local;
 
 import com.larrysuarez.sirca.core.util.Dinero;
-import com.larrysuarez.sirca.domain.model.RepositorioCustodiaEfectivo;
+import com.larrysuarez.sirca.domain.repository.RepositorioCustodiaEfectivo;
 import com.larrysuarez.sirca.domain.model.TransferenciaEfectivo;
 
 import java.util.ArrayList;

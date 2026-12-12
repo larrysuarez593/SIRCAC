@@ -314,7 +314,7 @@ public final class Prestamo {
     }
 
     /** Añade un voto autenticado y mantiene solicitada la operación hasta el quórum. */
-    Prestamo conVoto(VotoAprobacionPrestamo voto) {
+    public Prestamo conVoto(VotoAprobacionPrestamo voto) {
         if (estado != EstadoPrestamo.SOLICITADO) {
             throw new IllegalStateException("Solo se puede votar una solicitud pendiente");
         }

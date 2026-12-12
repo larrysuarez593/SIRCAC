@@ -21,7 +21,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.larrysuarez.sirca.domain.model.Prestamo
-import com.larrysuarez.sirca.domain.model.RegistrarPagoPrestamoUseCase
+import com.larrysuarez.sirca.domain.usecase.prestamo.RegistrarPagoPrestamoUseCase
 import com.larrysuarez.sirca.core.util.Dinero
 import java.text.DateFormat
 import java.util.Calendar

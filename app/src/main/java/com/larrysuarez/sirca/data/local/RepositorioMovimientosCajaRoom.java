@@ -5,7 +5,7 @@ import androidx.room.InvalidationTracker;
 
 import com.larrysuarez.sirca.core.util.Dinero;
 import com.larrysuarez.sirca.domain.model.MovimientoCaja;
-import com.larrysuarez.sirca.domain.model.RepositorioMovimientosCaja;
+import com.larrysuarez.sirca.domain.repository.RepositorioMovimientosCaja;
 
 import java.util.ArrayList;
 import java.util.List;

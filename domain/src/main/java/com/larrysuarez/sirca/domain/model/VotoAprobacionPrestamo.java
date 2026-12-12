@@ -29,7 +29,7 @@ public final class VotoAprobacionPrestamo {
      * @param cargo cargo del miembro
      * @param montoPropuesto importe que propone aprobar
      */
-    VotoAprobacionPrestamo(
+    public VotoAprobacionPrestamo(
             String prestamoId,
             String miembroId,
             Cargo cargo,

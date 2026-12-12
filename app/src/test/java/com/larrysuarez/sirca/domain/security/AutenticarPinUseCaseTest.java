@@ -9,6 +9,9 @@ import java.security.SecureRandom;
 import java.util.HashMap;
 import java.util.Map;
 
+import com.larrysuarez.sirca.domain.repository.AlmacenIntentosPin;
+import com.larrysuarez.sirca.domain.repository.RepositorioCredencialesPin;
+
 import org.junit.Test;
 
 /** Pruebas de la integración entre hash de PIN y bloqueo de intentos. */

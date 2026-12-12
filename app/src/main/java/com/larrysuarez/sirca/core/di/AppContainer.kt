@@ -9,7 +9,12 @@ import com.larrysuarez.sirca.domain.finanzas.DevengoMora
 import com.larrysuarez.sirca.domain.finanzas.ImputadorPago
 import com.larrysuarez.sirca.domain.finanzas.ReglasCaja
 import com.larrysuarez.sirca.domain.model.*
+import com.larrysuarez.sirca.domain.repository.*
 import com.larrysuarez.sirca.domain.security.*
+import com.larrysuarez.sirca.domain.usecase.actividad.*
+import com.larrysuarez.sirca.domain.usecase.caja.*
+import com.larrysuarez.sirca.domain.usecase.prestamo.*
+import com.larrysuarez.sirca.domain.usecase.socio.*
 
 /** Composition root Android: crea una instancia compartida de cada adaptador y UseCase. */
 class AppContainer(private val context: Context) {

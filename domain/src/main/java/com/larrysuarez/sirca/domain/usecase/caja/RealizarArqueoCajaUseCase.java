@@ -1,8 +1,13 @@
-package com.larrysuarez.sirca.domain.model;
+package com.larrysuarez.sirca.domain.usecase.caja;
 
 import com.larrysuarez.sirca.core.util.Dinero;
+import com.larrysuarez.sirca.domain.model.ArqueoCaja;
+import com.larrysuarez.sirca.domain.model.Socio;
+import com.larrysuarez.sirca.domain.repository.RepositorioArqueosCaja;
+import com.larrysuarez.sirca.domain.repository.RepositorioSocios;
 import com.larrysuarez.sirca.domain.security.GestorSesion;
 import com.larrysuarez.sirca.domain.security.Permiso;
+
 import java.util.Objects;
 
 /** Autoriza y persiste el conteo físico frente a la liquidez calculada de la caja. */

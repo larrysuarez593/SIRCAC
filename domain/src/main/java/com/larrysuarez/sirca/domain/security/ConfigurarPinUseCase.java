@@ -1,5 +1,7 @@
 package com.larrysuarez.sirca.domain.security;
 
+import com.larrysuarez.sirca.domain.repository.RepositorioCredencialesPin;
+
 import java.util.Arrays;
 import java.util.Objects;
 

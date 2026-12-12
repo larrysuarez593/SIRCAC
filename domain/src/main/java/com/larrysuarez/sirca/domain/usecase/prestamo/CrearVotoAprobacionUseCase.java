@@ -1,11 +1,14 @@
-package com.larrysuarez.sirca.domain.model;
+package com.larrysuarez.sirca.domain.usecase.prestamo;
 
 import com.larrysuarez.sirca.core.util.Dinero;
+import com.larrysuarez.sirca.domain.model.EstadoPrestamo;
+import com.larrysuarez.sirca.domain.model.Prestamo;
+import com.larrysuarez.sirca.domain.model.VotoAprobacionPrestamo;
+import com.larrysuarez.sirca.domain.repository.RepositorioCargosSocio;
 import com.larrysuarez.sirca.domain.security.Cargo;
 import com.larrysuarez.sirca.domain.security.GestorSesion;
 import com.larrysuarez.sirca.domain.security.Permiso;
 import com.larrysuarez.sirca.domain.security.PoliticaDeAcceso;
-import com.larrysuarez.sirca.domain.security.RepositorioCargosSocio;
 import com.larrysuarez.sirca.domain.security.SesionAutenticada;
 
 import java.util.Objects;
@@ -32,11 +35,6 @@ public final class CrearVotoAprobacionUseCase {
     /**
      * Crea un voto solo si la sesión pertenece a un miembro activo del comité de crédito.
      * La consulta local debe ejecutarse fuera del hilo principal.
-     *
-     * @param prestamo solicitud que recibirá el voto
-     * @param montoPropuesto importe propuesto para aprobación
-     * @param ahoraMonotonoMillis instante de Android SystemClock.elapsedRealtime()
-     * @return voto asociado al préstamo, al socio autenticado y a su cargo actual
      */
     public VotoAprobacionPrestamo ejecutar(
             Prestamo prestamo,

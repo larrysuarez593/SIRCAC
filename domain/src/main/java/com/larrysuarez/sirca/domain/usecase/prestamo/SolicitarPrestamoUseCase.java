@@ -1,6 +1,10 @@
-package com.larrysuarez.sirca.domain.model;
+package com.larrysuarez.sirca.domain.usecase.prestamo;
 
 import com.larrysuarez.sirca.core.util.Dinero;
+import com.larrysuarez.sirca.domain.model.Prestamo;
+import com.larrysuarez.sirca.domain.model.Socio;
+import com.larrysuarez.sirca.domain.repository.RepositorioPrestamos;
+import com.larrysuarez.sirca.domain.repository.RepositorioSocios;
 import com.larrysuarez.sirca.domain.security.GestorSesion;
 import com.larrysuarez.sirca.domain.security.Permiso;
 import com.larrysuarez.sirca.domain.security.SesionAutenticada;
@@ -30,13 +34,6 @@ public final class SolicitarPrestamoUseCase {
     /**
      * Registra una solicitud si el operador tiene permiso y el titular está activo
      * en la misma caja. Las consultas y la escritura deben ejecutarse fuera del hilo UI.
-     *
-     * @param titularId socio a cuyo nombre se solicita el préstamo
-     * @param montoSolicitado principal solicitado
-     * @param plazoMeses cantidad de cuotas mensuales
-     * @param ahoraEpochMillis fecha de negocio para registrar la solicitud
-     * @param ahoraMonotonoMillis instante usado para validar la vigencia de sesión
-     * @return solicitud persistida
      */
     public Prestamo ejecutar(
             String titularId,

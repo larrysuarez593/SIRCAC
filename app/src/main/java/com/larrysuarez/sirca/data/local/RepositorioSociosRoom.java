@@ -2,7 +2,7 @@ package com.larrysuarez.sirca.data.local;
 
 import android.database.sqlite.SQLiteConstraintException;
 
-import com.larrysuarez.sirca.domain.model.RepositorioSocios;
+import com.larrysuarez.sirca.domain.repository.RepositorioSocios;
 import com.larrysuarez.sirca.domain.model.Socio;
 import com.larrysuarez.sirca.domain.security.Cargo;
 

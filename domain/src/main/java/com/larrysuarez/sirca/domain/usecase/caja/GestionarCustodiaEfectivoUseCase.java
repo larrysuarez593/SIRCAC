@@ -1,6 +1,10 @@
-package com.larrysuarez.sirca.domain.model;
+package com.larrysuarez.sirca.domain.usecase.caja;
 
 import com.larrysuarez.sirca.core.util.Dinero;
+import com.larrysuarez.sirca.domain.model.Socio;
+import com.larrysuarez.sirca.domain.model.TransferenciaEfectivo;
+import com.larrysuarez.sirca.domain.repository.RepositorioCustodiaEfectivo;
+import com.larrysuarez.sirca.domain.repository.RepositorioSocios;
 import com.larrysuarez.sirca.domain.security.GestorSesion;
 import com.larrysuarez.sirca.domain.security.Permiso;
 import com.larrysuarez.sirca.domain.security.SesionAutenticada;

@@ -6,7 +6,7 @@ import com.larrysuarez.sirca.core.util.Dinero;
 import com.larrysuarez.sirca.domain.model.EstadoPrestamo;
 import com.larrysuarez.sirca.domain.model.MovimientoCaja;
 import com.larrysuarez.sirca.domain.model.Prestamo;
-import com.larrysuarez.sirca.domain.model.RepositorioPrestamos;
+import com.larrysuarez.sirca.domain.repository.RepositorioPrestamos;
 import com.larrysuarez.sirca.domain.model.VotoAprobacionPrestamo;
 
 import java.util.ArrayList;

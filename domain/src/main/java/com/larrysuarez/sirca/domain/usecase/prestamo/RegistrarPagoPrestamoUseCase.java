@@ -1,11 +1,16 @@
-package com.larrysuarez.sirca.domain.model;
+package com.larrysuarez.sirca.domain.usecase.prestamo;
 
 import com.larrysuarez.sirca.core.util.Dinero;
 import com.larrysuarez.sirca.domain.finanzas.DevengoMora;
 import com.larrysuarez.sirca.domain.finanzas.ImputadorPago;
 import com.larrysuarez.sirca.domain.finanzas.ResultadoPago;
-import com.larrysuarez.sirca.domain.security.GestorSesion;
+import com.larrysuarez.sirca.domain.model.MovimientoCaja;
+import com.larrysuarez.sirca.domain.model.Prestamo;
+import com.larrysuarez.sirca.domain.model.Socio;
+import com.larrysuarez.sirca.domain.repository.RepositorioPrestamos;
+import com.larrysuarez.sirca.domain.repository.RepositorioSocios;
 import com.larrysuarez.sirca.domain.security.AutenticarPinUseCase;
+import com.larrysuarez.sirca.domain.security.GestorSesion;
 import com.larrysuarez.sirca.domain.security.Permiso;
 import com.larrysuarez.sirca.domain.security.ResultadoAutenticacionPin;
 import com.larrysuarez.sirca.domain.security.SesionAutenticada;

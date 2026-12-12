@@ -1,5 +1,11 @@
-package com.larrysuarez.sirca.domain.model;
+package com.larrysuarez.sirca.domain.usecase.prestamo;
 
+import com.larrysuarez.sirca.domain.model.MovimientoCaja;
+import com.larrysuarez.sirca.domain.model.Prestamo;
+import com.larrysuarez.sirca.domain.model.Socio;
+import com.larrysuarez.sirca.domain.model.TransicionesPrestamo;
+import com.larrysuarez.sirca.domain.repository.RepositorioPrestamos;
+import com.larrysuarez.sirca.domain.repository.RepositorioSocios;
 import com.larrysuarez.sirca.domain.security.GestorSesion;
 import com.larrysuarez.sirca.domain.security.Permiso;
 import com.larrysuarez.sirca.domain.security.SesionAutenticada;
@@ -24,10 +30,7 @@ public final class DesembolsarPrestamoUseCase {
         this.gestorSesion = Objects.requireNonNull(gestorSesion, "gestorSesion no puede ser null");
     }
 
-    /**
-     * Cambia EN_PAPELEO a DESEMBOLSADO y registra el egreso en la misma transacción.
-     * Las consultas y escrituras deben ejecutarse fuera del hilo UI.
-     */
+    /** Cambia EN_PAPELEO a DESEMBOLSADO y registra el egreso en la misma transacción. */
     public synchronized Prestamo ejecutar(
             String prestamoId,
             long primerVencimientoMillis,

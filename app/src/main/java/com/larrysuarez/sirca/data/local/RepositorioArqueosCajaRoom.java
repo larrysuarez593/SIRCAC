@@ -1,7 +1,7 @@
 package com.larrysuarez.sirca.data.local;
 
 import com.larrysuarez.sirca.domain.model.ArqueoCaja;
-import com.larrysuarez.sirca.domain.model.RepositorioArqueosCaja;
+import com.larrysuarez.sirca.domain.repository.RepositorioArqueosCaja;
 import com.larrysuarez.sirca.core.util.Dinero;
 import java.util.ArrayList;
 import java.util.List;

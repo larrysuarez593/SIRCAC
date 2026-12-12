@@ -1,4 +1,6 @@
-package com.larrysuarez.sirca.domain.security;
+package com.larrysuarez.sirca.domain.repository;
+
+import com.larrysuarez.sirca.domain.security.Cargo;
 
 import java.util.Optional;
 

@@ -3,7 +3,7 @@ package com.larrysuarez.sirca.data.security;
 import android.content.Context;
 
 import com.larrysuarez.sirca.domain.model.DatosCaja;
-import com.larrysuarez.sirca.domain.model.RepositorioDatosCaja;
+import com.larrysuarez.sirca.domain.repository.RepositorioDatosCaja;
 
 import org.json.JSONException;
 import org.json.JSONObject;

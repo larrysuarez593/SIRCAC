@@ -2,7 +2,7 @@ package com.larrysuarez.sirca.data.security;
 
 import android.content.Context;
 
-import com.larrysuarez.sirca.domain.security.AlmacenIntentosPin;
+import com.larrysuarez.sirca.domain.repository.AlmacenIntentosPin;
 import com.larrysuarez.sirca.domain.security.EstadoIntentosPin;
 
 /** Guarda los intentos de PIN cifrados con Android Keystore. */

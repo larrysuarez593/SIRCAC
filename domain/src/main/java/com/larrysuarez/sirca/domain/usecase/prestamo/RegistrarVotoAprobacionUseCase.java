@@ -1,6 +1,12 @@
-package com.larrysuarez.sirca.domain.model;
+package com.larrysuarez.sirca.domain.usecase.prestamo;
 
 import com.larrysuarez.sirca.core.util.Dinero;
+import com.larrysuarez.sirca.domain.model.Prestamo;
+import com.larrysuarez.sirca.domain.model.Socio;
+import com.larrysuarez.sirca.domain.model.TransicionesPrestamo;
+import com.larrysuarez.sirca.domain.model.VotoAprobacionPrestamo;
+import com.larrysuarez.sirca.domain.repository.RepositorioPrestamos;
+import com.larrysuarez.sirca.domain.repository.RepositorioSocios;
 import com.larrysuarez.sirca.domain.security.GestorSesion;
 import com.larrysuarez.sirca.domain.security.PoliticaDeAcceso;
 import com.larrysuarez.sirca.domain.security.SesionAutenticada;
@@ -32,12 +38,6 @@ public final class RegistrarVotoAprobacionUseCase {
     /**
      * Guarda el voto autenticado. El primer voto queda pendiente; el segundo o posterior
      * dentro del quórum cambia la solicitud a APROBADO en la misma escritura.
-     * Las consultas y escrituras deben ejecutarse fuera del hilo UI.
-     *
-     * @param prestamoId identificador de la solicitud pendiente
-     * @param montoPropuesto monto que propone aprobar este miembro
-     * @param ahoraMonotonoMillis instante usado para validar la sesión
-     * @return solicitud guardada, pendiente o aprobada según el quórum
      */
     public synchronized Prestamo ejecutar(
             String prestamoId,

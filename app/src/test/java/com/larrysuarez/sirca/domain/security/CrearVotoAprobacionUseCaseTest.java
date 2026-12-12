@@ -4,10 +4,11 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertThrows;
 
 import com.larrysuarez.sirca.core.util.Dinero;
-import com.larrysuarez.sirca.domain.model.CrearVotoAprobacionUseCase;
+import com.larrysuarez.sirca.domain.usecase.prestamo.CrearVotoAprobacionUseCase;
 import com.larrysuarez.sirca.domain.model.EstadoPrestamo;
 import com.larrysuarez.sirca.domain.model.Prestamo;
 import com.larrysuarez.sirca.domain.model.VotoAprobacionPrestamo;
+import com.larrysuarez.sirca.domain.repository.RepositorioCargosSocio;
 
 import java.util.HashMap;
 import java.util.Map;

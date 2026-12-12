@@ -1,5 +1,7 @@
 package com.larrysuarez.sirca.domain.security;
 
+import com.larrysuarez.sirca.domain.repository.AlmacenIntentosPin;
+
 import java.util.Objects;
 
 /**

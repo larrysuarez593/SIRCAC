@@ -1,10 +1,10 @@
-package com.larrysuarez.sirca.domain.model;
+package com.larrysuarez.sirca.domain.repository;
 
+import com.larrysuarez.sirca.domain.model.Socio;
 import com.larrysuarez.sirca.domain.security.Cargo;
-import com.larrysuarez.sirca.domain.security.RepositorioCargosSocio;
 
-import java.util.Optional;
 import java.util.List;
+import java.util.Optional;
 
 /** Puerto de dominio para el catálogo de socios y sus cargos actuales. */
 public interface RepositorioSocios extends RepositorioCargosSocio {

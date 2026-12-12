@@ -3,7 +3,7 @@ package com.larrysuarez.sirca.data.security;
 import android.content.Context;
 
 import com.larrysuarez.sirca.domain.security.HashPin;
-import com.larrysuarez.sirca.domain.security.RepositorioCredencialesPin;
+import com.larrysuarez.sirca.domain.repository.RepositorioCredencialesPin;
 
 import java.util.Map;
 

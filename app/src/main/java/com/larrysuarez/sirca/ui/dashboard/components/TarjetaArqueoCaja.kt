@@ -19,6 +19,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.larrysuarez.sirca.domain.model.ArqueoCaja
 import java.text.DateFormat
 import java.util.Date
 
