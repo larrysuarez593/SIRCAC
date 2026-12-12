@@ -1,0 +1,108 @@
+package com.larrysuarez.sirca.ui.dashboard
+
+import com.larrysuarez.sirca.ui.dashboard.components.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.unit.dp
+import com.larrysuarez.sirca.domain.model.Prestamo
+import com.larrysuarez.sirca.domain.model.RegistrarPagoPrestamoUseCase
+import com.larrysuarez.sirca.core.util.Dinero
+import java.text.DateFormat
+import java.util.Calendar
+import java.util.Date
+
+internal fun TarjetaPagoPrestamo(
+    prestamo: Prestamo,
+    nombreSocio: String,
+    cargando: Boolean,
+    yaEstaCargando: Boolean,
+    onRegistrarPago: (String, String, String) -> Unit
+) {
+    var monto by remember(prestamo.id, prestamo.saldoPendiente.toString()) {
+        mutableStateOf("")
+    }
+    var pin by remember(prestamo.id, prestamo.saldoPendiente.toString()) {
+        mutableStateOf("")
+    }
+    val requierePin = try {
+        val cantidad = Dinero.de(monto.trim().replace(',', '.'))
+        cantidad.minimo(RegistrarPagoPrestamoUseCase.PIN_PAGO_MINIMO)
+            .equals(RegistrarPagoPrestamoUseCase.PIN_PAGO_MINIMO)
+    } catch (exception: IllegalArgumentException) {
+        false
+    }
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(nombreSocio, style = MaterialTheme.typography.titleSmall)
+            Text("Saldo de capital: L ${prestamo.saldoPendiente}")
+            val vencimiento = DateFormat.getDateInstance(DateFormat.MEDIUM)
+                .format(Date(prestamo.proximoVencimiento))
+            Text("Próximo vencimiento: $vencimiento")
+            OutlinedTextField(
+                value = monto,
+                onValueChange = {
+                    monto = it
+                    pin = ""
+                },
+                modifier = Modifier.fillMaxWidth(),
+                label = { Text("Monto recibido en lempiras") },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
+            )
+            if (requierePin) {
+                OutlinedTextField(
+                    value = pin,
+                    onValueChange = { pin = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text("Confirma tu PIN de custodio") },
+                    singleLine = true,
+                    visualTransformation = PasswordVisualTransformation(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword)
+                )
+            }
+            Button(
+                onClick = {
+                    onRegistrarPago(prestamo.id, monto, pin)
+                    pin = ""
+                },
+                enabled = !cargando && monto.isNotBlank() && (!requierePin || pin.isNotBlank())
+            ) {
+                if (yaEstaCargando) CircularProgressIndicator()
+                else Text("Registrar pago")
+            }
+        }
+    }
+}
+
+internal fun fechaUnMesDespues(): Long = Calendar.getInstance().apply {
+    add(Calendar.MONTH, 1)
+    set(Calendar.HOUR_OF_DAY, 12)
+    set(Calendar.MINUTE, 0)
+    set(Calendar.SECOND, 0)
+    set(Calendar.MILLISECOND, 0)
+}.timeInMillis
+
+internal fun inicioDeManana(): Long = Calendar.getInstance().apply {
+    add(Calendar.DAY_OF_MONTH, 1)
+    set(Calendar.HOUR_OF_DAY, 0)
+    set(Calendar.MINUTE, 0)
+    set(Calendar.SECOND, 0)
+    set(Calendar.MILLISECOND, 0)
+}.timeInMillis

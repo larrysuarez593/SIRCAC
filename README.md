@@ -1,19 +1,30 @@
-# SIRCAC
+# SIRCAC — Sistema de Información y Registro para Cajas Rurales
 
-Sistema para administrar Cajas Rurales de Ahorro y Crédito.
+Plataforma móvil Offline-First desarrollada para la administración financiera integral de **Cajas Rurales de Ahorro y Crédito** en comunidades urbanas y rurales.
 
-## Especificación del sistema
+---
 
-La especificación funcional y técnica está en [`docs/especificacion/`](docs/especificacion/). Incluye arquitectura, reglas financieras, permisos y seguridad, persistencia, sincronización, reportes y operación.
+## 📚 Documentación Técnica Oficial
 
-Lee las partes en orden. Describen el comportamiento esperado del producto; una función mencionada allí no necesariamente está implementada todavía en el código.
+Toda la especificación técnica, manuales de arquitectura y registros de decisión están centralizados en la carpeta [`docs/`](docs/README.md):
 
-Los perfiles locales de socios, los préstamos, sus votos, movimientos de caja, custodias y arqueos se guardan con Room sobre SQLCipher. Los importes se conservan como decimales exactos. La clave de la base se protege con Android Keystore; la base y su clave quedan excluidas de las copias automáticas del sistema. Los PIN y sus hashes se conservan en un almacén separado.
+- 📖 **[Índice Maestro de Documentación](docs/README.md)**
+- 🏛️ **[Capítulo 01: Arquitectura General y Stack](docs/01-arquitectura-y-stack.md)**
+- 💰 **[Capítulo 02: Reglas Financieras y Préstamos](docs/02-reglas-financieras-y-prestamos.md)**
+- 🔐 **[Capítulo 03: Permisos RBAC, PIN y Sesión](docs/03-permisos-pin-y-sesion.md)**
+- 🗄️ **[Capítulo 04: Almacenamiento Local y Room](docs/04-almacenamiento-local-y-room.md)**
+- 🛜 **[Capítulo 05: Sincronización Híbrida](docs/05-sincronizacion-hibrida.md)**
+- 📄 **[Capítulo 06: Recibos y Exportaciones](docs/06-recibos-y-exportaciones.md)**
+- 🧪 **[Capítulo 07: Pruebas y Despliegue](docs/07-pruebas-y-despliegue.md)**
+- 🎟️ **[Capítulo 08: Módulo de Actividades](docs/08-modulo-actividades.md)**
+- ⚖️ **[ADR 001: Núcleo de Dominio en Java Puro](docs/adr/001-nucleo-java-puro.md)**
+- ⚖️ **[ADR 002: Sincronización Híbrida Hotspot](docs/adr/002-sincronizacion-hibrida-hotspot.md)**
 
-- [Parte 1: arquitectura y visión general](docs/especificacion/documentacion_detallada_sirca_parte1.artifact.md)
-- [Parte 2: reglas financieras y ciclo del préstamo](docs/especificacion/documentacion_detallada_sirca_parte2.artifact.md)
-- [Parte 3: permisos, PIN y sesión](docs/especificacion/documentacion_detallada_sirca_parte3.artifact.md)
-- [Parte 4: almacenamiento local y base de datos](docs/especificacion/documentacion_detallada_sirca_parte4.artifact.md)
-- [Parte 5: modo sin conexión y sincronización](docs/especificacion/documentacion_detallada_sirca_parte5.artifact.md)
-- [Parte 6: recibos, documentos y exportaciones](docs/especificacion/documentacion_detallada_sirca_parte6.artifact.md)
-- [Parte 7: pruebas, compilación y puesta en marcha](docs/especificacion/documentacion_detallada_sirca_parte7.artifact.md)
+---
+
+## 🏗️ Arquitectura y Seguridad
+- **Dominio y Core (100% Java Puro)**: Lógica de negocio y matemática financiera portable a Escritorio (JavaFX) y Web (Spring Boot).
+- **Inyección de Dependencias**: Inyección manual centralizada en `AppContainer.kt`.
+- **Persistencia Segura**: Room Database cifrada con SQLCipher (AES-256) y protección de claves mediante Android Keystore.
+- **Presentación (Kotlin + Jetpack Compose)**: Interfaces reactivas bajo Material Design 3.
+- **Autenticación**: Hasheo de PIN con PBKDF2-HMAC-SHA256 (`v2$100000$`) y protección contra fuerza bruta.

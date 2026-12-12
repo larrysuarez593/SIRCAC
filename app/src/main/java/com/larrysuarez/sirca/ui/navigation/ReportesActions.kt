@@ -1,0 +1,62 @@
+package com.larrysuarez.sirca.ui.navigation
+
+import androidx.lifecycle.lifecycleScope
+import com.larrysuarez.sirca.ui.reportes.ExportadorReportes
+import com.larrysuarez.sirca.ui.reportes.ExportadorCsv
+import com.larrysuarez.sirca.ui.reportes.GeneradorReciboPagoPdf
+import com.larrysuarez.sirca.domain.model.DatosCaja
+import com.larrysuarez.sirca.domain.model.ResumenActividad
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+internal fun MainActivity.compartirReciboPdf() {
+        val archivo = ultimoPdfReciboGenerado ?: return
+        GeneradorReciboPagoPdf.compartirPdf(this, archivo)
+    }
+
+internal fun MainActivity.compartirReciboWhatsApp() {
+        val recibo = ultimoReciboGenerado ?: return
+        GeneradorReciboPagoPdf.compartirWhatsApp(this, recibo)
+    }
+
+internal fun MainActivity.exportarLibroDiarioCsv() {
+        val listaMovimientos = movimientos
+        if (listaMovimientos.isEmpty()) return
+        val mapaNombres = sociosCaja.associate { it.id to it.nombre }
+        val archivoCsv = ExportadorCsv.exportarMovimientos(this, listaMovimientos, mapaNombres)
+        ExportadorReportes.compartirArchivo(this, archivoCsv, "text/csv", "Compartir Libro Diario (CSV)")
+    }
+
+internal fun MainActivity.exportarReporteActividades(resumenes: List<ResumenActividad>) {
+        if (!puedeGestionarActividades || resumenes.isEmpty()) return
+        val archivo = ExportadorCsv.exportarActividades(this, resumenes)
+        ExportadorReportes.compartirArchivo(this, archivo, "text/csv", "Compartir Reporte de Actividades")
+    }
+
+internal fun MainActivity.generarPagarePdf(prestamoId: String) {
+        val activity = this
+        lifecycleScope.launch {
+            val resultado = withContext(Dispatchers.IO) {
+                val caja = aplicacion.repositorioDatosCaja.obtener().orElse(null) as? DatosCaja
+                val prest = aplicacion.repositorioPrestamos.obtenerPorId(prestamoId).orElse(null)
+                if (caja != null && prest != null) Pair(caja, prest) else null
+            }
+            if (resultado == null) return@launch
+            val datosCaja = resultado.first
+            val prestamo = resultado.second
+            val socioDeudor = sociosCaja.firstOrNull { it.id == prestamo.socioId }
+            val deudorNombre = socioDeudor?.nombre ?: "Deudor"
+            val deudorDni = socioDeudor?.dni ?: "0000-0000-00000"
+            val archivoPagare = ExportadorReportes.generarPdfPagare(
+                activity,
+                datosCaja,
+                prestamo,
+                deudorNombre,
+                deudorDni,
+                "Fiador Asignado",
+                "0000-0000-00000"
+            )
+            ExportadorReportes.compartirArchivo(activity, archivoPagare, "application/pdf", "Compartir Pagaré Legal")
+        }
+    }

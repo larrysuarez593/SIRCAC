@@ -1,0 +1,49 @@
+package com.larrysuarez.sirca.ui.navigation
+
+import androidx.lifecycle.lifecycleScope
+import com.larrysuarez.sirca.domain.model.DatosCaja
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+internal fun MainActivity.registrarCajaInicial(
+        datos: DatosCaja,
+        dni: String,
+        nombrePresidente: String,
+        telefonoPresidente: String,
+        pin: CharArray
+    ) {
+        if (cargando) {
+            pin.fill('\u0000')
+            return
+        }
+        cargando = true
+        mensaje = null
+        mensajeEsExito = false
+        lifecycleScope.launch {
+            val error = try {
+                withContext(Dispatchers.IO) {
+                    aplicacion.registrarCajaInicialUseCase.ejecutar(
+                        datos,
+                        dni,
+                        nombrePresidente,
+                        telefonoPresidente,
+                        pin,
+                        System.currentTimeMillis()
+                    )
+                }
+                null
+            } catch (exception: RuntimeException) {
+                pin.fill('\u0000')
+                exception
+            }
+            cargando = false
+            if (error == null) {
+                modoRegistro = false
+                mensaje = "Caja creada. Ingresa con el documento, nombre de caja y PIN registrados."
+                mensajeEsExito = true
+            } else {
+                mensaje = error.message ?: "No se pudo completar el registro inicial."
+            }
+        }
+    }
