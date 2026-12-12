@@ -175,6 +175,7 @@ fun PantallaPrincipal(
     onExportarReporteActividades: (List<ResumenActividad>) -> Unit,
     onCrearActividad: (String, ActividadCaja.Tipo, String, Long, String, ActividadCaja.AsignacionGrupo) -> Unit,
     onCrearGrupoTurno: (String, List<String>) -> Unit,
+    onActualizarGrupoTurno: (String, List<String>) -> Unit,
     onMoverGrupoTurno: (String, Int) -> Unit,
     onConfigurarRotacion: (Long, Boolean) -> Unit,
     puedeRespaldarDatos: Boolean,
@@ -559,6 +560,7 @@ fun PantallaPrincipal(
                     onRegistrarGasto = onRegistrarGastoActividad,
                     onCrear = onCrearActividad,
                     onCrearGrupo = onCrearGrupoTurno,
+                    onActualizarGrupo = onActualizarGrupoTurno,
                     onMoverGrupo = onMoverGrupoTurno,
                     onConfigurarRotacion = onConfigurarRotacion,
                     onExportarReporte = onExportarReporteActividades

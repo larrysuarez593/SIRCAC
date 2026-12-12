@@ -2,9 +2,10 @@ package com.larrysuarez.sirca.data.local;
 
 import com.larrysuarez.sirca.domain.model.ConfiguracionRotacion;
 import com.larrysuarez.sirca.domain.model.GrupoTurno;
+import com.larrysuarez.sirca.domain.model.CalculadorRotacionGrupos;
 
 import java.util.ArrayList;
-import java.util.Calendar;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.UUID;
 
@@ -29,10 +30,11 @@ public final class RepositorioGruposRoom {
         if (socioIds == null || socioIds.isEmpty()) {
             throw new IllegalArgumentException("Selecciona al menos un integrante");
         }
+        List<String> idsUnicos = new ArrayList<>(new LinkedHashSet<>(socioIds));
         String id = UUID.randomUUID().toString();
         int orden = grupos.contarActivos(nombreCaja) + 1;
         db.runInTransaction(() -> {
-            for (String socioId : socioIds) validarSocio(socioId, nombreCaja);
+            for (String socioId : idsUnicos) validarSocio(socioId, nombreCaja);
             GrupoTurnoEntity fila = new GrupoTurnoEntity();
             fila.id = id;
             fila.nombreCaja = nombreCaja;
@@ -40,7 +42,7 @@ public final class RepositorioGruposRoom {
             fila.ordenRotacion = orden;
             fila.activo = true;
             grupos.insertar(fila);
-            for (String socioId : socioIds) {
+            for (String socioId : idsUnicos) {
                 IntegranteGrupoEntity integrante = new IntegranteGrupoEntity();
                 integrante.id = UUID.randomUUID().toString();
                 integrante.grupoId = id;
@@ -48,7 +50,7 @@ public final class RepositorioGruposRoom {
                 integrantes.insertar(integrante);
             }
         });
-        return new GrupoTurno(id, nombreGrupo, orden, new ArrayList<>(socioIds));
+        return new GrupoTurno(id, nombreGrupo, orden, idsUnicos);
     }
 
     public List<GrupoTurno> listar(String caja) {
@@ -58,6 +60,30 @@ public final class RepositorioGruposRoom {
                     integrantes.listarSocios(grupo.id)));
         }
         return salida;
+    }
+
+    public void actualizarIntegrantes(String caja, String grupoId, List<String> socioIds) {
+        String nombreCaja = requerido(caja, "caja");
+        String idGrupo = requerido(grupoId, "grupoId");
+        if (socioIds == null || socioIds.isEmpty()) {
+            throw new IllegalArgumentException("El grupo debe tener al menos un integrante");
+        }
+        List<String> idsUnicos = new ArrayList<>(new LinkedHashSet<>(socioIds));
+        db.runInTransaction(() -> {
+            GrupoTurnoEntity grupo = grupos.obtener(idGrupo);
+            if (grupo == null || !grupo.activo || !grupo.nombreCaja.equalsIgnoreCase(nombreCaja)) {
+                throw new IllegalArgumentException("El grupo no pertenece a esta caja");
+            }
+            for (String socioId : idsUnicos) validarSocio(socioId, nombreCaja);
+            integrantes.eliminarDelGrupo(idGrupo);
+            for (String socioId : idsUnicos) {
+                IntegranteGrupoEntity integrante = new IntegranteGrupoEntity();
+                integrante.id = UUID.randomUUID().toString();
+                integrante.grupoId = idGrupo;
+                integrante.socioId = socioId;
+                integrantes.insertar(integrante);
+            }
+        });
     }
 
     public void mover(String caja, String grupoId, int desplazamiento) {
@@ -79,6 +105,10 @@ public final class RepositorioGruposRoom {
 
     public void configurarRotacion(String caja, long mesInicioMillis, boolean activa) {
         String nombreCaja = requerido(caja, "caja");
+        if (mesInicioMillis <= 0L) throw new IllegalArgumentException("El mes de inicio no es válido");
+        if (activa && grupos.contarActivos(nombreCaja) == 0) {
+            throw new IllegalStateException("Crea al menos un grupo antes de activar la rotación");
+        }
         Calendar fecha = Calendar.getInstance();
         fecha.setTimeInMillis(mesInicioMillis);
         fecha.set(Calendar.DAY_OF_MONTH, 1);
@@ -103,14 +133,7 @@ public final class RepositorioGruposRoom {
         List<GrupoTurno> lista = listar(caja);
         ConfiguracionRotacionEntity regla = configuracion.obtener(requerido(caja, "caja"));
         if (lista.isEmpty() || regla == null || !regla.activa) return null;
-        Calendar inicio = Calendar.getInstance();
-        inicio.setTimeInMillis(regla.mesInicioMillis);
-        Calendar objetivo = Calendar.getInstance();
-        objetivo.setTimeInMillis(fechaMillis);
-        int mesInicio = inicio.get(Calendar.YEAR) * 12 + inicio.get(Calendar.MONTH);
-        int mesObjetivo = objetivo.get(Calendar.YEAR) * 12 + objetivo.get(Calendar.MONTH);
-        int indice = Math.floorMod(mesObjetivo - mesInicio, lista.size());
-        return lista.get(indice);
+        return CalculadorRotacionGrupos.sugerir(lista, regla.mesInicioMillis, fechaMillis);
     }
 
     private void validarSocio(String socioId, String caja) {

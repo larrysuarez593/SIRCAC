@@ -35,6 +35,7 @@ import com.larrysuarez.sirca.domain.model.GastoActividad
 import com.larrysuarez.sirca.domain.model.ResumenActividad
 import com.larrysuarez.sirca.domain.model.GrupoTurno
 import com.larrysuarez.sirca.domain.model.ConfiguracionRotacion
+import com.larrysuarez.sirca.domain.model.CalculadorRotacionGrupos
 import com.larrysuarez.sirca.domain.model.Socio
 import com.larrysuarez.sirca.core.util.Dinero
 import java.text.DateFormat
@@ -62,6 +63,7 @@ fun PantallaActividades(
     onRegistrarGasto: (String, String, String, String, Long) -> Unit,
     onCrear: (String, ActividadCaja.Tipo, String, Long, String, ActividadCaja.AsignacionGrupo) -> Unit,
     onCrearGrupo: (String, List<String>) -> Unit,
+    onActualizarGrupo: (String, List<String>) -> Unit,
     onMoverGrupo: (String, Int) -> Unit,
     onConfigurarRotacion: (Long, Boolean) -> Unit,
     onExportarReporte: (List<ResumenActividad>) -> Unit
@@ -80,6 +82,7 @@ fun PantallaActividades(
     var nombreNuevoGrupo by remember { mutableStateOf("") }
     var sociosGrupo by remember { mutableStateOf(setOf<String>()) }
     var editarIntegrantes by remember { mutableStateOf(false) }
+    var grupoEditandoId by remember { mutableStateOf<String?>(null) }
     var fechaInicioRotacion by remember(configuracionRotacion) {
         mutableStateOf(configuracionRotacion.mesInicioMillis.takeIf { it > 0L } ?: System.currentTimeMillis())
     }
@@ -102,13 +105,9 @@ fun PantallaActividades(
     }
     val fechaTexto = DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(fechaMillis))
     val grupoSugerido = remember(grupos, configuracionRotacion, fechaMillis) {
-        if (!configuracionRotacion.activa || grupos.isEmpty()) null else {
-            val inicio = Calendar.getInstance().apply { timeInMillis = configuracionRotacion.mesInicioMillis }
-            val objetivo = Calendar.getInstance().apply { timeInMillis = fechaMillis }
-            val indiceInicio = inicio.get(Calendar.YEAR) * 12 + inicio.get(Calendar.MONTH)
-            val indiceObjetivo = objetivo.get(Calendar.YEAR) * 12 + objetivo.get(Calendar.MONTH)
-            grupos[Math.floorMod(indiceObjetivo - indiceInicio, grupos.size)]
-        }
+        if (!configuracionRotacion.activa) null else CalculadorRotacionGrupos.sugerir(
+            grupos, configuracionRotacion.mesInicioMillis, fechaMillis
+        )
     }
 
     LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -224,6 +223,11 @@ fun PantallaActividades(
                             OutlinedButton(onClick = { onMoverGrupo(grupoTurno.id, 1) }, enabled = index < grupos.lastIndex) {
                                 Text("↓")
                             }
+                            OutlinedButton(onClick = {
+                                grupoEditandoId = grupoTurno.id
+                                sociosGrupo = grupoTurno.sociosIds.toSet()
+                                editarIntegrantes = true
+                            }, enabled = !procesando) { Text("Editar") }
                         }
                     }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -541,7 +545,7 @@ private fun DetalleActividadCaja(
     if (editarIntegrantes) {
         AlertDialog(
             onDismissRequest = { editarIntegrantes = false },
-            title = { Text("Integrantes del grupo") },
+            title = { Text(if (grupoEditandoId == null) "Integrantes del grupo nuevo" else "Editar integrantes") },
             text = {
                 LazyColumn(Modifier.heightIn(max = 360.dp)) {
                     items(socios, key = { it.id }) { socio ->
@@ -558,7 +562,16 @@ private fun DetalleActividadCaja(
                 }
             },
             confirmButton = {
-                TextButton(onClick = { editarIntegrantes = false }) { Text("Listo") }
+                TextButton(onClick = {
+                    val idGrupo = grupoEditandoId
+                    if (idGrupo != null && sociosGrupo.isNotEmpty()) {
+                        onActualizarGrupo(idGrupo, sociosGrupo.toList())
+                    }
+                    grupoEditandoId = null
+                    editarIntegrantes = false
+                }, enabled = grupoEditandoId == null || sociosGrupo.isNotEmpty()) {
+                    Text(if (grupoEditandoId == null) "Listo" else "Guardar")
+                }
             }
         )
     }

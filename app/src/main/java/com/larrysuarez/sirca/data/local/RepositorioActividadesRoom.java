@@ -6,6 +6,7 @@ import com.larrysuarez.sirca.domain.model.CargoActividad;
 import com.larrysuarez.sirca.domain.model.PagoActividad;
 import com.larrysuarez.sirca.domain.model.GastoActividad;
 import com.larrysuarez.sirca.domain.model.ResumenActividad;
+import com.larrysuarez.sirca.domain.model.GrupoTurno;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -18,6 +19,7 @@ public final class RepositorioActividadesRoom {
     private final CargoActividadDao cargos;
     private final PagoActividadDao pagos;
     private final GastoActividadDao gastos;
+    private final RepositorioGruposRoom grupos;
     private final AppDatabase db;
 
     public RepositorioActividadesRoom(AppDatabase db) {
@@ -27,6 +29,7 @@ public final class RepositorioActividadesRoom {
         cargos = db.cargoActividadDao();
         pagos = db.pagoActividadDao();
         gastos = db.gastoActividadDao();
+        grupos = new RepositorioGruposRoom(db);
     }
 
     public ActividadCaja crear(String caja, String nombre, ActividadCaja.Tipo tipo,
@@ -40,10 +43,17 @@ public final class RepositorioActividadesRoom {
                                String descripcion, long fechaMillis, String grupo,
                                ActividadCaja.AsignacionGrupo asignacionGrupo,
                                String creadoPor, long ahoraMillis) {
+        if (fechaMillis <= 0L || ahoraMillis <= 0L) {
+            throw new IllegalArgumentException("Las fechas de la actividad no son válidas");
+        }
         ActividadCaja.AsignacionGrupo modo = requerido(asignacionGrupo, "asignacionGrupo");
         String nombreGrupo = grupo == null ? "" : grupo.trim();
-        if (modo == ActividadCaja.AsignacionGrupo.ROTACION && nombreGrupo.isEmpty()) {
-            throw new IllegalArgumentException("La rotación no tiene un grupo asignado para ese mes");
+        if (modo == ActividadCaja.AsignacionGrupo.ROTACION) {
+            GrupoTurno sugerido = grupos.sugerir(caja, fechaMillis);
+            if (sugerido == null) {
+                throw new IllegalArgumentException("No hay un grupo configurado para ese turno");
+            }
+            nombreGrupo = sugerido.getNombre();
         }
         ActividadCaja actividad = new ActividadCaja(
                 UUID.randomUUID().toString(), requerido(caja, "caja"),

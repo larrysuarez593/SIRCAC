@@ -302,6 +302,7 @@ class MainActivity : ComponentActivity() {
                             onExportarReporteActividades = ::exportarReporteActividades,
                             onCrearActividad = ::crearActividad,
                             onCrearGrupoTurno = ::crearGrupoTurno,
+                            onActualizarGrupoTurno = ::actualizarGrupoTurno,
                             onMoverGrupoTurno = ::moverGrupoTurno,
                             onConfigurarRotacion = ::configurarRotacion,
                             puedeRespaldarDatos = puedeRespaldarDatos,
@@ -1437,12 +1438,8 @@ class MainActivity : ComponentActivity() {
         lifecycleScope.launch {
             val fallo = try {
                 withContext(Dispatchers.IO) {
-                    val grupoAsignado = if (asignacionGrupo == ActividadCaja.AsignacionGrupo.ROTACION) {
-                        aplicacion.repositorioGrupos.sugerir(caja, fechaMillis)?.nombre
-                            ?: throw IllegalStateException("No hay un grupo configurado para ese turno")
-                    } else grupo
                     aplicacion.repositorioActividades.crear(
-                        caja, nombre, tipo, descripcion, fechaMillis, grupoAsignado, asignacionGrupo,
+                        caja, nombre, tipo, descripcion, fechaMillis, grupo, asignacionGrupo,
                         socioId, System.currentTimeMillis()
                     )
                 }
@@ -1469,6 +1466,13 @@ class MainActivity : ComponentActivity() {
         val caja = nombreCaja ?: return
         ejecutarCambioGrupo("Grupo creado.") {
             aplicacion.repositorioGrupos.crear(caja, nombre, socioIds)
+        }
+    }
+
+    private fun actualizarGrupoTurno(grupoId: String, socioIds: List<String>) {
+        val caja = nombreCaja ?: return
+        ejecutarCambioGrupo("Integrantes del grupo actualizados.") {
+            aplicacion.repositorioGrupos.actualizarIntegrantes(caja, grupoId, socioIds)
         }
     }
 
