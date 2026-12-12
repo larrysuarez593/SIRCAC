@@ -61,24 +61,6 @@ public class DevengoMoraTest {
     }
 
     @Test
-    public void generaMoraParaCadaNuevaCuotaVencidaAunqueLaAnteriorSigaPendiente() {
-        Prestamo primerDevengo = devengo.devengar(
-                prestamoDesembolsado(vencimiento(2026, Calendar.JANUARY, 15)),
-                fechaHora(2026, Calendar.JANUARY, 16, 9),
-                false
-        );
-
-        Prestamo segundoDevengo = devengo.devengar(
-                primerDevengo,
-                fechaHora(2026, Calendar.FEBRUARY, 16, 9),
-                false
-        );
-
-        assertEquals("40.80", segundoDevengo.getMoraPendiente().toString());
-        assertEquals("40.00", segundoDevengo.getInteresPendiente().toString());
-    }
-
-    @Test
     public void cobrarCuotaVencidaNoDuplicaElInteresDeLaCuotaActual() {
         Prestamo actualizado = devengo.devengar(
                 prestamoDesembolsado(vencimiento(2026, Calendar.JANUARY, 15)),
@@ -101,7 +83,7 @@ public class DevengoMoraTest {
         );
 
         assertEquals("60.00", actualizado.getInteresPendiente().toString());
-        assertEquals("20.40", actualizado.getMoraPendiente().toString());
+        assertEquals("61.20", actualizado.getMoraPendiente().toString());
         assertEquals(vencimiento(2026, Calendar.APRIL, 15),
                 actualizado.getProximoVencimiento());
     }

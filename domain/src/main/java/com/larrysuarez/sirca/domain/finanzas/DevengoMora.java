@@ -60,23 +60,20 @@ public final class DevengoMora {
         Dinero interes = prestamo.getInteresPendiente();
         long vencimiento = prestamo.getProximoVencimiento();
         long hoy = inicioDelDia(ahoraMillis);
-        boolean cuotaActualYaDevengada = interes.esPositivo();
 
         while (inicioDelDia(vencimiento) <= hoy) {
             interes = interes.sumar(interesPorCuota);
 
-            // La mora se cobra una vez por cuota vencida, desde el día siguiente.
-            if (!cuotaActualYaDevengada && inicioDelDia(vencimiento) < hoy) {
+            // El día del vencimiento no genera mora; el recargo inicia al día siguiente.
+            if (inicioDelDia(vencimiento) < hoy) {
                 mora = mora.sumar(importeCuota.multiplicar(reglas.getTasaMoraCuota()));
             }
-            cuotaActualYaDevengada = false;
 
             vencimiento = CalendarioPagos.sumarMes(vencimiento);
         }
 
-        // Si no había una cuota vencida, cobrar hoy puede devengar la cuota actual.
-        if (cobrarCuota && vencimiento == prestamo.getProximoVencimiento()
-                && !cuotaActualYaDevengada) {
+        // Al cobrar antes del vencimiento, se registra el interés de la cuota actual.
+        if (cobrarCuota && vencimiento == prestamo.getProximoVencimiento()) {
             interes = interes.sumar(interesPorCuota);
             vencimiento = CalendarioPagos.sumarMes(vencimiento);
         }
