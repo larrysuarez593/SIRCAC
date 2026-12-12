@@ -14,6 +14,7 @@ import com.larrysuarez.sirca.domain.finanzas.ReglasCaja
 import com.larrysuarez.sirca.domain.model.DatosCaja
 import com.larrysuarez.sirca.domain.model.MovimientoCaja
 import com.larrysuarez.sirca.domain.model.Prestamo
+import com.larrysuarez.sirca.domain.model.ResumenActividad
 import java.io.File
 import java.io.FileOutputStream
 import java.io.OutputStreamWriter
@@ -28,6 +29,41 @@ object ExportadorReportes {
     private const val PAGE_WIDTH = 595
     private const val PAGE_HEIGHT = 842
     private const val MARGIN = 48f
+
+    fun exportarActividadesCsv(context: Context, resumenes: List<ResumenActividad>): File {
+        val carpeta = File(context.cacheDir, "exportaciones").apply {
+            if (!exists() && !mkdirs()) throw IllegalStateException("No se pudo crear la carpeta de exportaciones")
+        }
+        val archivo = File(carpeta, "reporte_actividades.csv")
+        val formatoFecha = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
+        FileOutputStream(archivo).use { fos ->
+            fos.write(byteArrayOf(0xEF.toByte(), 0xBB.toByte(), 0xBF.toByte()))
+            OutputStreamWriter(fos, StandardCharsets.UTF_8).use { writer ->
+                val encabezados = listOf(
+                    "Actividad", "Tipo", "Fecha", "Grupo", "Estado",
+                    "Cargos (L)", "Recibido (L)", "Pendiente (L)", "Gastos (L)", "Resultado neto (L)"
+                )
+                writer.write(encabezados.joinToString(",") { celda(it) } + "\n")
+                resumenes.forEach { resumen ->
+                    val actividad = resumen.actividad
+                    val fila = listOf(
+                        actividad.nombre,
+                        actividad.tipo.name,
+                        formatoFecha.format(Date(actividad.fechaMillis)),
+                        actividad.grupoResponsable,
+                        actividad.estado.name,
+                        resumen.totalCargos,
+                        resumen.totalRecibido,
+                        resumen.pendiente,
+                        resumen.totalGastos,
+                        resumen.resultadoNeto
+                    )
+                    writer.write(fila.joinToString(",") { celda(it) } + "\n")
+                }
+            }
+        }
+        return archivo
+    }
 
     fun exportarMovimientosCsv(
         context: Context,

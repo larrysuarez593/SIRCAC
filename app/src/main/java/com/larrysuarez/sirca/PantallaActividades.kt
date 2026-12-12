@@ -54,7 +54,8 @@ fun PantallaActividades(
     onCrearCargo: (String, String, String, Int, String) -> Unit,
     onRegistrarPago: (String, String, String, String) -> Unit,
     onRegistrarGasto: (String, String, String, String, Long) -> Unit,
-    onCrear: (String, ActividadCaja.Tipo, String, Long, String) -> Unit
+    onCrear: (String, ActividadCaja.Tipo, String, Long, String) -> Unit,
+    onExportarReporte: (List<ResumenActividad>) -> Unit
 ) {
     val contexto = LocalContext.current
     var nombre by remember { mutableStateOf("") }
@@ -63,6 +64,25 @@ fun PantallaActividades(
     var tipo by remember { mutableStateOf(ActividadCaja.Tipo.COMIDA) }
     var fechaMillis by remember { mutableStateOf(System.currentTimeMillis()) }
     var actividadSeleccionadaId by remember { mutableStateOf<String?>(null) }
+    var periodoReporte by remember { mutableStateOf(Calendar.getInstance().get(Calendar.YEAR).toString()) }
+    var grupoReporte by remember { mutableStateOf("") }
+    val actividadesFiltradas = resumenes.filter { resumen ->
+        val anio = Calendar.getInstance().apply { timeInMillis = resumen.actividad.fechaMillis }
+            .get(Calendar.YEAR)
+        val coincideAnio = periodoReporte.isBlank() || periodoReporte.toIntOrNull() == anio
+        val coincideGrupo = grupoReporte.isBlank() || resumen.actividad.grupoResponsable
+            .contains(grupoReporte.trim(), ignoreCase = true)
+        coincideAnio && coincideGrupo
+    }
+    val totalRecibidoFiltrado = actividadesFiltradas.fold(Dinero.de("0.00")) { total, item ->
+        total.sumar(Dinero.de(item.totalRecibido))
+    }
+    val totalGastosFiltrado = actividadesFiltradas.fold(Dinero.de("0.00")) { total, item ->
+        total.sumar(Dinero.de(item.totalGastos))
+    }
+    val totalPendienteFiltrado = actividadesFiltradas.fold(Dinero.de("0.00")) { total, item ->
+        total.sumar(Dinero.de(item.pendiente))
+    }
     val fechaTexto = DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(fechaMillis))
 
     LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -156,11 +176,36 @@ fun PantallaActividades(
                 )
             }
         }
+        item {
+            Card(Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Reporte de actividades", style = MaterialTheme.typography.titleMedium)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedTextField(
+                            value = periodoReporte,
+                            onValueChange = { periodoReporte = it.filter(Char::isDigit).take(4) },
+                            modifier = Modifier.weight(1f), label = { Text("Año") }, singleLine = true
+                        )
+                        OutlinedTextField(
+                            value = grupoReporte, onValueChange = { grupoReporte = it },
+                            modifier = Modifier.weight(1f), label = { Text("Grupo") }, singleLine = true
+                        )
+                    }
+                    Text("Cargos, recibido, pendientes, gastos y resultado neto por actividad.")
+                    Text("Recibido L $totalRecibidoFiltrado · Gastos L $totalGastosFiltrado")
+                    Text("Pendiente L $totalPendienteFiltrado · Neto L ${totalRecibidoFiltrado.restar(totalGastosFiltrado)}")
+                    OutlinedButton(
+                        onClick = { onExportarReporte(actividadesFiltradas) },
+                        enabled = actividadesFiltradas.isNotEmpty()
+                    ) { Text("Exportar CSV") }
+                }
+            }
+        }
         item { Text("Actividades registradas", style = MaterialTheme.typography.titleMedium) }
         when {
             cargando -> item { CircularProgressIndicator() }
-            actividades.isEmpty() -> item { Text("Todavía no hay actividades.") }
-            else -> items(actividades, key = { it.id }) { actividad ->
+            actividadesFiltradas.isEmpty() -> item { Text("No hay actividades para esos filtros.") }
+            else -> items(actividadesFiltradas.map { it.actividad }, key = { it.id }) { actividad ->
                 Card(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(actividad.nombre, style = MaterialTheme.typography.titleSmall)
@@ -170,7 +215,7 @@ fun PantallaActividades(
                         }
                         Text(if (actividad.estado == ActividadCaja.Estado.ABIERTA) "Abierta" else "Cerrada")
                         if (actividad.descripcion.isNotBlank()) Text(actividad.descripcion)
-                        resumenes.firstOrNull { it.actividad.id == actividad.id }?.let { resumen ->
+                        actividadesFiltradas.firstOrNull { it.actividad.id == actividad.id }?.let { resumen ->
                             Text("Cobrado L ${resumen.totalCargos} · recibido L ${resumen.totalRecibido}")
                             Text("Pendiente L ${resumen.pendiente} · gastos L ${resumen.totalGastos}")
                             Text("Resultado neto L ${resumen.resultadoNeto}")

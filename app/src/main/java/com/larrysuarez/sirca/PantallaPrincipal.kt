@@ -168,6 +168,7 @@ fun PantallaPrincipal(
     onRegistrarCargoActividad: (String, String, String, Int, String) -> Unit,
     onRegistrarPagoActividad: (String, String, String, String) -> Unit,
     onRegistrarGastoActividad: (String, String, String, String, Long) -> Unit,
+    onExportarReporteActividades: (List<ResumenActividad>) -> Unit,
     onCrearActividad: (String, ActividadCaja.Tipo, String, Long, String) -> Unit,
     puedeRespaldarDatos: Boolean,
     procesandoRespaldo: Boolean,
@@ -547,7 +548,8 @@ fun PantallaPrincipal(
                     onCrearCargo = onRegistrarCargoActividad,
                     onRegistrarPago = onRegistrarPagoActividad,
                     onRegistrarGasto = onRegistrarGastoActividad,
-                    onCrear = onCrearActividad
+                    onCrear = onCrearActividad,
+                    onExportarReporte = onExportarReporteActividades
                 )
             }
         }

@@ -293,6 +293,7 @@ class MainActivity : ComponentActivity() {
                             onRegistrarCargoActividad = ::registrarCargoActividad,
                             onRegistrarPagoActividad = ::registrarPagoActividad,
                             onRegistrarGastoActividad = ::registrarGastoActividad,
+                            onExportarReporteActividades = ::exportarReporteActividades,
                             onCrearActividad = ::crearActividad,
                             puedeRespaldarDatos = puedeRespaldarDatos,
                             procesandoRespaldo = procesandoRespaldo,
@@ -1200,6 +1201,12 @@ class MainActivity : ComponentActivity() {
         val mapaNombres = sociosCaja.associate { it.id to it.nombre }
         val archivoCsv = ExportadorReportes.exportarMovimientosCsv(this, listaMovimientos, mapaNombres)
         ExportadorReportes.compartirArchivo(this, archivoCsv, "text/csv", "Compartir Libro Diario (CSV)")
+    }
+
+    private fun exportarReporteActividades(resumenes: List<ResumenActividad>) {
+        if (!puedeGestionarActividades || resumenes.isEmpty()) return
+        val archivo = ExportadorReportes.exportarActividadesCsv(this, resumenes)
+        ExportadorReportes.compartirArchivo(this, archivo, "text/csv", "Compartir Reporte de Actividades")
     }
 
     private fun exportarRespaldo(destino: Uri, contrasena: CharArray) {
