@@ -23,4 +23,13 @@ public class TransferenciaEfectivoEntity {
     public long creadaEnMillis;
     public long resueltaEnMillis;
     @Nullable public String resueltaPor;
+
+    public TransferenciaEfectivoEntity() {
+        id = "";
+        nombreCaja = "";
+        remitenteId = "";
+        destinatarioId = "";
+        monto = "";
+        estado = "";
+    }
 }

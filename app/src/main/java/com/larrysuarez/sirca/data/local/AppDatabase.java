@@ -3,6 +3,7 @@ package com.larrysuarez.sirca.data.local;
 import android.content.Context;
 import android.database.Cursor;
 
+import androidx.annotation.NonNull;
 import androidx.room.Database;
 import androidx.room.Room;
 import androidx.room.RoomDatabase;
@@ -16,15 +17,14 @@ import com.larrysuarez.sirca.data.security.ClaveSqlCipherCifrada;
 import java.io.File;
 import java.util.Arrays;
 
-/** Base cifrada para socios, préstamos, aprobaciones y movimientos; los PIN van aparte. */
+/** Base cifrada para socios, préstamos, aprobaciones y movimientos; los PINES van aparte. */
 @Database(
         entities = {SocioEntity.class, PrestamoEntity.class, VotoAprobacionEntity.class,
                 MovimientoCajaEntity.class, TransferenciaEfectivoEntity.class, AperturaCustodiaEntity.class,
                 ArqueoCajaEntity.class, AporteEntity.class, ActividadCajaEntity.class,
                 CargoActividadEntity.class, PagoActividadEntity.class, GastoActividadEntity.class,
                 GrupoTurnoEntity.class, IntegranteGrupoEntity.class, ConfiguracionRotacionEntity.class},
-        version = 11,
-        exportSchema = true
+        version = 11
 )
 public abstract class AppDatabase extends RoomDatabase {
 
@@ -120,8 +120,8 @@ public abstract class AppDatabase extends RoomDatabase {
     /** Asocia cada movimiento con su préstamo y conserva el ID de referencia propio. */
     private static final Migration MIGRACION_3_4 = new Migration(3, 4) {
         @Override
-        public void migrate(SupportSQLiteDatabase db) {
-            String prestamoIdExistente = tieneColumna(db, "movimientos_caja", "prestamoId")
+        public void migrate(@NonNull SupportSQLiteDatabase db) {
+            String prestamoIdExistente = tieneColumna(db)
                     ? "COALESCE(`prestamoId`, CASE WHEN `tipo` = 'DESEMBOLSO' "
                     + "THEN `referenciaId` ELSE NULL END)"
                     : "CASE WHEN `tipo` = 'DESEMBOLSO' THEN `referenciaId` ELSE NULL END";
@@ -333,12 +333,12 @@ public abstract class AppDatabase extends RoomDatabase {
     };
 
     private static boolean tieneColumna(
-            SupportSQLiteDatabase db, String tabla, String columna
+            SupportSQLiteDatabase db
     ) {
-        try (Cursor cursor = db.query("PRAGMA table_info(`" + tabla + "`)") ) {
+        try (Cursor cursor = db.query("PRAGMA table_info(`" + "movimientos_caja" + "`)") ) {
             int indiceNombre = cursor.getColumnIndex("name");
             while (cursor.moveToNext()) {
-                if (indiceNombre >= 0 && columna.equals(cursor.getString(indiceNombre))) {
+                if (indiceNombre >= 0 && "prestamoId".equals(cursor.getString(indiceNombre))) {
                     return true;
                 }
             }

@@ -2,7 +2,6 @@ package com.larrysuarez.sirca.data.local;
 
 import androidx.room.Dao;
 import androidx.room.Insert;
-import androidx.room.OnConflictStrategy;
 import androidx.room.Query;
 import androidx.room.Update;
 import java.util.List;
@@ -51,10 +50,10 @@ public interface SocioDao {
     int contarDocumento(String nombreCaja, String dni);
 
     /** Inserta sin sobrescribir una fila que ya tenga ese ID o DNI en la caja. */
-    @Insert(onConflict = OnConflictStrategy.ABORT)
+    @Insert()
     void insertar(SocioEntity socio);
 
     /** Actualiza una fila existente sin ignorar conflictos con el índice de DNI. */
-    @Update(onConflict = OnConflictStrategy.ABORT)
+    @Update()
     int actualizar(SocioEntity socio);
 }

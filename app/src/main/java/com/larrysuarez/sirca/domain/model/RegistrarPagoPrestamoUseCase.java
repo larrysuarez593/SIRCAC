@@ -61,7 +61,7 @@ public final class RegistrarPagoPrestamoUseCase {
             }
             Optional<SesionAutenticada> sesion =
                     gestorSesion.obtenerSesionActiva(ahoraMonotonoMillis);
-            if (!sesion.isPresent()) {
+            if (sesion.isEmpty()) {
                 throw new SecurityException("Se requiere una sesión autenticada para registrar pagos");
             }
             Socio operador = socios.obtenerPorId(sesion.get().getSocioId())

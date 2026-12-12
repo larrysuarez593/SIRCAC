@@ -1,4 +1,4 @@
-package com.larrysuarez.sirca
+package com.larrysuarez.sirca.ui.reportes
 
 import android.content.Context
 import android.content.Intent

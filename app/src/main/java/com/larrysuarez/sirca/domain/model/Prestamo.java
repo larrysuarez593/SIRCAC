@@ -128,23 +128,6 @@ public final class Prestamo {
         );
     }
 
-    /** Construye un estado completo incluyendo el historial inmutable de votos. */
-    Prestamo(
-            String id,
-            Dinero montoSolicitado,
-            Dinero montoBase,
-            int plazoMeses,
-            EstadoPrestamo estado,
-            Dinero saldoPendiente,
-            long proximoVencimiento,
-            Dinero moraPendiente,
-            Dinero interesPendiente,
-            List<VotoAprobacionPrestamo> aprobaciones
-    ) {
-        this(id, "", "", 0L, montoSolicitado, montoBase, plazoMeses, estado,
-                saldoPendiente, proximoVencimiento, moraPendiente, interesPendiente, aprobaciones);
-    }
-
     /** Construye un préstamo completo asociado a un socio y una caja rural. */
     private Prestamo(
             String id,

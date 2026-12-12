@@ -7,7 +7,7 @@ import com.larrysuarez.sirca.domain.security.RepositorioCredencialesPin;
 
 import java.util.Map;
 
-/** Guarda hashes de PIN cifrados con una clave independiente del almacén de intentos. */
+/** Guarda hashes de PIN cifrado con una clave independiente del almacén de intentos. */
 public final class RepositorioCredencialesPinCifrado implements RepositorioCredencialesPin {
 
     private static final String ARCHIVO_PREFERENCIAS = "credenciales_pin_cifradas";

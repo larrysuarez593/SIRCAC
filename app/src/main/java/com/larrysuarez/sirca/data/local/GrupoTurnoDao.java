@@ -2,14 +2,13 @@ package com.larrysuarez.sirca.data.local;
 
 import androidx.room.Dao;
 import androidx.room.Insert;
-import androidx.room.OnConflictStrategy;
 import androidx.room.Query;
 
 import java.util.List;
 
 @Dao
 public interface GrupoTurnoDao {
-    @Insert(onConflict = OnConflictStrategy.ABORT)
+    @Insert()
     void insertar(GrupoTurnoEntity grupo);
 
     @Query("SELECT * FROM grupos_turno WHERE nombreCaja = :caja COLLATE NOCASE AND activo = 1 ORDER BY ordenRotacion")

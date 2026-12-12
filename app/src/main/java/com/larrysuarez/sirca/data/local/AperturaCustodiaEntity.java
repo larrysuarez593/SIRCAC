@@ -16,4 +16,11 @@ public class AperturaCustodiaEntity {
     @NonNull public String socioId;
     @NonNull public String monto;
     public long fechaMillis;
+
+    public AperturaCustodiaEntity() {
+        id = "";
+        nombreCaja = "";
+        socioId = "";
+        monto = "";
+    }
 }

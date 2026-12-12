@@ -18,5 +18,9 @@ public final class IntegranteGrupoEntity {
     @PrimaryKey @NonNull public String id;
     @NonNull public String grupoId;
     @NonNull public String socioId;
-    public IntegranteGrupoEntity() { }
+    public IntegranteGrupoEntity() {
+        id = "";
+        grupoId = "";
+        socioId = "";
+    }
 }

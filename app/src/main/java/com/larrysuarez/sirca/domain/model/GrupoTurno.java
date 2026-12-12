@@ -1,7 +1,5 @@
 package com.larrysuarez.sirca.domain.model;
 
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
@@ -16,8 +14,7 @@ public final class GrupoTurno {
         this.id = Objects.requireNonNull(id, "id");
         this.nombre = Objects.requireNonNull(nombre, "nombre");
         this.ordenRotacion = ordenRotacion;
-        this.sociosIds = Collections.unmodifiableList(new ArrayList<>(
-                Objects.requireNonNull(sociosIds, "sociosIds")));
+        this.sociosIds = List.copyOf(Objects.requireNonNull(sociosIds, "sociosIds"));
     }
 
     public String getId() { return id; }

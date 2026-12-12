@@ -41,5 +41,9 @@ public final class VotoAprobacionEntity {
 
     /** Room instancia la fila y rellena sus columnas. */
     public VotoAprobacionEntity() {
+        prestamoId = "";
+        miembroId = "";
+        cargo = "";
+        montoPropuesto = "";
     }
 }

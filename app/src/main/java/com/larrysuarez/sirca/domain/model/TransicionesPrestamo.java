@@ -119,7 +119,7 @@ public final class TransicionesPrestamo {
             );
         }
 
-        return copiarConEstado(prestamo, EstadoPrestamo.RECHAZADO);
+        return copiarConEstado(prestamo);
     }
 
     /**
@@ -140,7 +140,7 @@ public final class TransicionesPrestamo {
     }
 
     /** Crea una copia del préstamo conservando sus importes y cambiando su estado. */
-    private static Prestamo copiarConEstado(Prestamo prestamo, EstadoPrestamo nuevoEstado) {
-        return prestamo.conEstado(nuevoEstado);
+    private static Prestamo copiarConEstado(Prestamo prestamo) {
+        return prestamo.conEstado(EstadoPrestamo.RECHAZADO);
     }
 }

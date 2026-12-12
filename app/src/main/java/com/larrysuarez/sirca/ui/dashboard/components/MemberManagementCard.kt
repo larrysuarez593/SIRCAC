@@ -1,4 +1,4 @@
-package com.larrysuarez.sirca
+package com.larrysuarez.sirca.ui.dashboard.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column

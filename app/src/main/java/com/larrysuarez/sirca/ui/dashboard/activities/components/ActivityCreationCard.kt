@@ -1,0 +1,103 @@
+package com.larrysuarez.sirca.ui.dashboard.activities.components
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.larrysuarez.sirca.domain.model.ActividadCaja
+import com.larrysuarez.sirca.domain.model.GrupoTurno
+import com.larrysuarez.sirca.ui.dashboard.activities.etiqueta
+
+@Composable
+fun ActivityCreationCard(
+    name: String,
+    description: String,
+    group: String,
+    type: ActividadCaja.Tipo,
+    dateText: String,
+    groups: List<GrupoTurno>,
+    rotationEnabled: Boolean,
+    suggestedGroup: GrupoTurno?,
+    processing: Boolean,
+    message: String?,
+    hasError: Boolean,
+    automaticAssignment: Boolean,
+    onNameChange: (String) -> Unit,
+    onDescriptionChange: (String) -> Unit,
+    onGroupChange: (String) -> Unit,
+    onTypeChange: (ActividadCaja.Tipo) -> Unit,
+    onShowGroups: () -> Unit,
+    onSelectDate: () -> Unit,
+    onUseSuggestedGroup: () -> Unit,
+    onCreate: (ActividadCaja.AsignacionGrupo) -> Unit
+) {
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Nueva actividad", style = MaterialTheme.typography.titleMedium)
+            OutlinedTextField(name, onNameChange, label = { Text("Nombre") }, singleLine = true,
+                modifier = Modifier.fillMaxWidth())
+            OutlinedButton(onClick = onShowGroups, enabled = groups.isNotEmpty()) {
+                Text("Elegir grupo registrado")
+            }
+            ActivityTypeSelector(type, onTypeChange)
+            OutlinedTextField(description, onDescriptionChange, label = { Text("Descripción") },
+                modifier = Modifier.fillMaxWidth())
+            OutlinedButton(onClick = onSelectDate) { Text("Fecha: $dateText") }
+            OutlinedTextField(group, onGroupChange, label = { Text("Grupo responsable (manual)") },
+                singleLine = true, modifier = Modifier.fillMaxWidth())
+            SuggestedGroup(rotationEnabled, suggestedGroup, onUseSuggestedGroup)
+            Button(onClick = { onCreate(assignment(automaticAssignment)) },
+                enabled = !processing && name.isNotBlank()) {
+                if (processing) CircularProgressIndicator() else Text("Crear actividad")
+            }
+            ActivityCreationMessage(message, hasError)
+        }
+    }
+}
+
+private fun assignment(automatic: Boolean) = if (automatic) {
+    ActividadCaja.AsignacionGrupo.ROTACION
+} else {
+    ActividadCaja.AsignacionGrupo.MANUAL
+}
+
+@Composable
+private fun ActivityTypeSelector(type: ActividadCaja.Tipo, onChange: (ActividadCaja.Tipo) -> Unit) {
+    Text("Tipo de actividad", style = MaterialTheme.typography.bodyMedium)
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        ActividadCaja.Tipo.entries.forEach { option ->
+            if (type == option) Button(onClick = { onChange(option) }) {
+                Text(option.etiqueta())
+            } else OutlinedButton(onClick = { onChange(option) }) {
+                Text(option.etiqueta())
+            }
+        }
+    }
+}
+
+@Composable
+private fun SuggestedGroup(enabled: Boolean, group: GrupoTurno?, onUse: () -> Unit) {
+    if (enabled) {
+        Text(if (group == null) "Configura la rotación para asignar turnos automáticamente."
+            else "Turno del mes: ${group.nombre}")
+        if (group != null) OutlinedButton(onClick = onUse) { Text("Usar turno automático") }
+    }
+}
+
+@Composable
+private fun ActivityCreationMessage(message: String?, hasError: Boolean) {
+    if (message != null) Text(message, color = if (hasError) {
+        MaterialTheme.colorScheme.error
+    } else MaterialTheme.colorScheme.primary)
+}

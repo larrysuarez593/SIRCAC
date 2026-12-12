@@ -65,10 +65,6 @@ public final class RepositorioAportesRoom implements RepositorioAportes {
         return salida;
     }
 
-    @Override public Dinero totalPorSocio(String socioId, String caja) {
-        return sumar(dao.listarMontosPorSocio(texto(socioId), texto(caja)));
-    }
-
     @Override public Dinero totalPorCaja(String caja) {
         return sumar(dao.listarMontosPorCaja(texto(caja)));
     }

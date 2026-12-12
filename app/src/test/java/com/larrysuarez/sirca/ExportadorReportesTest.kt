@@ -2,6 +2,7 @@ package com.larrysuarez.sirca
 
 import com.larrysuarez.sirca.core.util.Dinero
 import com.larrysuarez.sirca.domain.model.MovimientoCaja
+import com.larrysuarez.sirca.ui.reportes.ExportadorCsv
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -26,7 +27,7 @@ class ExportadorReportesTest {
 
         val baseDir = tempFolder.newFolder()
         val nombresSocios = mapOf("SOCIO-001" to "+Juan Pérez")
-        val archivo = ExportadorReportes.exportarMovimientosCsv(baseDir, listOf(movPago), nombresSocios)
+        val archivo = ExportadorCsv.exportarMovimientos(baseDir, listOf(movPago), nombresSocios)
 
         assertTrue(archivo.exists())
         val bytes = archivo.readBytes()

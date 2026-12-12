@@ -11,5 +11,7 @@ public final class ConfiguracionRotacionEntity {
     @PrimaryKey @ColumnInfo(collate = ColumnInfo.NOCASE) @NonNull public String nombreCaja;
     public long mesInicioMillis;
     public boolean activa;
-    public ConfiguracionRotacionEntity() { }
+    public ConfiguracionRotacionEntity() {
+        nombreCaja = "";
+    }
 }

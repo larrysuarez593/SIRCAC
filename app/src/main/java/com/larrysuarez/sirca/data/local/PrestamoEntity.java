@@ -70,5 +70,15 @@ public final class PrestamoEntity {
 
     /** Room instancia la fila y rellena sus columnas. */
     public PrestamoEntity() {
+        id = "";
+        socioId = "";
+        nombreCaja = "";
+        montoSolicitado = "";
+        montoBase = "";
+        estado = "";
+        saldoPendiente = "";
+        moraPendiente = "";
+        interesPendiente = "";
+        estadoSync = "";
     }
 }

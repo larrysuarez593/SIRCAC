@@ -10,7 +10,7 @@ import org.json.JSONObject;
 
 import java.util.Optional;
 
-/** Conserva cifrados los datos institucionales usando claves propias de Android Keystore. */
+/** Conserva cifrada los datos institucionales usando claves propias de Android Keystore. */
 public final class DatosCajaManager implements RepositorioDatosCaja {
 
     private static final String IDENTIFICADOR = "datos_caja";

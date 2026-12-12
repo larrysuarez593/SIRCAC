@@ -1,4 +1,4 @@
-package com.larrysuarez.sirca
+package com.larrysuarez.sirca.ui.reportes
 
 import android.content.Context
 import android.content.Intent
@@ -12,15 +12,10 @@ import com.larrysuarez.sirca.domain.finanzas.CalculadoraCuota
 import com.larrysuarez.sirca.domain.finanzas.CalendarioPagos
 import com.larrysuarez.sirca.domain.finanzas.ReglasCaja
 import com.larrysuarez.sirca.domain.model.DatosCaja
-import com.larrysuarez.sirca.domain.model.MovimientoCaja
 import com.larrysuarez.sirca.domain.model.Prestamo
-import com.larrysuarez.sirca.domain.model.ResumenActividad
 import java.io.File
 import java.io.FileOutputStream
-import java.io.OutputStreamWriter
-import java.nio.charset.StandardCharsets
 import java.text.DateFormat
-import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
@@ -29,97 +24,6 @@ object ExportadorReportes {
     private const val PAGE_WIDTH = 595
     private const val PAGE_HEIGHT = 842
     private const val MARGIN = 48f
-
-    fun exportarActividadesCsv(context: Context, resumenes: List<ResumenActividad>): File {
-        val carpeta = File(context.cacheDir, "exportaciones").apply {
-            if (!exists() && !mkdirs()) throw IllegalStateException("No se pudo crear la carpeta de exportaciones")
-        }
-        val archivo = File(carpeta, "reporte_actividades.csv")
-        val formatoFecha = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
-        FileOutputStream(archivo).use { fos ->
-            fos.write(byteArrayOf(0xEF.toByte(), 0xBB.toByte(), 0xBF.toByte()))
-            OutputStreamWriter(fos, StandardCharsets.UTF_8).use { writer ->
-                val encabezados = listOf(
-                    "Actividad", "Tipo", "Fecha", "Grupo", "Estado",
-                    "Cargos (L)", "Recibido (L)", "Pendiente (L)", "Gastos (L)", "Resultado neto (L)"
-                )
-                writer.write(encabezados.joinToString(",") { celda(it) } + "\n")
-                resumenes.forEach { resumen ->
-                    val actividad = resumen.actividad
-                    val fila = listOf(
-                        actividad.nombre,
-                        actividad.tipo.name,
-                        formatoFecha.format(Date(actividad.fechaMillis)),
-                        actividad.grupoResponsable,
-                        actividad.estado.name,
-                        resumen.totalCargos,
-                        resumen.totalRecibido,
-                        resumen.pendiente,
-                        resumen.totalGastos,
-                        resumen.resultadoNeto
-                    )
-                    writer.write(fila.joinToString(",") { celda(it) } + "\n")
-                }
-            }
-        }
-        return archivo
-    }
-
-    fun exportarMovimientosCsv(
-        context: Context,
-        movimientos: List<MovimientoCaja>,
-        nombresSocios: Map<String, String>
-    ): File = exportarMovimientosCsv(context.cacheDir, movimientos, nombresSocios)
-
-    fun exportarMovimientosCsv(
-        carpetaBase: File,
-        movimientos: List<MovimientoCaja>,
-        nombresSocios: Map<String, String>
-    ): File {
-        val carpeta = File(carpetaBase, "exportaciones").apply {
-            if (!exists() && !mkdirs()) throw IllegalStateException("No se pudo crear la carpeta de exportaciones")
-        }
-        val archivo = File(carpeta, "libro_diario.csv")
-        val dateFormat = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault())
-
-        FileOutputStream(archivo).use { fos ->
-            // Inyectar BOM UTF-8 para reconocimiento automático en MS Excel
-            fos.write(byteArrayOf(0xEF.toByte(), 0xBB.toByte(), 0xBF.toByte()))
-            OutputStreamWriter(fos, StandardCharsets.UTF_8).use { writer ->
-                val encabezados = listOf(
-                    "ID Movimiento",
-                    "Fecha",
-                    "Tipo",
-                    "Socio",
-                    "Monto (L)",
-                    "Préstamo",
-                    "Registrado Por"
-                )
-                writer.write(encabezados.joinToString(",") { celda(it) } + "\n")
-
-                movimientos.forEach { mov ->
-                    val fecha = dateFormat.format(Date(mov.fechaMillis))
-                    val socio = nombresSocios[mov.socioId] ?: mov.socioId
-                    val fila = listOf(
-                        mov.id,
-                        fecha,
-                        mov.tipo,
-                        socio,
-                        mov.monto.toString(),
-                        mov.prestamoId,
-                        mov.registradoPor
-                    )
-                    writer.write(fila.joinToString(",") { celda(it) } + "\n")
-                }
-            }
-        }
-        return archivo
-    }
-
-    private fun celda(v: String): String {
-        val seguro = if (v.isNotEmpty() && v[0] in "=+-@") "'$v" else v
-        return "\"" + seguro.replace("\"", "\"\"") + "\""
-    }
 
     fun generarPdfPagare(
         context: Context,

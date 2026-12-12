@@ -2,14 +2,13 @@ package com.larrysuarez.sirca.data.local;
 
 import androidx.room.Dao;
 import androidx.room.Insert;
-import androidx.room.OnConflictStrategy;
 import androidx.room.Query;
 
 import java.util.List;
 
 @Dao
 public interface IntegranteGrupoDao {
-    @Insert(onConflict = OnConflictStrategy.ABORT)
+    @Insert()
     void insertar(IntegranteGrupoEntity integrante);
 
     @Query("DELETE FROM integrantes_grupo WHERE grupoId = :grupoId")

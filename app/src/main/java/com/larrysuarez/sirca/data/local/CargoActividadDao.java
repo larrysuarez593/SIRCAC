@@ -2,14 +2,13 @@ package com.larrysuarez.sirca.data.local;
 
 import androidx.room.Dao;
 import androidx.room.Insert;
-import androidx.room.OnConflictStrategy;
 import androidx.room.Query;
 
 import java.util.List;
 
 @Dao
 public interface CargoActividadDao {
-    @Insert(onConflict = OnConflictStrategy.ABORT)
+    @Insert()
     void insertar(CargoActividadEntity cargo);
 
     @Query("SELECT * FROM cargos_actividad WHERE actividadId = :actividadId "

@@ -1,4 +1,6 @@
-package com.larrysuarez.sirca
+package com.larrysuarez.sirca.ui.dashboard.activities
+
+import com.larrysuarez.sirca.ui.dashboard.activities.components.ActivityCreationCard
 
 import android.app.DatePickerDialog
 import androidx.compose.foundation.layout.Arrangement
@@ -22,6 +24,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.Switch
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -74,7 +77,7 @@ fun PantallaActividades(
     var grupo by remember { mutableStateOf("") }
     var tipo by remember { mutableStateOf(ActividadCaja.Tipo.COMIDA) }
     var asignacionAutomatica by remember { mutableStateOf(false) }
-    var fechaMillis by remember { mutableStateOf(System.currentTimeMillis()) }
+    var fechaMillis by remember { mutableLongStateOf(System.currentTimeMillis()) }
     var actividadSeleccionadaId by remember { mutableStateOf<String?>(null) }
     var mostrarGrupos by remember { mutableStateOf(false) }
     var periodoReporte by remember { mutableStateOf(Calendar.getInstance().get(Calendar.YEAR).toString()) }
@@ -84,7 +87,7 @@ fun PantallaActividades(
     var editarIntegrantes by remember { mutableStateOf(false) }
     var grupoEditandoId by remember { mutableStateOf<String?>(null) }
     var fechaInicioRotacion by remember(configuracionRotacion) {
-        mutableStateOf(configuracionRotacion.mesInicioMillis.takeIf { it > 0L } ?: System.currentTimeMillis())
+        mutableLongStateOf(configuracionRotacion.mesInicioMillis.takeIf { it > 0L } ?: System.currentTimeMillis())
     }
     val actividadesFiltradas = resumenes.filter { resumen ->
         val anio = Calendar.getInstance().apply { timeInMillis = resumen.actividad.fechaMillis }
@@ -112,83 +115,45 @@ fun PantallaActividades(
 
     LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
-            Card(Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Nueva actividad", style = MaterialTheme.typography.titleMedium)
-                    OutlinedTextField(
-                        value = nombre, onValueChange = { nombre = it },
-                        modifier = Modifier.fillMaxWidth(), label = { Text("Nombre") },
-                        singleLine = true
-                    )
-                    OutlinedButton(onClick = { mostrarGrupos = true }, enabled = grupos.isNotEmpty()) {
-                        Text("Elegir grupo registrado")
-                    }
-                    Text("Tipo de actividad", style = MaterialTheme.typography.bodyMedium)
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        ActividadCaja.Tipo.values().forEach { opcion ->
-                            if (tipo == opcion) Button(onClick = { tipo = opcion }) {
-                                Text(opcion.etiqueta())
-                            } else OutlinedButton(onClick = { tipo = opcion }) {
-                                Text(opcion.etiqueta())
-                            }
-                        }
-                    }
-                    OutlinedTextField(
-                        value = descripcion, onValueChange = { descripcion = it },
-                        modifier = Modifier.fillMaxWidth(), label = { Text("Descripción") }
-                    )
-                    OutlinedButton(onClick = {
-                        val calendario = Calendar.getInstance().apply { timeInMillis = fechaMillis }
-                        DatePickerDialog(
-                            contexto,
-                            { _, anio, mes, dia ->
-                                fechaMillis = Calendar.getInstance().apply {
-                                    set(anio, mes, dia, 12, 0, 0)
-                                    set(Calendar.MILLISECOND, 0)
-                                }.timeInMillis
-                            },
-                            calendario.get(Calendar.YEAR), calendario.get(Calendar.MONTH),
-                            calendario.get(Calendar.DAY_OF_MONTH)
-                        ).show()
-                    }) { Text("Fecha: $fechaTexto") }
-                    OutlinedTextField(
-                        value = grupo, onValueChange = { grupo = it; asignacionAutomatica = false },
-                        modifier = Modifier.fillMaxWidth(), label = { Text("Grupo responsable (manual)") },
-                        singleLine = true
-                    )
-                    if (configuracionRotacion.activa) {
-                        Text(if (grupoSugerido == null) "Configura la rotación para asignar turnos automáticamente."
-                            else "Turno del mes: ${grupoSugerido.nombre}")
-                        if (grupoSugerido != null) {
-                            OutlinedButton(onClick = {
-                                grupo = grupoSugerido.nombre
-                                asignacionAutomatica = true
-                            }) { Text("Usar turno automático") }
-                        }
-                    }
-                    Button(
-                        onClick = {
-                            val modo = if (asignacionAutomatica) ActividadCaja.AsignacionGrupo.ROTACION
-                            else ActividadCaja.AsignacionGrupo.MANUAL
-                            onCrear(nombre.trim(), tipo, descripcion.trim(), fechaMillis, grupo.trim(), modo)
-                            nombre = ""
-                            descripcion = ""
-                            grupo = ""
-                        },
-                        enabled = !procesando && nombre.isNotBlank()
-                    ) {
-                        if (procesando) CircularProgressIndicator()
-                        else Text("Crear actividad")
-                    }
-                    if (mensaje != null) {
-                        Text(
-                            mensaje,
-                            color = if (error) MaterialTheme.colorScheme.error
-                            else MaterialTheme.colorScheme.primary
-                        )
-                    }
+            ActivityCreationCard(
+                name = nombre,
+                description = descripcion,
+                group = grupo,
+                type = tipo,
+                dateText = fechaTexto,
+                groups = grupos,
+                rotationEnabled = configuracionRotacion.activa,
+                suggestedGroup = grupoSugerido,
+                processing = procesando,
+                message = mensaje,
+                hasError = error,
+                automaticAssignment = asignacionAutomatica,
+                onNameChange = { nombre = it },
+                onDescriptionChange = { descripcion = it },
+                onGroupChange = { grupo = it; asignacionAutomatica = false },
+                onTypeChange = { tipo = it },
+                onShowGroups = { mostrarGrupos = true },
+                onSelectDate = {
+                    val calendario = Calendar.getInstance().apply { timeInMillis = fechaMillis }
+                    DatePickerDialog(contexto, { _, anio, mes, dia ->
+                        fechaMillis = Calendar.getInstance().apply {
+                            set(anio, mes, dia, 12, 0, 0)
+                            set(Calendar.MILLISECOND, 0)
+                        }.timeInMillis
+                    }, calendario.get(Calendar.YEAR), calendario.get(Calendar.MONTH),
+                        calendario.get(Calendar.DAY_OF_MONTH)).show()
+                },
+                onUseSuggestedGroup = {
+                    grupo = grupoSugerido?.nombre.orEmpty()
+                    asignacionAutomatica = true
+                },
+                onCreate = { modo ->
+                    onCrear(nombre.trim(), tipo, descripcion.trim(), fechaMillis, grupo.trim(), modo)
+                    nombre = ""
+                    descripcion = ""
+                    grupo = ""
                 }
-            }
+            )
         }
         item {
             val miembrosPorId = socios.associate { it.id to it.nombre }
@@ -392,193 +357,3 @@ fun PantallaActividades(
     }
 }
 
-@Composable
-private fun DetalleActividadCaja(
-    actividad: ActividadCaja,
-    socios: List<Socio>,
-    cargos: List<CargoActividad>,
-    pagos: List<PagoActividad>,
-    gastos: List<GastoActividad>,
-    resumen: ResumenActividad?,
-    cargando: Boolean,
-    mensaje: String?,
-    error: Boolean,
-    onVolver: () -> Unit,
-    onCrearCargo: (String, String, Int, String) -> Unit,
-    onRegistrarPago: (String, String, String) -> Unit,
-    onRegistrarGasto: (String, String, String, Long) -> Unit
-) {
-    val contexto = LocalContext.current
-    var socioSeleccionado by remember(socios) { mutableStateOf(socios.firstOrNull()?.id.orEmpty()) }
-    var mostrarSocios by remember { mutableStateOf(false) }
-    var concepto by remember { mutableStateOf("Plato de comida") }
-    var cantidad by remember { mutableStateOf("1") }
-    var precio by remember { mutableStateOf("") }
-    var montoPago by remember { mutableStateOf("") }
-    var observacionPago by remember { mutableStateOf("") }
-    var conceptoGasto by remember { mutableStateOf("") }
-    var montoGasto by remember { mutableStateOf("") }
-    var pagadoPor by remember { mutableStateOf("") }
-    var fechaGasto by remember { mutableStateOf(System.currentTimeMillis()) }
-    val nombres = socios.associate { it.id to it.nombre }
-    val totalCargos = cargos.fold(Dinero.de("0.00")) { total, cargo -> total.sumar(Dinero.de(cargo.monto)) }
-    val totalPagos = pagos.fold(Dinero.de("0.00")) { total, pago -> total.sumar(Dinero.de(pago.monto)) }
-    val pendiente = totalCargos.restar(totalPagos)
-
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(actividad.nombre, style = MaterialTheme.typography.titleMedium)
-                TextButton(onClick = onVolver) { Text("Cerrar detalle") }
-            }
-            Text("Total cobrado: L ${totalCargos} · Recibido: L ${totalPagos}")
-            Text("Pendiente: L $pendiente", style = MaterialTheme.typography.titleSmall)
-            if (resumen != null) {
-                Text("Gastos pagados: L ${resumen.totalGastos} · Resultado neto: L ${resumen.resultadoNeto}")
-            }
-
-            Text("Registrar participación", style = MaterialTheme.typography.titleSmall)
-            OutlinedButton(onClick = { mostrarSocios = true }, enabled = socios.isNotEmpty()) {
-                Text(nombres[socioSeleccionado] ?: "Seleccionar socio")
-            }
-            OutlinedTextField(
-                value = concepto, onValueChange = { concepto = it },
-                modifier = Modifier.fillMaxWidth(), label = { Text("Concepto") }, singleLine = true
-            )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(
-                    value = cantidad, onValueChange = { cantidad = it.filter(Char::isDigit) },
-                    modifier = Modifier.weight(1f), label = { Text("Cantidad") }, singleLine = true
-                )
-                OutlinedTextField(
-                    value = precio, onValueChange = { precio = it },
-                    modifier = Modifier.weight(1f), label = { Text("Precio unitario (L)") }, singleLine = true
-                )
-            }
-            Button(
-                onClick = {
-                    onCrearCargo(socioSeleccionado, concepto.trim(), cantidad.toIntOrNull() ?: 0, precio)
-                    cantidad = "1"
-                    precio = ""
-                },
-                enabled = !cargando && actividad.estado == ActividadCaja.Estado.ABIERTA &&
-                    socioSeleccionado.isNotBlank() && concepto.isNotBlank() &&
-                    (cantidad.toIntOrNull() ?: 0) > 0 && precio.isNotBlank()
-            ) { Text("Agregar cargo") }
-
-            Text("Registrar pago", style = MaterialTheme.typography.titleSmall)
-            OutlinedTextField(
-                value = montoPago, onValueChange = { montoPago = it },
-                modifier = Modifier.fillMaxWidth(), label = { Text("Monto recibido (L)") }, singleLine = true
-            )
-            OutlinedTextField(
-                value = observacionPago, onValueChange = { observacionPago = it },
-                modifier = Modifier.fillMaxWidth(), label = { Text("Observación (opcional)") }
-            )
-            Button(
-                onClick = {
-                    onRegistrarPago(socioSeleccionado, montoPago, observacionPago)
-                    montoPago = ""
-                    observacionPago = ""
-                },
-                enabled = !cargando && socioSeleccionado.isNotBlank() && montoPago.isNotBlank()
-            ) { Text("Registrar pago") }
-            Text("Registrar gasto pagado", style = MaterialTheme.typography.titleSmall)
-            Text("El gasto se descuenta de la liquidez de caja.", style = MaterialTheme.typography.bodySmall)
-            OutlinedTextField(
-                value = conceptoGasto, onValueChange = { conceptoGasto = it },
-                modifier = Modifier.fillMaxWidth(), label = { Text("Concepto del gasto") }, singleLine = true
-            )
-            OutlinedTextField(
-                value = montoGasto, onValueChange = { montoGasto = it },
-                modifier = Modifier.fillMaxWidth(), label = { Text("Monto pagado (L)") }, singleLine = true
-            )
-            OutlinedTextField(
-                value = pagadoPor, onValueChange = { pagadoPor = it },
-                modifier = Modifier.fillMaxWidth(), label = { Text("Quién pagó") }, singleLine = true
-            )
-            OutlinedButton(onClick = {
-                val calendario = Calendar.getInstance().apply { timeInMillis = fechaGasto }
-                DatePickerDialog(
-                    contexto,
-                    { _, anio, mes, dia ->
-                        fechaGasto = Calendar.getInstance().apply {
-                            set(anio, mes, dia, 12, 0, 0)
-                            set(Calendar.MILLISECOND, 0)
-                        }.timeInMillis
-                    },
-                    calendario.get(Calendar.YEAR), calendario.get(Calendar.MONTH),
-                    calendario.get(Calendar.DAY_OF_MONTH)
-                ).show()
-            }) {
-                Text("Fecha del gasto: ${DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(fechaGasto))}")
-            }
-            Button(
-                onClick = {
-                    onRegistrarGasto(conceptoGasto.trim(), montoGasto, pagadoPor.trim(), fechaGasto)
-                    conceptoGasto = ""
-                    montoGasto = ""
-                    pagadoPor = ""
-                },
-                enabled = !cargando && actividad.estado == ActividadCaja.Estado.ABIERTA &&
-                    conceptoGasto.isNotBlank() && montoGasto.isNotBlank() && pagadoPor.isNotBlank()
-            ) { Text("Guardar gasto") }
-            if (mensaje != null) {
-                Text(mensaje, color = if (error) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary)
-            }
-            if (cargando) CircularProgressIndicator()
-
-            Text("Saldos por socio", style = MaterialTheme.typography.titleSmall)
-            val idsSocios = (cargos.map { it.socioId } + pagos.map { it.socioId }).distinct()
-            if (idsSocios.isEmpty()) Text("Todavía no hay participantes registrados.")
-            idsSocios.forEach { id ->
-                val adeudado = cargos.filter { it.socioId == id }
-                    .fold(Dinero.de("0.00")) { total, cargo -> total.sumar(Dinero.de(cargo.monto)) }
-                val abonado = pagos.filter { it.socioId == id }
-                    .fold(Dinero.de("0.00")) { total, pago -> total.sumar(Dinero.de(pago.monto)) }
-                Text("${nombres[id] ?: "Socio"}: cargo L $adeudado · pagado L $abonado · pendiente L ${adeudado.restar(abonado)}")
-            }
-            if (cargos.isNotEmpty()) {
-                Text("Cargos", style = MaterialTheme.typography.titleSmall)
-                cargos.forEach { cargo ->
-                    Text("${nombres[cargo.socioId] ?: "Socio"} · ${cargo.concepto}: ${cargo.cantidad} × L ${cargo.precioUnitario} = L ${cargo.monto}")
-                }
-            }
-            if (pagos.isNotEmpty()) {
-                Text("Pagos recibidos", style = MaterialTheme.typography.titleSmall)
-                pagos.forEach { pago ->
-                    Text("${nombres[pago.socioId] ?: "Socio"} · L ${pago.monto}${if (pago.observacion.isBlank()) "" else " · ${pago.observacion}"}")
-                }
-            }
-            if (gastos.isNotEmpty()) {
-                Text("Gastos", style = MaterialTheme.typography.titleSmall)
-                gastos.forEach { gasto ->
-                    Text("${gasto.concepto} · L ${gasto.monto} · pagado por ${gasto.pagadoPor}")
-                }
-            }
-        }
-    }
-    if (mostrarSocios) {
-        AlertDialog(
-            onDismissRequest = { mostrarSocios = false },
-            title = { Text("Seleccionar socio") },
-            text = {
-                LazyColumn(Modifier.heightIn(max = 320.dp)) {
-                    items(socios, key = { it.id }) { socio ->
-                        TextButton(onClick = {
-                            socioSeleccionado = socio.id
-                            mostrarSocios = false
-                        }) { Text(socio.nombre) }
-                    }
-                }
-            },
-            confirmButton = { TextButton(onClick = { mostrarSocios = false }) { Text("Cancelar") } }
-        )
-    }
-}
-
-private fun ActividadCaja.Tipo.etiqueta(): String = when (this) {
-    ActividadCaja.Tipo.COMIDA -> "Comida"
-    ActividadCaja.Tipo.RIFA -> "Rifa"
-    ActividadCaja.Tipo.OTRA -> "Otra"
-}

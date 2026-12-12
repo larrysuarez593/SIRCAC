@@ -1,6 +1,8 @@
 package com.larrysuarez.sirca.core.util;
 
 // BigDecimal representa decimales con precisión; es adecuado para cantidades de dinero.
+import androidx.annotation.NonNull;
+
 import java.math.BigDecimal;
 // RoundingMode permite elegir la regla que se usará al redondear.
 import java.math.RoundingMode;
@@ -49,6 +51,7 @@ public final class Dinero {
      *
      * @return el valor con dos decimales, por ejemplo "125.50"
      */
+    @NonNull
     @Override
     public String toString() {
         // toPlainString evita mostrar la cantidad con notación científica.

@@ -46,7 +46,7 @@ public final class RepositorioActividadesRoom {
         if (fechaMillis <= 0L || ahoraMillis <= 0L) {
             throw new IllegalArgumentException("Las fechas de la actividad no son válidas");
         }
-        ActividadCaja.AsignacionGrupo modo = requerido(asignacionGrupo, "asignacionGrupo");
+        ActividadCaja.AsignacionGrupo modo = requerido(asignacionGrupo);
         String nombreGrupo = grupo == null ? "" : grupo.trim();
         if (modo == ActividadCaja.AsignacionGrupo.ROTACION) {
             GrupoTurno sugerido = grupos.sugerir(caja, fechaMillis);
@@ -57,7 +57,7 @@ public final class RepositorioActividadesRoom {
         }
         ActividadCaja actividad = new ActividadCaja(
                 UUID.randomUUID().toString(), requerido(caja, "caja"),
-                requerido(nombre, "nombre"), requerido(tipo, "tipo"),
+                requerido(nombre, "nombre"), requerido(tipo),
                 descripcion == null ? "" : descripcion.trim(), fechaMillis,
                 nombreGrupo, modo,
                 ActividadCaja.Estado.ABIERTA, requerido(creadoPor, "creadoPor"), ahoraMillis);
@@ -262,15 +262,15 @@ public final class RepositorioActividadesRoom {
         return valor.trim();
     }
 
-    private static ActividadCaja.Tipo requerido(ActividadCaja.Tipo valor, String campo) {
-        if (valor == null) throw new IllegalArgumentException(campo + " es obligatorio");
+    private static ActividadCaja.Tipo requerido(ActividadCaja.Tipo valor) {
+        if (valor == null) throw new IllegalArgumentException("tipo" + " es obligatorio");
         return valor;
     }
 
     private static ActividadCaja.AsignacionGrupo requerido(
-            ActividadCaja.AsignacionGrupo valor, String campo
+            ActividadCaja.AsignacionGrupo valor
     ) {
-        if (valor == null) throw new IllegalArgumentException(campo + " es obligatorio");
+        if (valor == null) throw new IllegalArgumentException("asignacionGrupo" + " es obligatorio");
         return valor;
     }
 }

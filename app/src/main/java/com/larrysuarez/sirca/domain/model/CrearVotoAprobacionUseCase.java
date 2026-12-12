@@ -49,14 +49,14 @@ public final class CrearVotoAprobacionUseCase {
         }
         Optional<SesionAutenticada> sesionEncontrada =
                 gestorSesion.obtenerSesionActiva(ahoraMonotonoMillis);
-        if (!sesionEncontrada.isPresent()) {
+        if (sesionEncontrada.isEmpty()) {
             throw new SecurityException("Se requiere una sesión autenticada para votar");
         }
         Objects.requireNonNull(montoPropuesto, "montoPropuesto no puede ser null");
 
         String socioId = sesionEncontrada.get().getSocioId();
         Optional<Cargo> cargoEncontrado = cargosSocios.obtenerCargoActivo(socioId);
-        if (cargoEncontrado == null || !cargoEncontrado.isPresent()) {
+        if (cargoEncontrado == null || cargoEncontrado.isEmpty()) {
             throw new SecurityException("El socio no existe o no está activo en la caja");
         }
 

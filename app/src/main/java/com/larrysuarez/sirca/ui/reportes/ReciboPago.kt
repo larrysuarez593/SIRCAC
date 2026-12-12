@@ -1,4 +1,4 @@
-package com.larrysuarez.sirca
+package com.larrysuarez.sirca.ui.reportes
 
 import com.larrysuarez.sirca.core.util.Dinero
 import com.larrysuarez.sirca.domain.model.DatosCaja

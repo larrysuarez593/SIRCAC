@@ -17,5 +17,9 @@ public final class GrupoTurnoEntity {
     @NonNull public String nombre;
     public int ordenRotacion;
     public boolean activo;
-    public GrupoTurnoEntity() { }
+    public GrupoTurnoEntity() {
+        id = "";
+        nombreCaja = "";
+        nombre = "";
+    }
 }

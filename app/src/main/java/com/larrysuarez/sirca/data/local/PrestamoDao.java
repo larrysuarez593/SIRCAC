@@ -2,7 +2,6 @@ package com.larrysuarez.sirca.data.local;
 
 import androidx.room.Dao;
 import androidx.room.Insert;
-import androidx.room.OnConflictStrategy;
 import androidx.room.Query;
 import androidx.room.Update;
 
@@ -33,11 +32,11 @@ public interface PrestamoDao {
     List<VotoAprobacionEntity> obtenerVotos(String prestamoId);
 
     /** Inserta sin reemplazar datos si ya existe el identificador. */
-    @Insert(onConflict = OnConflictStrategy.ABORT)
+    @Insert()
     void insertar(PrestamoEntity prestamo);
 
     /** Actualiza sin ignorar conflictos de integridad. */
-    @Update(onConflict = OnConflictStrategy.ABORT)
+    @Update()
     int actualizar(PrestamoEntity prestamo);
 
     /** Elimina el historial anterior antes de guardar la nueva instantánea. */
@@ -45,10 +44,10 @@ public interface PrestamoDao {
     void eliminarVotos(String prestamoId);
 
     /** Inserta los votos como parte de la misma transacción que el préstamo. */
-    @Insert(onConflict = OnConflictStrategy.ABORT)
+    @Insert()
     void insertarVotos(List<VotoAprobacionEntity> votos);
 
     /** Registra el egreso vinculado al desembolso dentro de la transacción activa. */
-    @Insert(onConflict = OnConflictStrategy.ABORT)
+    @Insert()
     void insertarMovimiento(MovimientoCajaEntity movimiento);
 }

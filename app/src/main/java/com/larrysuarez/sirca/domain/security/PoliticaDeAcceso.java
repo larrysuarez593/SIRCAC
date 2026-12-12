@@ -41,9 +41,9 @@ public final class PoliticaDeAcceso {
         switch (cargo) {
             case PRESIDENTE:
             case VICEPRESIDENTE:
-                return conPermisos(PERMISOS_OPERATIVOS, Permiso.VALIDAR_EXPEDIENTE);
+                return conPermisos(Permiso.VALIDAR_EXPEDIENTE);
             case TESORERO:
-                return conPermisos(PERMISOS_OPERATIVOS, Permiso.DESEMBOLSAR);
+                return conPermisos(Permiso.DESEMBOLSAR);
             case COMITE_CREDITO:
                 return Collections.singleton(Permiso.APROBAR_CREDITO);
             case COMITE_FISCALIZACION:
@@ -96,8 +96,8 @@ public final class PoliticaDeAcceso {
     }
 
     /** Crea una copia inmutable del conjunto operativo con un permiso adicional. */
-    private static Set<Permiso> conPermisos(Set<Permiso> base, Permiso adicional) {
-        EnumSet<Permiso> permisos = EnumSet.copyOf(base);
+    private static Set<Permiso> conPermisos(Permiso adicional) {
+        EnumSet<Permiso> permisos = EnumSet.copyOf(PoliticaDeAcceso.PERMISOS_OPERATIVOS);
         permisos.add(adicional);
         return conjuntoInmutable(permisos);
     }

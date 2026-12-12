@@ -26,5 +26,13 @@ public final class CargoActividadEntity {
     @NonNull public String monto;
     @NonNull public String registradoPor;
     public long fechaMillis;
-    public CargoActividadEntity() { }
+    public CargoActividadEntity() {
+        id = "";
+        actividadId = "";
+        socioId = "";
+        concepto = "";
+        precioUnitario = "";
+        monto = "";
+        registradoPor = "";
+    }
 }

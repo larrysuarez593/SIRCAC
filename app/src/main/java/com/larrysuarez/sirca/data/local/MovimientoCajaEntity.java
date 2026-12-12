@@ -32,5 +32,14 @@ public final class MovimientoCajaEntity {
     public boolean eliminado;
     @ColumnInfo(name = "estado_sync") @NonNull public String estadoSync;
 
-    public MovimientoCajaEntity() { }
+    public MovimientoCajaEntity() {
+        id = "";
+        socioId = "";
+        nombreCaja = "";
+        monto = "";
+        tipo = "";
+        referenciaId = "";
+        registradoPor = "";
+        estadoSync = "";
+    }
 }

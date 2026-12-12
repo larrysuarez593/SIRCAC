@@ -2,7 +2,6 @@ package com.larrysuarez.sirca.data.local;
 
 import androidx.room.Dao;
 import androidx.room.Insert;
-import androidx.room.OnConflictStrategy;
 import androidx.room.Query;
 import androidx.room.Update;
 
@@ -34,7 +33,7 @@ public interface TransferenciaEfectivoDao {
             + "AND estado = 'PENDIENTE' AND (remitenteId = :socioId OR destinatarioId = :socioId)")
     int contarPendientesPorCustodio(String caja, String socioId);
 
-    @Insert(onConflict = OnConflictStrategy.ABORT)
+    @Insert()
     void insertar(TransferenciaEfectivoEntity fila);
 
     @Update

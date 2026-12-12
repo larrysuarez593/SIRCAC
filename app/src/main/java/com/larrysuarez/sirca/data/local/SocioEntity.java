@@ -49,5 +49,12 @@ public final class SocioEntity {
 
     /** Room instancia la fila y rellena sus columnas. */
     public SocioEntity() {
+        id = "";
+        dni = "";
+        nombre = "";
+        telefono = "";
+        cargo = "";
+        nombreCaja = "";
+        estadoSync = "";
     }
 }

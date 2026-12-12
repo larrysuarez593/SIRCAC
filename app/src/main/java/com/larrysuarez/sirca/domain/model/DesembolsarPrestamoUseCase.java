@@ -43,7 +43,7 @@ public final class DesembolsarPrestamoUseCase {
 
         Optional<SesionAutenticada> sesion =
                 gestorSesion.obtenerSesionActiva(ahoraMonotonoMillis);
-        if (!sesion.isPresent()) {
+        if (sesion.isEmpty()) {
             throw new SecurityException("Se requiere una sesión autenticada para desembolsar");
         }
         Socio operador = socios.obtenerPorId(sesion.get().getSocioId())

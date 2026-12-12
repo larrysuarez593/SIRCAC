@@ -139,22 +139,17 @@ public final class RespaldoDatosManager {
             }
             db.execSQL("CREATE TABLE " + alias + ".sirca_backup_metadata ("
                     + "id INTEGER NOT NULL PRIMARY KEY CHECK (id = 1), json TEXT NOT NULL)");
-            SupportSQLiteStatement insertar = db.compileStatement(
+            try (SupportSQLiteStatement insertar = db.compileStatement(
                     "INSERT INTO " + alias + ".sirca_backup_metadata (id, json) VALUES (1, ?)"
-            );
-            try {
+            )) {
                 insertar.bindString(1, metadatos);
                 insertar.executeInsert();
-            } finally {
-                insertar.close();
             }
             db.execSQL("DETACH DATABASE " + alias);
             adjunta = false;
             if (!archivoTemporal.isFile() || archivoTemporal.length() == 0) {
                 throw new IOException("La copia temporal de la base de datos quedó vacía");
             }
-        } catch (IOException exception) {
-            throw exception;
         } catch (RuntimeException exception) {
             throw new IOException("SQLCipher no pudo crear la copia de la base de datos", exception);
         } finally {
@@ -200,7 +195,7 @@ public final class RespaldoDatosManager {
         }
     }
 
-    /** Valida un paquete y restaura la base y credenciales en el almacenamiento de este equipo. */
+    /** Válida un paquete y restaura la base y credenciales en el almacenamiento de este equipo. */
     public static void importar(Context context, Uri origen, char[] contrasena) throws IOException {
         if (context == null || origen == null || contrasena == null) {
             limpiar(contrasena);

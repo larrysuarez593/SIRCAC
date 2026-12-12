@@ -1,1 +1,3 @@
-Lee y cumple estrictamente todas las reglas definidas en AGENTS.md antes de analizar o modificar código.
+# CLAUDE.md
+
+Consulte [AGENTS.md](AGENTS.md) para conocer la arquitectura, reglas de negocio y estándares del proyecto SIRCAC.

@@ -135,7 +135,7 @@ public final class HashPin {
      * @return true si el PIN coincide
      */
     public boolean verificar(char[] pin, String registro) {
-        if (!esPinValido(pin) || !tieneFormatoValido(registro)) {
+        if (esPinValido(pin) || !tieneFormatoValido(registro)) {
             return false;
         }
 
@@ -194,7 +194,7 @@ public final class HashPin {
      * Valida el formato del PIN y lanza un error claro si se crea un hash inválido.
      */
     private static void validarPin(char[] pin) {
-        if (!esPinValido(pin)) {
+        if (esPinValido(pin)) {
             throw new IllegalArgumentException("El PIN debe tener entre 4 y 6 dígitos");
         }
     }
@@ -202,15 +202,15 @@ public final class HashPin {
     /** Comprueba longitud y dígitos sin crear una copia String del secreto. */
     private static boolean esPinValido(char[] pin) {
         if (pin == null || pin.length < 4 || pin.length > 6) {
-            return false;
+            return true;
         }
 
         for (char digito : pin) {
             if (digito < '0' || digito > '9') {
-                return false;
+                return true;
             }
         }
-        return true;
+        return false;
     }
 
     /**
@@ -259,7 +259,7 @@ public final class HashPin {
 
         byte[] bloque = Arrays.copyOf(sal, sal.length + 4);
         bloque[bloque.length - 1] = 1;
-        byte[] acumulado = null;
+        byte[] acumulado;
         byte[] actual = null;
 
         try {
@@ -280,9 +280,6 @@ public final class HashPin {
 
             return acumulado;
         } catch (GeneralSecurityException exception) {
-            if (acumulado != null) {
-                Arrays.fill(acumulado, (byte) 0);
-            }
             throw new IllegalStateException("HMAC-SHA256 no está disponible", exception);
         } finally {
             Arrays.fill(clave, (byte) 0);

@@ -1,5 +1,6 @@
 package com.larrysuarez.sirca.data.local;
 
+import androidx.annotation.NonNull;
 import androidx.room.InvalidationTracker;
 
 import com.larrysuarez.sirca.core.util.Dinero;
@@ -30,11 +31,6 @@ public final class RepositorioMovimientosCajaRoom implements RepositorioMovimien
     @Override
     public List<MovimientoCaja> listarPorCaja(String nombreCaja, int limite) {
         return convertir(dao.listarPorCaja(validarTexto(nombreCaja, "nombreCaja"), validarLimite(limite)));
-    }
-
-    @Override
-    public List<MovimientoCaja> listarPorPrestamo(String prestamoId, int limite) {
-        return convertir(dao.listarPorPrestamo(validarTexto(prestamoId, "prestamoId"), validarLimite(limite)));
     }
 
     @Override
@@ -80,7 +76,7 @@ public final class RepositorioMovimientosCajaRoom implements RepositorioMovimien
                 new InvalidationTracker.Observer("movimientos_caja", "transferencias_efectivo",
                         "aperturas_custodia", "pagos_actividad", "gastos_actividad") {
                     @Override
-                    public void onInvalidated(Set<String> tablas) {
+                    public void onInvalidated(@NonNull Set<String> tablas) {
                         publicarSaldo(caja, ejecutorConsulta, ejecutorNotificacion,
                                 observador, activo);
                     }

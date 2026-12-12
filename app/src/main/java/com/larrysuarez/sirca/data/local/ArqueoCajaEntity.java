@@ -20,4 +20,14 @@ public class ArqueoCajaEntity {
     @NonNull public String diferencia;
     @NonNull public String observaciones;
     public long fechaMillis;
+
+    public ArqueoCajaEntity() {
+        id = "";
+        nombreCaja = "";
+        realizadoPor = "";
+        saldoEsperado = "";
+        efectivoContado = "";
+        diferencia = "";
+        observaciones = "";
+    }
 }

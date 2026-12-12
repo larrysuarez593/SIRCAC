@@ -31,7 +31,7 @@ public final class ResultadoAutenticacionPin {
         if (esperaRestanteMillis < 0L) {
             throw new IllegalArgumentException("El tiempo de espera no puede ser negativo");
         }
-        if ((tipo == Tipo.AUTENTICADO) != (sesion != null)) {
+        if ((tipo == Tipo.AUTENTICADO) == (sesion == null)) {
             throw new IllegalArgumentException(
                     "Solo una autenticación correcta puede incluir una sesión"
             );

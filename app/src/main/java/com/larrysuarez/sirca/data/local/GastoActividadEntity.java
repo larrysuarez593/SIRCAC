@@ -22,5 +22,12 @@ public final class GastoActividadEntity {
     @NonNull public String pagadoPor;
     @NonNull public String registradoPor;
     public long fechaMillis;
-    public GastoActividadEntity() { }
+    public GastoActividadEntity() {
+        id = "";
+        actividadId = "";
+        concepto = "";
+        monto = "";
+        pagadoPor = "";
+        registradoPor = "";
+    }
 }

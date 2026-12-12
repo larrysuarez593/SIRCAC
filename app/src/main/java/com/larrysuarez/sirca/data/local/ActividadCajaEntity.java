@@ -23,5 +23,15 @@ public final class ActividadCajaEntity {
     @NonNull public String creadoPor;
     @ColumnInfo(name = "creadoEnMillis") public long creadoEnMillis;
 
-    public ActividadCajaEntity() { }
+    public ActividadCajaEntity() {
+        id = "";
+        nombreCaja = "";
+        nombre = "";
+        tipo = "";
+        descripcion = "";
+        grupoResponsable = "";
+        asignacionGrupo = "";
+        estado = "";
+        creadoPor = "";
+    }
 }

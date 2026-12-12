@@ -29,5 +29,14 @@ public final class AporteEntity {
     @ColumnInfo(name = "actualizado_en") public long actualizadoEn;
     public boolean eliminado;
     @ColumnInfo(name = "estado_sync") @NonNull public String estadoSync;
-    public AporteEntity() { }
+    public AporteEntity() {
+        id = "";
+        socioId = "";
+        nombreCaja = "";
+        monto = "";
+        tipo = "";
+        observaciones = "";
+        registradoPor = "";
+        estadoSync = "";
+    }
 }
