@@ -32,16 +32,16 @@ public final class DistribucionActividad {
         }
         Dinero parte = Dinero.de(new BigDecimal(resultadoActividad.toString())
                 .multiply(BigDecimal.valueOf(unidadesSocio))
-                .divide(BigDecimal.valueOf(unidadesTotales), 2, RoundingMode.HALF_UP));
-        if (new BigDecimal(parte.toString()).signum() < 0) {
-            Dinero perdida = Dinero.de(new BigDecimal(parte.toString()).abs().toString());
+                .divide(BigDecimal.valueOf(unidadesTotales), 2, RoundingMode.HALF_UP)
+                .toPlainString());
+        if (parte.esNegativo()) {
+            Dinero perdida = Dinero.de(new BigDecimal(parte.toString()).abs().toPlainString());
             return new DistribucionActividad(unidadesSocio, parte, deudaSocio,
                     Dinero.de("0.00"), Dinero.de("0.00"), deudaSocio.sumar(perdida));
         }
-        Dinero ganancia = parte;
-        Dinero compensado = ganancia.minimo(deudaSocio);
+        Dinero compensado = parte.minimo(deudaSocio);
         Dinero restante = deudaSocio.restar(compensado);
-        Dinero recibir = ganancia.restar(compensado);
+        Dinero recibir = parte.restar(compensado);
         return new DistribucionActividad(unidadesSocio, parte, deudaSocio,
                 compensado, recibir, restante);
     }

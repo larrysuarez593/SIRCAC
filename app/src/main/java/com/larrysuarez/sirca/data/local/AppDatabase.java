@@ -23,8 +23,9 @@ import java.util.Arrays;
                 MovimientoCajaEntity.class, TransferenciaEfectivoEntity.class, AperturaCustodiaEntity.class,
                 ArqueoCajaEntity.class, AporteEntity.class, ActividadCajaEntity.class,
                 CargoActividadEntity.class, PagoActividadEntity.class, GastoActividadEntity.class,
-                GrupoTurnoEntity.class, IntegranteGrupoEntity.class, ConfiguracionRotacionEntity.class},
-        version = 11
+                GrupoTurnoEntity.class, IntegranteGrupoEntity.class, ConfiguracionRotacionEntity.class,
+                RepartoActividadEntity.class},
+        version = 12
 )
 public abstract class AppDatabase extends RoomDatabase {
 
@@ -58,6 +59,7 @@ public abstract class AppDatabase extends RoomDatabase {
     public abstract GrupoTurnoDao grupoTurnoDao();
     public abstract IntegranteGrupoDao integranteGrupoDao();
     public abstract ConfiguracionRotacionDao configuracionRotacionDao();
+    public abstract RepartoActividadDao repartoActividadDao();
 
     /** Añade préstamos sin alterar los perfiles existentes en la base de versión 1. */
     private static final Migration MIGRACION_1_2 = new Migration(1, 2) {
@@ -332,6 +334,17 @@ public abstract class AppDatabase extends RoomDatabase {
         }
     };
 
+    private static final Migration MIGRACION_11_12 = new Migration(11, 12) {
+        @Override public void migrate(SupportSQLiteDatabase db) {
+            db.execSQL("CREATE TABLE IF NOT EXISTS `repartos_actividad` ("
+                    + "`actividadId` TEXT NOT NULL, `modoCentavos` TEXT NOT NULL, "
+                    + "`residuo` TEXT NOT NULL, `desgloseJson` TEXT NOT NULL, "
+                    + "`aplicadoPor` TEXT NOT NULL, `fechaMillis` INTEGER NOT NULL, "
+                    + "PRIMARY KEY(`actividadId`), FOREIGN KEY(`actividadId`) "
+                    + "REFERENCES `actividades_caja`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT)");
+        }
+    };
+
     private static boolean tieneColumna(
             SupportSQLiteDatabase db
     ) {
@@ -379,6 +392,7 @@ public abstract class AppDatabase extends RoomDatabase {
                         .addMigrations(MIGRACION_8_9)
                         .addMigrations(MIGRACION_9_10)
                         .addMigrations(MIGRACION_10_11)
+                        .addMigrations(MIGRACION_11_12)
                         .build();
             }
             return instancia;
@@ -392,7 +406,7 @@ public abstract class AppDatabase extends RoomDatabase {
                 .openHelperFactory(new SupportOpenHelperFactory(clave))
                 .addMigrations(MIGRACION_1_2, MIGRACION_2_3, MIGRACION_3_4,
                         MIGRACION_4_5, MIGRACION_5_6, MIGRACION_6_7, MIGRACION_7_8,
-                        MIGRACION_8_9, MIGRACION_9_10, MIGRACION_10_11)
+                        MIGRACION_8_9, MIGRACION_9_10, MIGRACION_10_11, MIGRACION_11_12)
                 .build();
     }
 

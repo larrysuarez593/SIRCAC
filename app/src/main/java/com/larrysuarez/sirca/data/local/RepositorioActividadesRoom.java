@@ -12,6 +12,9 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
 
 /** Guarda cabeceras de actividades sin registrarlas como aportes o movimientos de préstamo. */
 public final class RepositorioActividadesRoom {
@@ -19,6 +22,7 @@ public final class RepositorioActividadesRoom {
     private final CargoActividadDao cargos;
     private final PagoActividadDao pagos;
     private final GastoActividadDao gastos;
+    private final RepartoActividadDao repartos;
     private final RepositorioGruposRoom grupos;
     private final AppDatabase db;
 
@@ -29,6 +33,7 @@ public final class RepositorioActividadesRoom {
         cargos = db.cargoActividadDao();
         pagos = db.pagoActividadDao();
         gastos = db.gastoActividadDao();
+        repartos = db.repartoActividadDao();
         grupos = new RepositorioGruposRoom(db);
     }
 
@@ -136,6 +141,63 @@ public final class RepositorioActividadesRoom {
                     totalGastos.toString(), totalCargos.restar(totalGastos).toString()));
         }
         return resultado;
+    }
+
+    /** Aplica una sola vez el reparto, compensando deudas y guardando el desglose inmutable. */
+    public RepartoActividadEntity aplicarReparto(String actividadId, boolean acumularCentavos,
+            String presidenteId, long fechaMillis) {
+        String actividad = requerido(actividadId, "actividadId");
+        String presidente = requerido(presidenteId, "presidenteId");
+        return db.runInTransaction(() -> {
+            ActividadCajaEntity cabecera = dao.obtenerPorId(actividad);
+            SocioEntity actor = db.socioDao().obtenerPorId(presidente);
+            if (cabecera == null || !ActividadCaja.Estado.CERRADA.name().equals(cabecera.estado)) {
+                throw new IllegalStateException("Cierra la actividad antes de repartir");
+            }
+            if (actor == null || !actor.activo || actor.eliminado
+                    || !"PRESIDENTE".equals(actor.cargo)
+                    || !actor.nombreCaja.equalsIgnoreCase(cabecera.nombreCaja)) {
+                throw new SecurityException("Solo el presidente activo puede aplicar el reparto");
+            }
+            if (repartos.obtener(actividad) != null) {
+                throw new IllegalStateException("Esta actividad ya tiene un reparto aplicado");
+            }
+            List<CargoActividadEntity> filas = cargos.listarPorActividad(actividad);
+            int unidadesTotales = filas.stream().mapToInt(fila -> fila.cantidad).sum();
+            if (unidadesTotales <= 0) throw new IllegalStateException("No hay unidades para repartir");
+            List<String> montosCargo = new ArrayList<>();
+            for (CargoActividadEntity fila : filas) montosCargo.add(fila.monto);
+            final Dinero resultado = total(montosCargo).restar(total(gastos.montosPorActividad(actividad)));
+            JSONObject porSocio = new JSONObject();
+            Dinero sumaParticipaciones = Dinero.de("0.00");
+            for (SocioEntity socio : db.socioDao().listarPorCaja(cabecera.nombreCaja)) {
+                int unidades = filas.stream().filter(fila -> fila.socioId.equals(socio.id))
+                        .mapToInt(fila -> fila.cantidad).sum();
+                if (unidades == 0) continue;
+                Dinero deuda = total(cargos.montosPorSocio(actividad, socio.id))
+                        .restar(total(pagos.montosPorSocio(actividad, socio.id)));
+                com.larrysuarez.sirca.domain.model.DistribucionActividad parte =
+                        com.larrysuarez.sirca.domain.model.DistribucionActividad.calcular(
+                                resultado, unidadesTotales, unidades, deuda);
+                porSocio.put(socio.id, new JSONObject()
+                        .put("unidades", unidades)
+                        .put("participacion", parte.getParticipacion().toString())
+                        .put("compensado", parte.getCompensado().toString())
+                        .put("porRecibir", parte.getPorRecibir().toString())
+                        .put("saldoPendiente", parte.getSaldoPendiente().toString()));
+                sumaParticipaciones = sumaParticipaciones.sumar(parte.getParticipacion());
+            }
+            Dinero residuo = resultado.restar(sumaParticipaciones);
+            RepartoActividadEntity reparto = new RepartoActividadEntity();
+            reparto.actividadId = actividad;
+            reparto.modoCentavos = acumularCentavos ? "ACUMULAR" : "SOBRANTE_ACTIVIDAD";
+            reparto.residuo = residuo.toString();
+            reparto.desgloseJson = porSocio.toString();
+            reparto.aplicadoPor = presidente;
+            reparto.fechaMillis = fechaMillis;
+            repartos.insertar(reparto);
+            return reparto;
+        });
     }
 
     public void registrarGasto(String actividadId, String concepto, String montoTexto,
