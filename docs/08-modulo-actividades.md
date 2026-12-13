@@ -32,7 +32,14 @@ Las actividades conservan su propio registro financiero, **separado por completo
 ## 8.4 Grupos, Rotación y Reparto Anual
 
 - **Asignación de Grupos**: Se registran grupos de socios con un orden de rotación mensual configurable. Al crear una actividad, el sistema sugiere el grupo asignado al mes en curso, permitiendo selección manual auditable.
-- **Distribución de Ganancias**: La base del resultado anual es el efectivo recibido menos los gastos pagados. Al ejecutar el reparto anual, los saldos pendientes de actividades se cobran automáticamente contra la ganancia asignada al socio, evitando duplicidades en repartos futuros.
+- **Distribución de Ganancias**: La ganancia se calcula una sola vez para toda la actividad: entradas correspondientes a todas las unidades vendidas (incluidas las entregadas que siguen pendientes de pago), menos los gastos de la actividad. No se calcula una ganancia separada por socio.
+- **Ganancia por unidad**: La ganancia total se divide entre la cantidad total de platos, números u otras unidades vendidas en la actividad. La participación bruta de cada socio es la ganancia por unidad multiplicada por todas las unidades que recibió/compró, estén pagadas o pendientes.
+- **Deudas contra la participación**: Se registra por socio cuántas unidades pagó y cuántas recibió pero debe. El valor de las unidades pendientes se descuenta de la participación bruta de ese socio. Si la deuda supera su participación, la participación queda en cero y la diferencia continúa como saldo por cobrar; si la participación cubre la deuda, el remanente es lo que recibe el socio.
+- **Conciliación**: Las unidades pendientes de pago no se eliminan del total vendido ni del cálculo de ganancia. Se mantienen como cuenta por cobrar. El reparto aplicado a las deudas reduce esos saldos; cualquier diferencia no cubierta permanece pendiente y debe seguir visible en los reportes. No se debe volver a descontar una misma deuda en repartos posteriores una vez que ya fue compensada.
+
+### Ejemplo de compensación
+
+En una actividad se venden 30 platos a L 100 cada uno y los gastos son L 1,000. La ganancia común es L 2,000 y la ganancia por plato es L 66.67 (los cálculos internos conservan precisión monetaria y redondean según las reglas financieras del sistema). Si dos socios recibieron 15 platos cada uno, a cada uno le corresponden L 1,000 de participación bruta. Si el primero pagó 2 y debe 13, se descuentan L 1,300: no recibe efectivo y conserva L 300 de deuda. Si el segundo pagó 5 y debe 10, se descuentan L 1,000: su deuda queda saldada y no recibe efectivo. Los L 300 que aún debe el primer socio permanecen como cuenta por cobrar.
 
 ---
 
