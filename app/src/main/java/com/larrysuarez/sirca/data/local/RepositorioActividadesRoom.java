@@ -133,7 +133,7 @@ public final class RepositorioActividadesRoom {
             Dinero totalGastos = total(gastos.montosPorActividad(actividad.getId()));
             resultado.add(new ResumenActividad(actividad, totalCargos.toString(),
                     totalPagos.toString(), totalCargos.restar(totalPagos).toString(),
-                    totalGastos.toString(), totalPagos.restar(totalGastos).toString()));
+                    totalGastos.toString(), totalCargos.restar(totalGastos).toString()));
         }
         return resultado;
     }

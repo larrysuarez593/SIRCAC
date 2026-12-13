@@ -18,10 +18,11 @@ internal fun crearResumenReporteActividades(
     grupo: String
 ): ActivityReport {
     val actividades = resumenes.filter { coincideConFiltros(it, periodo, grupo) }
+    val cargos = totalizar(actividades) { it.totalCargos }
     val recibido = totalizar(actividades) { it.totalRecibido }
     val gastos = totalizar(actividades) { it.totalGastos }
     val pendiente = totalizar(actividades) { it.pendiente }
-    return ActivityReport(actividades, recibido, gastos, pendiente, recibido.restar(gastos))
+    return ActivityReport(actividades, recibido, gastos, pendiente, cargos.restar(gastos))
 }
 
 private fun coincideConFiltros(resumen: ResumenActividad, periodo: String, grupo: String): Boolean {
