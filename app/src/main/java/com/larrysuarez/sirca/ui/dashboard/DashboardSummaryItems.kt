@@ -60,6 +60,9 @@ import com.larrysuarez.sirca.core.util.Dinero
 import java.text.DateFormat
 import java.util.Calendar
 import java.util.Date
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.shape.RoundedCornerShape
+import com.larrysuarez.sirca.ui.theme.CristalBorde
 import androidx.compose.foundation.lazy.LazyListScope
 
 internal fun LazyListScope.dashboardSummaryItems(
@@ -68,17 +71,27 @@ internal fun LazyListScope.dashboardSummaryItems(
     destinoSeleccionado: DestinoPrincipal
 ) {
         item {
-            Row(
+            Card(
                 modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
+                shape = RoundedCornerShape(20.dp),
+                border = BorderStroke(1.dp, CristalBorde)
             ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text("Hola, ${state.nombreSocio}", style = MaterialTheme.typography.titleLarge)
-                    Text(state.nombreCaja, style = MaterialTheme.typography.bodyMedium)
-                }
-                Button(onClick = actions.onCerrarSesion) {
-                    Text("Salir")
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text("Hola, ${state.nombreSocio}", style = MaterialTheme.typography.titleLarge)
+                        Text(
+                            state.nombreCaja,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Button(onClick = actions.onCerrarSesion) {
+                        Text("Salir")
+                    }
                 }
             }
         }

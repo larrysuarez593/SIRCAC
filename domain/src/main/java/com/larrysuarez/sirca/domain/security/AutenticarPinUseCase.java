@@ -34,6 +34,9 @@ public final class AutenticarPinUseCase {
             String hashGuardado = credenciales.obtenerHash(socioId);
             boolean coincide = hashGuardado != null && hasher.verificar(pin, hashGuardado);
             if (coincide) {
+                if (hasher.requiereRehash(hashGuardado)) {
+                    credenciales.actualizarHash(socioId, hasher.hash(pin));
+                }
                 limitador.registrarExito(socioId);
                 return new ResultadoAutenticacionPin(
                         ResultadoAutenticacionPin.Tipo.AUTENTICADO,

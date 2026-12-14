@@ -21,4 +21,8 @@ public interface RepositorioCredencialesPin {
      * @param hash registro generado por HashPin
      */
     boolean guardarHashSiNoExiste(String socioId, String hash);
+
+    /** Actualiza un hash existente (por ejemplo, al migrar el número de iteraciones). */
+    default void actualizarHash(String socioId, String hash) {
+    }
 }

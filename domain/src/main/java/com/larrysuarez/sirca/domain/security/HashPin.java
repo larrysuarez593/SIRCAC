@@ -18,7 +18,7 @@ import javax.crypto.spec.SecretKeySpec;
  */
 public final class HashPin {
 
-    public static final int ITERACIONES_POR_DEFECTO = 600_000;
+    public static final int ITERACIONES_POR_DEFECTO = 100_000;
     private static final int ITERACIONES_MINIMAS_ACEPTADAS = 100_000;
     private static final int ITERACIONES_MAXIMAS_ACEPTADAS = 1_000_000;
     private static final int LONGITUD_SAL_BYTES = 16;
@@ -83,6 +83,15 @@ public final class HashPin {
         if (sal != null) Arrays.fill(sal, (byte) 0);
         if (hash != null) Arrays.fill(hash, (byte) 0);
         return valido;
+    }
+
+    /** Indica si el hash guardado usa un número de iteraciones distinto al configurado actualmente. */
+    public boolean requiereRehash(String registro) {
+        if (!tieneFormatoValido(registro)) {
+            return false;
+        }
+        String[] partes = registro.split("\\$");
+        return Integer.parseInt(partes[2]) != iteraciones;
     }
 
     public boolean verificar(char[] pin, String registro) {

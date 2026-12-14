@@ -22,6 +22,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -92,12 +93,12 @@ fun PantallaPrincipal(
         dashboardCreditItems(state, actions, destinoSeleccionado)
         dashboardSupportItems(state, actions, destinoSeleccionado)
     }
-    NavigationBar {
+    NavigationBar(containerColor = androidx.compose.ui.graphics.Color(0x55071426)) {
         destinos.forEach { destino ->
             NavigationBarItem(
                 selected = destinoSeleccionado == destino,
                 onClick = { destinoSeleccionado = destino },
-                icon = { Text(destino.simbolo) },
+                icon = { Icon(imageVector = destino.icono, contentDescription = destino.etiqueta) },
                 label = { Text(destino.etiqueta) }
             )
         }

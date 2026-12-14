@@ -21,7 +21,7 @@ internal fun MainActivity.iniciarSesion(dni: String, caja: String, pin: CharArra
         if (resultado == null) {
             mensaje = "No se pudo completar el acceso. Intenta de nuevo."
         } else {
-            procesarResultadoAutenticacion(resultado)
+            procesarResultadoAutenticacion(dni.trim(), resultado)
         }
     }
 }
@@ -46,10 +46,16 @@ private suspend fun MainActivity.ejecutarAutenticacion(
 }
 
 private fun MainActivity.procesarResultadoAutenticacion(
+    dni: String,
     resultado: AutenticarSocioUseCase.Resultado
 ) {
     when (resultado.tipo) {
         AutenticarSocioUseCase.TipoResultado.AUTENTICADO -> {
+            getSharedPreferences("sirca_ultimo_acceso", android.content.Context.MODE_PRIVATE)
+                .edit()
+                .putString("ultimo_dni", dni)
+                .putString("ultima_caja", resultado.nombreCaja)
+                .apply()
             nombreSocio = resultado.nombreSocio
             nombreCaja = resultado.nombreCaja
             val socioId = aplicacion.gestorSesion

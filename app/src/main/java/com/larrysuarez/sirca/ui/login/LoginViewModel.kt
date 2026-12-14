@@ -12,6 +12,11 @@ class LoginViewModel : ViewModel() {
 
     fun cambiarDni(valor: String) { uiState = uiState.copy(dni = valor) }
     fun cambiarCaja(valor: String) { uiState = uiState.copy(caja = valor) }
+    fun inicializarUltimoAcceso(dni: String, caja: String) {
+        if (uiState.dni.isBlank() && uiState.caja.isBlank() && (dni.isNotBlank() || caja.isNotBlank())) {
+            uiState = uiState.copy(dni = dni, caja = caja)
+        }
+    }
     fun cambiarPin(valor: String) {
         if (valor.length <= 6 && valor.all(Char::isDigit)) uiState = uiState.copy(pin = valor)
     }

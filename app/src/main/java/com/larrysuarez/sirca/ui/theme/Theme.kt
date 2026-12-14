@@ -1,57 +1,42 @@
 package com.larrysuarez.sirca.ui.theme
 
-import android.app.Activity
-import android.os.Build
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.Color
 
-private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
-)
-
-private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
-
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
-    onPrimary = Color.White,
-    onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
+private val GlassBlueColorScheme = darkColorScheme(
+    primary = AzulAcento,
+    onPrimary = Color(0xFF062038),
+    primaryContainer = Color(0x4038BDF8),
+    onPrimaryContainer = TextoClaro,
+    secondary = AzulSecundario,
+    onSecondary = Color(0xFF062038),
+    secondaryContainer = Color(0x3D38BDF8),
+    onSecondaryContainer = TextoClaro,
+    background = Color.Transparent,
+    onBackground = TextoClaro,
+    surface = Color(0x2E1A4373),
+    onSurface = TextoClaro,
+    surfaceVariant = Color(0x361E4D82),
+    onSurfaceVariant = TextoSecundario,
+    surfaceContainerLowest = Color(0x22102C4D),
+    surfaceContainerLow = Color(0x29153861),
+    surfaceContainer = Color(0x331B4575),
+    surfaceContainerHigh = Color(0x3D21528A),
+    surfaceContainerHighest = Color(0x4728609E),
+    outline = CristalBorde,
+    outlineVariant = Color(0x2EFFFFFF),
+    error = ErrorClaro,
+    onError = Color(0xFF450A0A)
 )
 
 @Composable
 fun SIRCATheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
     content: @Composable () -> Unit
 ) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
-    }
-
     MaterialTheme(
-        colorScheme = colorScheme,
+        colorScheme = GlassBlueColorScheme,
         typography = Typography,
         content = content
     )

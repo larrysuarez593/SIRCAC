@@ -9,6 +9,11 @@ class MainActivity : MainActivityState() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val prefs = getSharedPreferences("sirca_ultimo_acceso", MODE_PRIVATE)
+        loginViewModel.inicializarUltimoAcceso(
+            prefs.getString("ultimo_dni", "") ?: "",
+            prefs.getString("ultima_caja", "") ?: ""
+        )
         enableEdgeToEdge()
         setContent { AppNavigation() }
     }

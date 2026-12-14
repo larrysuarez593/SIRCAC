@@ -1,11 +1,18 @@
 package com.larrysuarez.sirca.ui.navigation
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import com.larrysuarez.sirca.ui.theme.AzulClaro
+import com.larrysuarez.sirca.ui.theme.AzulMedio
+import com.larrysuarez.sirca.ui.theme.AzulProfundo
 import com.larrysuarez.sirca.ui.dashboard.DashboardActions
 import com.larrysuarez.sirca.ui.dashboard.DashboardUiState
 import com.larrysuarez.sirca.ui.dashboard.PantallaPrincipal
@@ -16,8 +23,17 @@ import com.larrysuarez.sirca.ui.theme.SIRCATheme
 @Composable
 internal fun MainActivity.AppNavigation() {
     SIRCATheme {
-        Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-            RenderContenidoNavegacion(innerPadding)
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Brush.verticalGradient(listOf(AzulProfundo, AzulMedio, AzulClaro)))
+        ) {
+            Scaffold(
+                modifier = Modifier.fillMaxSize(),
+                containerColor = Color.Transparent
+            ) { innerPadding ->
+                RenderContenidoNavegacion(innerPadding)
+            }
         }
     }
 }

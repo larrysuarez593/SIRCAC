@@ -43,6 +43,14 @@ public final class RepositorioCredencialesPinCifrado implements RepositorioCrede
         return almacen.guardarSiAusente(socioId, hash);
     }
 
+    @Override
+    public synchronized void actualizarHash(String socioId, String hash) {
+        if (!HashPin.tieneFormatoValido(hash)) {
+            throw new IllegalArgumentException("Solo se pueden guardar hashes de PIN válidos");
+        }
+        almacen.guardar(socioId, hash);
+    }
+
     /** Restaura hashes validados y los vuelve a cifrar con el Keystore del dispositivo actual. */
     public synchronized void restaurarHashes(Map<String, String> hashes) {
         if (hashes == null) throw new IllegalArgumentException("Los hashes son obligatorios");
