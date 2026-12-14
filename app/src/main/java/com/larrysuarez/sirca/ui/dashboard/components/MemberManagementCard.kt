@@ -25,6 +25,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.larrysuarez.sirca.domain.model.Socio
 import com.larrysuarez.sirca.domain.security.Cargo
+import com.larrysuarez.sirca.ui.theme.AzulMedio
 
 @Composable
 fun TarjetaGestionSocios(
@@ -59,7 +60,7 @@ fun TarjetaGestionSocios(
             OutlinedTextField(telefono, { telefono = it }, Modifier.fillMaxWidth(), label = { Text("Teléfono (opcional)") }, singleLine = true)
             Text("Cargo para la nueva cuenta")
             Button(onClick = { menuCargo = true }, enabled = !procesando) { Text(etiquetaCargo(cargo)) }
-            DropdownMenu(expanded = menuCargo, onDismissRequest = { menuCargo = false }) {
+            DropdownMenu(expanded = menuCargo, onDismissRequest = { menuCargo = false }, containerColor = AzulMedio) {
                 cargosAsignables.forEach { opcion ->
                     DropdownMenuItem(
                         text = { Text(etiquetaCargo(opcion)) },
@@ -127,7 +128,7 @@ fun TarjetaGestionSocios(
                                 TextButton(onClick = { desplegado = true }, enabled = !procesando) {
                                     Text("Cambiar cargo")
                                 }
-                                DropdownMenu(expanded = desplegado, onDismissRequest = { desplegado = false }) {
+                                DropdownMenu(expanded = desplegado, onDismissRequest = { desplegado = false }, containerColor = AzulMedio) {
                                     cargosAsignables.forEach { opcion ->
                                         DropdownMenuItem(
                                             text = { Text(etiquetaCargo(opcion)) },
