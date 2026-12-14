@@ -91,10 +91,29 @@ fun PantallaPrincipal(
     Column(modifier = modifier.fillMaxSize()) {
     TopAppBar(
         title = {
-            Text(
-                text = "SIRCA · ${destinoSeleccionado.etiqueta}",
-                fontWeight = FontWeight.SemiBold
-            )
+            Column {
+                Text(
+                    text = "Bienvenido, ${state.nombreSocio}",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1
+                )
+                Text(
+                    text = state.nombreCaja,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.85f),
+                    maxLines = 1
+                )
+            }
+        },
+        actions = {
+            TextButton(onClick = actions.onCerrarSesion) {
+                Text(
+                    text = "Salir",
+                    color = MaterialTheme.colorScheme.onPrimary,
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
         },
         colors = TopAppBarDefaults.topAppBarColors(
             containerColor = MaterialTheme.colorScheme.primary,

@@ -70,32 +70,6 @@ internal fun LazyListScope.dashboardSummaryItems(
     destinoSeleccionado: DestinoPrincipal
 ) {
         item {
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text("Hola, ${state.nombreSocio}", style = MaterialTheme.typography.titleLarge)
-                        Text(
-                            state.nombreCaja,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    Button(onClick = actions.onCerrarSesion) {
-                        Text("Salir")
-                    }
-                }
-            }
-        }
-
-        item {
             Card(modifier = Modifier.fillMaxWidth()) {
                 Column(
                     modifier = Modifier.padding(20.dp),
