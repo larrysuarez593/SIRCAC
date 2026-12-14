@@ -204,6 +204,7 @@ internal fun MainActivity.AppNavigation() {
                                 onRegistrarCargoActividad = this::registrarCargoActividad,
                                 onRegistrarPagoActividad = this::registrarPagoActividad,
                                 onRegistrarGastoActividad = this::registrarGastoActividad,
+                                onAplicarRepartoActividad = this::aplicarRepartoActividad,
                                 onExportarReporteActividades = this::exportarReporteActividades,
                                 onCrearActividad = this::crearActividad,
                                 onCrearGrupoTurno = this::crearGrupoTurno,

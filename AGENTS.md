@@ -50,6 +50,7 @@ Al refactorizar UI o lógica, verifica siempre estas reglas extraídas de `docs/
    - Mantener la sanitización CSV contra fórmulas (`=+-@`) y BOM UTF-8 en `ExportadorReportes`.
 
 ## 5. Estándares de Código y Verificación Obligatoria
+- **Principios SOLID:** Aplica responsabilidad única a modelos, casos de uso, repositorios y componentes UI; extiende comportamiento mediante contratos pequeños; preserva contratos y expectativas al sustituir implementaciones; evita interfaces con métodos que el cliente no usa; y haz que el dominio dependa de interfaces, no de Room/Android. Aplica estos principios donde reduzcan acoplamiento o faciliten cambios y pruebas; no agregues abstracciones sin una necesidad concreta.
 - **Nomenclatura:** `PascalCase` para clases/interfaces/Composables, `camelCase` para métodos/variables. Funciones de máximo 30 líneas. Prohibido bloques `catch` vacíos.
 - **Planificación previa:** Para tareas que modifiquen más de 2 archivos, presenta primero un plan breve de archivos a crear/mover antes de editar código.
 - **Verificación obligatoria:** Antes de finalizar cualquier tarea, ejecuta `./gradlew testDebugUnitTest` y `./gradlew assembleDebug`. Si tocas lógica en `domain/`, agrega o actualiza su test unitario JUnit en `app/src/test/`.

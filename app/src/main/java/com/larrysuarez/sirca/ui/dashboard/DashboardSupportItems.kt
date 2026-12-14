@@ -113,6 +113,7 @@ internal fun LazyListScope.dashboardSupportItems(
                     onCrearCargo = actions.onRegistrarCargoActividad,
                     onRegistrarPago = actions.onRegistrarPagoActividad,
                     onRegistrarGasto = actions.onRegistrarGastoActividad,
+                    onAplicarReparto = actions.onAplicarRepartoActividad,
                     onCrear = actions.onCrearActividad,
                     onCrearGrupo = actions.onCrearGrupoTurno,
                     onActualizarGrupo = actions.onActualizarGrupoTurno,

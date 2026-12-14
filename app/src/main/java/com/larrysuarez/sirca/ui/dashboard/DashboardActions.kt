@@ -43,6 +43,7 @@ data class DashboardActions(
     val onRegistrarCargoActividad: (String, String, String, Int, String) -> Unit,
     val onRegistrarPagoActividad: (String, String, String, String) -> Unit,
     val onRegistrarGastoActividad: (String, String, String, String, Long) -> Unit,
+    val onAplicarRepartoActividad: (String, Boolean) -> Unit,
     val onExportarReporteActividades: (List<ResumenActividad>) -> Unit,
     val onCrearActividad: (String, ActividadCaja.Tipo, String, Long, String, ActividadCaja.AsignacionGrupo) -> Unit,
     val onCrearGrupoTurno: (String, List<String>) -> Unit,

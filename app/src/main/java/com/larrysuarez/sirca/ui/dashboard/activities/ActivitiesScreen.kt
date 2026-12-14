@@ -46,6 +46,7 @@ fun PantallaActividades(
     onCrearCargo: (String, String, String, Int, String) -> Unit,
     onRegistrarPago: (String, String, String, String) -> Unit,
     onRegistrarGasto: (String, String, String, String, Long) -> Unit,
+    onAplicarReparto: (String, Boolean) -> Unit,
     onCrear: (String, ActividadCaja.Tipo, String, Long, String, ActividadCaja.AsignacionGrupo) -> Unit,
     onCrearGrupo: (String, List<String>) -> Unit,
     onActualizarGrupo: (String, List<String>) -> Unit,
@@ -105,7 +106,8 @@ fun PantallaActividades(
                 resumenes = resumenes, socios = socios, cargos = cargos, pagos = pagos, gastos = gastos,
                 cargando = cargandoDetalle, mensaje = mensaje, error = error,
                 onVolver = { actividadSeleccionadaId = null }, onCrearCargo = onCrearCargo,
-                onRegistrarPago = onRegistrarPago, onRegistrarGasto = onRegistrarGasto
+                onRegistrarPago = onRegistrarPago, onRegistrarGasto = onRegistrarGasto,
+                onAplicarReparto = onAplicarReparto
             )
         }
         item {
@@ -161,7 +163,8 @@ private fun DetalleActividadSeleccionada(
     cargando: Boolean, mensaje: String?, error: Boolean, onVolver: () -> Unit,
     onCrearCargo: (String, String, String, Int, String) -> Unit,
     onRegistrarPago: (String, String, String, String) -> Unit,
-    onRegistrarGasto: (String, String, String, String, Long) -> Unit
+    onRegistrarGasto: (String, String, String, String, Long) -> Unit,
+    onAplicarReparto: (String, Boolean) -> Unit
 ) {
     if (actividad == null) return
     DetalleActividadCaja(
@@ -176,7 +179,8 @@ private fun DetalleActividadSeleccionada(
         },
         onRegistrarGasto = { concepto, monto, pagadoPor, fecha ->
             onRegistrarGasto(actividad.id, concepto, monto, pagadoPor, fecha)
-        }
+        },
+        onAplicarReparto = { acumular -> onAplicarReparto(actividad.id, acumular) }
     )
 }
 

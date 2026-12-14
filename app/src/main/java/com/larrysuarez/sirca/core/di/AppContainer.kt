@@ -1,20 +1,42 @@
 package com.larrysuarez.sirca.core.di
 
 import android.content.Context
-import com.larrysuarez.sirca.data.local.*
+import com.larrysuarez.sirca.data.local.AppDatabase
+import com.larrysuarez.sirca.data.local.RepositorioActividadesRoom
+import com.larrysuarez.sirca.data.local.RepositorioAportesRoom
+import com.larrysuarez.sirca.data.local.RepositorioArqueosCajaRoom
+import com.larrysuarez.sirca.data.local.RepositorioCustodiaEfectivoRoom
+import com.larrysuarez.sirca.data.local.RepositorioGruposRoom
+import com.larrysuarez.sirca.data.local.RepositorioMovimientosCajaRoom
+import com.larrysuarez.sirca.data.local.RepositorioPrestamosRoom
+import com.larrysuarez.sirca.data.local.RepositorioSociosRoom
 import com.larrysuarez.sirca.data.security.AlmacenIntentosPinCifrado
 import com.larrysuarez.sirca.data.security.DatosCajaManager
 import com.larrysuarez.sirca.data.security.RepositorioCredencialesPinCifrado
 import com.larrysuarez.sirca.domain.finanzas.DevengoMora
 import com.larrysuarez.sirca.domain.finanzas.ImputadorPago
 import com.larrysuarez.sirca.domain.finanzas.ReglasCaja
-import com.larrysuarez.sirca.domain.model.*
-import com.larrysuarez.sirca.domain.repository.*
-import com.larrysuarez.sirca.domain.security.*
-import com.larrysuarez.sirca.domain.usecase.actividad.*
-import com.larrysuarez.sirca.domain.usecase.caja.*
-import com.larrysuarez.sirca.domain.usecase.prestamo.*
-import com.larrysuarez.sirca.domain.usecase.socio.*
+import com.larrysuarez.sirca.domain.repository.RepositorioAportes
+import com.larrysuarez.sirca.domain.repository.RepositorioDatosCaja
+import com.larrysuarez.sirca.domain.repository.RepositorioMovimientosCaja
+import com.larrysuarez.sirca.domain.security.AutenticarPinUseCase
+import com.larrysuarez.sirca.domain.security.AutenticarSocioUseCase
+import com.larrysuarez.sirca.domain.security.ConfigurarPinUseCase
+import com.larrysuarez.sirca.domain.security.GestorSesion
+import com.larrysuarez.sirca.domain.security.HashPin
+import com.larrysuarez.sirca.domain.security.LimitadorIntentos
+import com.larrysuarez.sirca.domain.usecase.caja.GestionarCustodiaEfectivoUseCase
+import com.larrysuarez.sirca.domain.usecase.caja.RealizarArqueoCajaUseCase
+import com.larrysuarez.sirca.domain.usecase.caja.RegistrarAporteUseCase
+import com.larrysuarez.sirca.domain.usecase.caja.RegistrarCajaInicialUseCase
+import com.larrysuarez.sirca.domain.usecase.prestamo.CrearVotoAprobacionUseCase
+import com.larrysuarez.sirca.domain.usecase.prestamo.DesembolsarPrestamoUseCase
+import com.larrysuarez.sirca.domain.usecase.prestamo.PasarPrestamoAPapeleoUseCase
+import com.larrysuarez.sirca.domain.usecase.prestamo.RechazarPrestamoUseCase
+import com.larrysuarez.sirca.domain.usecase.prestamo.RegistrarPagoPrestamoUseCase
+import com.larrysuarez.sirca.domain.usecase.prestamo.RegistrarVotoAprobacionUseCase
+import com.larrysuarez.sirca.domain.usecase.prestamo.SolicitarPrestamoUseCase
+import com.larrysuarez.sirca.domain.usecase.socio.GestionarSociosUseCase
 
 /** Composition root Android: crea una instancia compartida de cada adaptador y UseCase. */
 class AppContainer(private val context: Context) {

@@ -144,16 +144,14 @@ public final class RepositorioActividadesRoom {
     }
 
     /** Aplica una sola vez el reparto, compensando deudas y guardando el desglose inmutable. */
-    public RepartoActividadEntity aplicarReparto(String actividadId, boolean acumularCentavos,
+    public String aplicarReparto(String actividadId, boolean acumularCentavos,
             String presidenteId, long fechaMillis) {
         String actividad = requerido(actividadId, "actividadId");
         String presidente = requerido(presidenteId, "presidenteId");
         return db.runInTransaction(() -> {
             ActividadCajaEntity cabecera = dao.obtenerPorId(actividad);
             SocioEntity actor = db.socioDao().obtenerPorId(presidente);
-            if (cabecera == null || !ActividadCaja.Estado.CERRADA.name().equals(cabecera.estado)) {
-                throw new IllegalStateException("Cierra la actividad antes de repartir");
-            }
+            if (cabecera == null) throw new IllegalStateException("La actividad no existe");
             if (actor == null || !actor.activo || actor.eliminado
                     || !"PRESIDENTE".equals(actor.cargo)
                     || !actor.nombreCaja.equalsIgnoreCase(cabecera.nombreCaja)) {
@@ -167,7 +165,12 @@ public final class RepositorioActividadesRoom {
             if (unidadesTotales <= 0) throw new IllegalStateException("No hay unidades para repartir");
             List<String> montosCargo = new ArrayList<>();
             for (CargoActividadEntity fila : filas) montosCargo.add(fila.monto);
-            final Dinero resultado = total(montosCargo).restar(total(gastos.montosPorActividad(actividad)));
+            Dinero resultado = total(montosCargo).restar(total(gastos.montosPorActividad(actividad)));
+            if (acumularCentavos) {
+                resultado = resultado.sumar(total(repartos.residuosAcumulados()));
+                repartos.marcarResiduosAcumuladosComoConsumidos();
+            }
+            final Dinero resultadoRepartible = resultado;
             JSONObject porSocio = new JSONObject();
             Dinero sumaParticipaciones = Dinero.de("0.00");
             for (SocioEntity socio : db.socioDao().listarPorCaja(cabecera.nombreCaja)) {
@@ -178,7 +181,7 @@ public final class RepositorioActividadesRoom {
                         .restar(total(pagos.montosPorSocio(actividad, socio.id)));
                 com.larrysuarez.sirca.domain.model.DistribucionActividad parte =
                         com.larrysuarez.sirca.domain.model.DistribucionActividad.calcular(
-                                resultado, unidadesTotales, unidades, deuda);
+                                resultadoRepartible, unidadesTotales, unidades, deuda);
                 porSocio.put(socio.id, new JSONObject()
                         .put("unidades", unidades)
                         .put("participacion", parte.getParticipacion().toString())
@@ -187,7 +190,7 @@ public final class RepositorioActividadesRoom {
                         .put("saldoPendiente", parte.getSaldoPendiente().toString()));
                 sumaParticipaciones = sumaParticipaciones.sumar(parte.getParticipacion());
             }
-            Dinero residuo = resultado.restar(sumaParticipaciones);
+            Dinero residuo = resultadoRepartible.restar(sumaParticipaciones);
             RepartoActividadEntity reparto = new RepartoActividadEntity();
             reparto.actividadId = actividad;
             reparto.modoCentavos = acumularCentavos ? "ACUMULAR" : "SOBRANTE_ACTIVIDAD";
@@ -196,7 +199,7 @@ public final class RepositorioActividadesRoom {
             reparto.aplicadoPor = presidente;
             reparto.fechaMillis = fechaMillis;
             repartos.insertar(reparto);
-            return reparto;
+            return reparto.desgloseJson;
         });
     }
 
@@ -224,6 +227,7 @@ public final class RepositorioActividadesRoom {
             if (cabecera == null || cabecera.estado.equals(ActividadCaja.Estado.CERRADA.name())) {
                 throw new IllegalStateException("La actividad está cerrada o no existe");
             }
+            validarSinReparto(actividad);
             validarSocio(actor, cabecera.nombreCaja);
             gastos.insertar(fila);
         });
@@ -288,6 +292,7 @@ public final class RepositorioActividadesRoom {
         if (actividad == null || actividad.estado.equals(ActividadCaja.Estado.CERRADA.name())) {
             throw new IllegalStateException("La actividad está cerrada o no existe");
         }
+        validarSinReparto(actividadId);
         validarSocio(socioId, actividad.nombreCaja);
         validarSocio(actorId, actividad.nombreCaja);
     }
@@ -295,12 +300,19 @@ public final class RepositorioActividadesRoom {
     private void validarActividadParaPago(String actividadId, String socioId, String actorId) {
         ActividadCajaEntity actividad = dao.obtenerPorId(actividadId);
         if (actividad == null) throw new IllegalStateException("La actividad no existe");
+        validarSinReparto(actividadId);
         SocioEntity participante = db.socioDao().obtenerPorId(socioId);
         if (participante == null || participante.eliminado
                 || !participante.nombreCaja.equalsIgnoreCase(actividad.nombreCaja)) {
             throw new IllegalStateException("El socio no pertenece a esta caja");
         }
         validarSocio(actorId, actividad.nombreCaja);
+    }
+
+    private void validarSinReparto(String actividadId) {
+        if (repartos.obtener(actividadId) != null) {
+            throw new IllegalStateException("El reparto ya fue aplicado; no se permiten más cambios");
+        }
     }
 
     private void validarSocio(String socioId, String caja) {

@@ -3,6 +3,7 @@ package com.larrysuarez.sirca.ui.navigation
 import androidx.lifecycle.lifecycleScope
 import com.larrysuarez.sirca.domain.model.ActividadCaja
 import com.larrysuarez.sirca.domain.security.Cargo
+import org.json.JSONObject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -128,6 +129,42 @@ internal fun MainActivity.registrarGastoActividad(
             )
         }
     }
+
+internal fun MainActivity.aplicarRepartoActividad(actividadId: String, acumularCentavos: Boolean) {
+    if (!puedeGestionarActividades || procesandoActividad) return
+    val presidenteId = socioIdActivo ?: return
+    procesandoActividad = true
+    lifecycleScope.launch {
+        val resultado = try {
+            withContext(Dispatchers.IO) {
+                aplicacion.repositorioActividades.aplicarReparto(
+                    actividadId, acumularCentavos, presidenteId, System.currentTimeMillis()
+                )
+            }
+        } catch (exception: Exception) {
+            mensajeActividad = exception.message ?: "No se pudo aplicar el reparto."
+            errorActividad = true
+            null
+        }
+        procesandoActividad = false
+        if (resultado != null) {
+            mensajeActividad = resumenReparto(resultado)
+            errorActividad = false
+        }
+    }
+}
+
+private fun resumenReparto(json: String): String {
+    val detalle = JSONObject(json)
+    val lineas = detalle.keys().asSequence().map { socioId ->
+        val socio = detalle.getJSONObject(socioId)
+        "$socioId: parte L ${socio.getString("participacion")}, " +
+            "compensado L ${socio.getString("compensado")}, " +
+            "recibe L ${socio.getString("porRecibir")}, " +
+            "pendiente L ${socio.getString("saldoPendiente")}"
+    }.toList()
+    return (listOf("Reparto aplicado:") + lineas).joinToString("\n")
+}
 
 internal fun MainActivity.ejecutarOperacionActividad(
         actividadId: String,
