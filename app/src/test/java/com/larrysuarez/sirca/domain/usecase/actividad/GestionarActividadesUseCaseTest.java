@@ -65,7 +65,11 @@ public class GestionarActividadesUseCaseTest {
         useCase.registrarGasto(actividadId, "Insumos", "1000.00", "Ana",
                 1_700_000_003_000L, 103L);
 
-        RepartoActividad reparto = useCase.aplicarReparto(actividadId, false, 1_700_000_004_000L, 104L);
+        assertThrows(IllegalStateException.class,
+                () -> useCase.aplicarReparto(actividadId, false, 1_700_000_004_000L, 104L));
+
+        useCase.cerrar(actividadId, 104L);
+        RepartoActividad reparto = useCase.aplicarReparto(actividadId, false, 1_700_000_004_000L, 105L);
         assertNotNull(reparto);
         assertEquals(Dinero.de("2000.00"), reparto.totalCompensado());
         assertEquals(Dinero.de("300.00"), reparto.porSocio("soc-1").get().getSaldoPendiente());
@@ -261,6 +265,9 @@ public class GestionarActividadesUseCaseTest {
         @Override
         public RepartoActividad aplicarReparto(String id, boolean acumularCentavos,
                 String presidenteId, long fechaMillis) {
+            if (actividades.get(id).getEstado() != ActividadCaja.Estado.CERRADA) {
+                throw new IllegalStateException("Cierra la actividad antes de aplicar el reparto");
+            }
             List<CargoActividad> cs = cargos.get(id);
             int totalU = cs.stream().mapToInt(CargoActividad::getCantidad).sum();
             Dinero totalC = Dinero.de("0.00");

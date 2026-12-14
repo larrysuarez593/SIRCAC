@@ -231,6 +231,9 @@ public final class RepositorioActividadesRoom implements RepositorioActividades 
             String presidente, long fechaMillis) {
         ActividadCajaEntity cabecera = dao.obtenerPorId(actividad);
         validarPresidente(cabecera, presidente);
+        if (!ActividadCaja.Estado.CERRADA.name().equals(cabecera.estado)) {
+            throw new IllegalStateException("Cierra la actividad antes de aplicar el reparto");
+        }
         if (repartos.obtener(actividad) != null) {
             throw new IllegalStateException("Esta actividad ya tiene un reparto aplicado");
         }
@@ -314,6 +317,7 @@ public final class RepositorioActividadesRoom implements RepositorioActividades 
         reparto.desgloseJson = porSocio.toString();
         reparto.aplicadoPor = presidente;
         reparto.fechaMillis = fechaMillis;
+        reparto.residuoConsumido = false;
         return reparto;
     }
 

@@ -25,7 +25,7 @@ import java.util.Arrays;
                 CargoActividadEntity.class, PagoActividadEntity.class, GastoActividadEntity.class,
                 GrupoTurnoEntity.class, IntegranteGrupoEntity.class, ConfiguracionRotacionEntity.class,
                 RepartoActividadEntity.class},
-        version = 13
+        version = 14
 )
 public abstract class AppDatabase extends RoomDatabase {
 
@@ -352,6 +352,13 @@ public abstract class AppDatabase extends RoomDatabase {
         }
     };
 
+    private static final Migration MIGRACION_13_14 = new Migration(13, 14) {
+        @Override public void migrate(SupportSQLiteDatabase db) {
+            db.execSQL("ALTER TABLE `repartos_actividad` ADD COLUMN `residuoConsumido` "
+                    + "INTEGER NOT NULL DEFAULT 0");
+        }
+    };
+
     private static boolean tieneColumna(
             SupportSQLiteDatabase db
     ) {
@@ -401,6 +408,7 @@ public abstract class AppDatabase extends RoomDatabase {
                         .addMigrations(MIGRACION_10_11)
                         .addMigrations(MIGRACION_11_12)
                         .addMigrations(MIGRACION_12_13)
+                        .addMigrations(MIGRACION_13_14)
                         .build();
             }
             return instancia;
@@ -415,7 +423,7 @@ public abstract class AppDatabase extends RoomDatabase {
                 .addMigrations(MIGRACION_1_2, MIGRACION_2_3, MIGRACION_3_4,
                         MIGRACION_4_5, MIGRACION_5_6, MIGRACION_6_7, MIGRACION_7_8,
                         MIGRACION_8_9, MIGRACION_9_10, MIGRACION_10_11, MIGRACION_11_12,
-                        MIGRACION_12_13)
+                        MIGRACION_12_13, MIGRACION_13_14)
                 .build();
     }
 

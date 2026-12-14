@@ -19,6 +19,7 @@ import com.larrysuarez.sirca.domain.model.RepartoActividad
 internal fun ActivityRepartoSection(
     reparto: RepartoActividad?,
     nombresSocios: Map<String, String>,
+    actividadCerrada: Boolean,
     hayCargos: Boolean,
     cargando: Boolean,
     onAplicarReparto: (Boolean) -> Unit
@@ -42,9 +43,15 @@ internal fun ActivityRepartoSection(
                     Button(onClick = { acumularCentavos = true }) { Text("Acumular") }
                 }
             }
+            if (!actividadCerrada) {
+                Text(
+                    "Cierra la actividad antes de aplicar el reparto.",
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
             Button(
                 onClick = { onAplicarReparto(acumularCentavos) },
-                enabled = !cargando && hayCargos
+                enabled = !cargando && actividadCerrada && hayCargos
             ) { Text("Aplicar reparto (solo presidente)") }
         } else {
             Text("Reparto aplicado", style = MaterialTheme.typography.titleSmall)

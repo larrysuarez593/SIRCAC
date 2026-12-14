@@ -68,7 +68,7 @@ internal fun DetalleActividadCaja(
                     Text("Cerrar actividad")
                 }
             }
-            ActivityRepartoSection(reparto, nombres, cargos.isNotEmpty(), cargando, onAplicarReparto)
+            ActivityRepartoSection(reparto, nombres, !abierta, cargos.isNotEmpty(), cargando, onAplicarReparto)
             ActivityCargoForm(
                 actividad = actividad,
                 socioSeleccionado = socioSeleccionado,

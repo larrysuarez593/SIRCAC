@@ -17,6 +17,7 @@ public final class RepartoActividadEntity {
     @NonNull public String desgloseJson;
     @NonNull public String aplicadoPor;
     public long fechaMillis;
+    public boolean residuoConsumido;
 
     public RepartoActividadEntity() {
         actividadId = "";
@@ -24,5 +25,6 @@ public final class RepartoActividadEntity {
         residuo = "0.00";
         desgloseJson = "[]";
         aplicadoPor = "";
+        residuoConsumido = false;
     }
 }
