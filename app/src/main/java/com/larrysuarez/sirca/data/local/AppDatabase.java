@@ -1,5 +1,37 @@
 package com.larrysuarez.sirca.data.local;
 
+import com.larrysuarez.sirca.data.local.actividades.ActividadCajaDao;
+import com.larrysuarez.sirca.data.local.actividades.ActividadCajaEntity;
+import com.larrysuarez.sirca.data.local.actividades.CargoActividadDao;
+import com.larrysuarez.sirca.data.local.actividades.CargoActividadEntity;
+import com.larrysuarez.sirca.data.local.actividades.GastoActividadDao;
+import com.larrysuarez.sirca.data.local.actividades.GastoActividadEntity;
+import com.larrysuarez.sirca.data.local.actividades.PagoActividadDao;
+import com.larrysuarez.sirca.data.local.actividades.PagoActividadEntity;
+import com.larrysuarez.sirca.data.local.actividades.RepartoActividadDao;
+import com.larrysuarez.sirca.data.local.actividades.RepartoActividadEntity;
+import com.larrysuarez.sirca.data.local.aportes.AporteDao;
+import com.larrysuarez.sirca.data.local.aportes.AporteEntity;
+import com.larrysuarez.sirca.data.local.arqueos.ArqueoCajaDao;
+import com.larrysuarez.sirca.data.local.arqueos.ArqueoCajaEntity;
+import com.larrysuarez.sirca.data.local.custodia.AperturaCustodiaDao;
+import com.larrysuarez.sirca.data.local.custodia.AperturaCustodiaEntity;
+import com.larrysuarez.sirca.data.local.custodia.TransferenciaEfectivoDao;
+import com.larrysuarez.sirca.data.local.custodia.TransferenciaEfectivoEntity;
+import com.larrysuarez.sirca.data.local.grupos.ConfiguracionRotacionDao;
+import com.larrysuarez.sirca.data.local.grupos.ConfiguracionRotacionEntity;
+import com.larrysuarez.sirca.data.local.grupos.GrupoTurnoDao;
+import com.larrysuarez.sirca.data.local.grupos.GrupoTurnoEntity;
+import com.larrysuarez.sirca.data.local.grupos.IntegranteGrupoDao;
+import com.larrysuarez.sirca.data.local.grupos.IntegranteGrupoEntity;
+import com.larrysuarez.sirca.data.local.movimientos.MovimientoCajaDao;
+import com.larrysuarez.sirca.data.local.movimientos.MovimientoCajaEntity;
+import com.larrysuarez.sirca.data.local.prestamos.PrestamoDao;
+import com.larrysuarez.sirca.data.local.prestamos.PrestamoEntity;
+import com.larrysuarez.sirca.data.local.prestamos.VotoAprobacionEntity;
+import com.larrysuarez.sirca.data.local.socios.SocioDao;
+import com.larrysuarez.sirca.data.local.socios.SocioEntity;
+
 import android.content.Context;
 import android.database.Cursor;
 
@@ -416,7 +448,7 @@ public abstract class AppDatabase extends RoomDatabase {
     }
 
     /** Abre una base temporal cifrada y aplica las mismas migraciones de la app. */
-    static AppDatabase abrirTemporal(Context context, String nombre, byte[] clave) {
+    public static AppDatabase abrirTemporal(Context context, String nombre, byte[] clave) {
         cargarBibliotecaCifrada();
         return Room.databaseBuilder(context.getApplicationContext(), AppDatabase.class, nombre)
                 .openHelperFactory(new SupportOpenHelperFactory(clave))
@@ -428,7 +460,7 @@ public abstract class AppDatabase extends RoomDatabase {
     }
 
     /** Recupera la base anterior si el proceso se interrumpió durante el intercambio. */
-    static void recuperarRestauracionPendiente(Context context) {
+    public static void recuperarRestauracionPendiente(Context context) {
         File base = context.getDatabasePath(NOMBRE_BASE_DATOS);
         File anterior = new File(base.getPath() + ".restauracion-anterior");
         if (anterior.exists()) {

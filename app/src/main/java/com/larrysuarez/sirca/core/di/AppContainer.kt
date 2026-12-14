@@ -2,14 +2,14 @@ package com.larrysuarez.sirca.core.di
 
 import android.content.Context
 import com.larrysuarez.sirca.data.local.AppDatabase
-import com.larrysuarez.sirca.data.local.RepositorioActividadesRoom
-import com.larrysuarez.sirca.data.local.RepositorioAportesRoom
-import com.larrysuarez.sirca.data.local.RepositorioArqueosCajaRoom
-import com.larrysuarez.sirca.data.local.RepositorioCustodiaEfectivoRoom
-import com.larrysuarez.sirca.data.local.RepositorioGruposRoom
-import com.larrysuarez.sirca.data.local.RepositorioMovimientosCajaRoom
-import com.larrysuarez.sirca.data.local.RepositorioPrestamosRoom
-import com.larrysuarez.sirca.data.local.RepositorioSociosRoom
+import com.larrysuarez.sirca.data.local.actividades.RepositorioActividadesRoom
+import com.larrysuarez.sirca.data.local.aportes.RepositorioAportesRoom
+import com.larrysuarez.sirca.data.local.arqueos.RepositorioArqueosCajaRoom
+import com.larrysuarez.sirca.data.local.custodia.RepositorioCustodiaEfectivoRoom
+import com.larrysuarez.sirca.data.local.grupos.RepositorioGruposRoom
+import com.larrysuarez.sirca.data.local.movimientos.RepositorioMovimientosCajaRoom
+import com.larrysuarez.sirca.data.local.prestamos.RepositorioPrestamosRoom
+import com.larrysuarez.sirca.data.local.socios.RepositorioSociosRoom
 import com.larrysuarez.sirca.data.security.AlmacenIntentosPinCifrado
 import com.larrysuarez.sirca.data.security.DatosCajaManager
 import com.larrysuarez.sirca.data.security.RepositorioCredencialesPinCifrado
