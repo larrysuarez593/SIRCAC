@@ -20,7 +20,6 @@ public final class RepositorioPrestamosRoom implements RepositorioPrestamos {
     private final PrestamoDao prestamoDao;
     private final SocioDao socioDao;
 
-    /** Crea el repositorio con la base Room cifrada. */
     public RepositorioPrestamosRoom(AppDatabase baseDatos) {
         if (baseDatos == null) {
             throw new IllegalArgumentException("baseDatos no puede ser null");
@@ -50,8 +49,7 @@ public final class RepositorioPrestamosRoom implements RepositorioPrestamos {
                     || prestamo.getProximoVencimiento() <= 0L) {
                 continue;
             }
-            if (proximo == null || prestamo.getProximoVencimiento()
-                    < proximo.getProximoVencimiento()) {
+            if (proximo == null || prestamo.getProximoVencimiento() < proximo.getProximoVencimiento()) {
                 proximo = prestamo;
             }
         }
@@ -86,116 +84,139 @@ public final class RepositorioPrestamosRoom implements RepositorioPrestamos {
             baseDatos.runInTransaction(() -> {
                 PrestamoEntity filaExistente = prestamoDao.buscarFilaPorId(prestamo.getId());
                 SocioEntity socio = socioDao.buscarFilaPorId(socioId);
-                if (socio == null || !socio.nombreCaja.equalsIgnoreCase(nombreCaja)) {
-                    throw new IllegalStateException(
-                            "El socio titular no pertenece a la caja rural del préstamo"
-                    );
-                }
-                if (filaExistente == null && (!socio.activo || socio.eliminado)) {
-                    throw new IllegalStateException("Solo un socio activo puede solicitar un préstamo");
-                }
-                if (filaExistente != null && filaExistente.eliminado) {
-                    throw new IllegalStateException("No se puede modificar un préstamo eliminado");
-                }
-                if (filaExistente != null
-                        && (!filaExistente.socioId.equals(socioId)
-                        || !filaExistente.nombreCaja.equalsIgnoreCase(nombreCaja))) {
-                    throw new IllegalStateException("No se puede cambiar el titular de un préstamo existente");
-                }
-
-                PrestamoEntity entity = PrestamoMapper.deDominio(
-                        prestamo,
-                        System.currentTimeMillis()
-                );
-                if (filaExistente == null) {
-                    prestamoDao.insertar(entity);
-                } else if (prestamoDao.actualizar(entity) != 1) {
-                    throw new IllegalStateException("No se encontró el préstamo que debía actualizarse");
-                }
-
-                prestamoDao.eliminarVotos(prestamo.getId());
-                List<VotoAprobacionEntity> votos = new ArrayList<>();
-                for (VotoAprobacionPrestamo voto : prestamo.getAprobaciones()) {
-                    if (!prestamo.getId().equals(voto.getPrestamoId())) {
-                        throw new IllegalArgumentException("Un voto pertenece a otro préstamo");
-                    }
-                    votos.add(PrestamoMapper.votoDeDominio(voto));
-                }
-                if (!votos.isEmpty()) {
-                    prestamoDao.insertarVotos(votos);
-                }
+                validarSocioYFila(socio, filaExistente, socioId, nombreCaja);
+                persistirPrestamoYVotos(prestamo, filaExistente);
             });
         } catch (SQLiteConstraintException exception) {
-            throw new IllegalStateException(
-                    "No se pudo guardar el préstamo por un conflicto de integridad",
-                    exception
-            );
+            throw new IllegalStateException("No se pudo guardar el préstamo por conflicto de integridad", exception);
+        }
+    }
+
+    private static void validarSocioYFila(
+            SocioEntity socio,
+            PrestamoEntity filaExistente,
+            String socioId,
+            String nombreCaja
+    ) {
+        if (socio == null || !socio.nombreCaja.equalsIgnoreCase(nombreCaja)) {
+            throw new IllegalStateException("El socio titular no pertenece a la caja rural del préstamo");
+        }
+        if (filaExistente == null && (!socio.activo || socio.eliminado)) {
+            throw new IllegalStateException("Solo un socio activo puede solicitar un préstamo");
+        }
+        if (filaExistente != null && filaExistente.eliminado) {
+            throw new IllegalStateException("No se puede modificar un préstamo eliminado");
+        }
+        if (filaExistente != null && (!filaExistente.socioId.equals(socioId)
+                || !filaExistente.nombreCaja.equalsIgnoreCase(nombreCaja))) {
+            throw new IllegalStateException("No se puede cambiar el titular de un préstamo existente");
+        }
+    }
+
+    private void persistirPrestamoYVotos(Prestamo prestamo, PrestamoEntity filaExistente) {
+        long ahora = System.currentTimeMillis();
+        PrestamoEntity entity = PrestamoMapper.deDominio(prestamo, ahora);
+        if (filaExistente == null) {
+            prestamoDao.insertar(entity);
+        } else if (prestamoDao.actualizar(entity) != 1) {
+            throw new IllegalStateException("No se encontró el préstamo que debía actualizarse");
+        }
+
+        prestamoDao.eliminarVotos(prestamo.getId());
+        List<VotoAprobacionEntity> votos = new ArrayList<>();
+        for (VotoAprobacionPrestamo voto : prestamo.getAprobaciones()) {
+            if (!prestamo.getId().equals(voto.getPrestamoId())) {
+                throw new IllegalArgumentException("Un voto pertenece a otro préstamo");
+            }
+            votos.add(PrestamoMapper.votoDeDominio(voto));
+        }
+        if (!votos.isEmpty()) {
+            prestamoDao.insertarVotos(votos);
         }
     }
 
     @Override
     public synchronized void guardarDesembolso(Prestamo prestamo, MovimientoCaja movimiento) {
+        validarParametrosDesembolso(prestamo, movimiento);
+        baseDatos.runInTransaction(() -> {
+            validarEstadoDesembolso(prestamo);
+            actualizarYRegistrarDesembolso(prestamo, movimiento);
+        });
+    }
+
+    private static void validarParametrosDesembolso(Prestamo prestamo, MovimientoCaja movimiento) {
         if (prestamo == null || movimiento == null) {
             throw new IllegalArgumentException("El préstamo y el movimiento son obligatorios");
         }
-        if (!prestamo.getId().equals(movimiento.getReferenciaId())
-                || !prestamo.getId().equals(movimiento.getPrestamoId())
-                || !MovimientoCaja.TIPO_DESEMBOLSO.equals(movimiento.getTipo())
-                || !prestamo.getSocioId().equals(movimiento.getSocioId())
-                || !prestamo.getNombreCaja().equalsIgnoreCase(movimiento.getNombreCaja())
-                || !Dinero.de("0.00").restar(prestamo.getMontoBase()).equals(movimiento.getMonto())
-                || prestamo.getEstado() != EstadoPrestamo.DESEMBOLSADO) {
+        boolean valido = prestamo.getId().equals(movimiento.getReferenciaId())
+                && prestamo.getId().equals(movimiento.getPrestamoId())
+                && MovimientoCaja.TIPO_DESEMBOLSO.equals(movimiento.getTipo())
+                && prestamo.getSocioId().equals(movimiento.getSocioId())
+                && prestamo.getNombreCaja().equalsIgnoreCase(movimiento.getNombreCaja())
+                && Dinero.de("0.00").restar(prestamo.getMontoBase()).equals(movimiento.getMonto())
+                && prestamo.getEstado() == EstadoPrestamo.DESEMBOLSADO;
+        if (!valido) {
             throw new IllegalArgumentException("El asiento no coincide con el préstamo desembolsado");
         }
-        baseDatos.runInTransaction(() -> {
-            PrestamoEntity existente = prestamoDao.buscarFilaPorId(prestamo.getId());
-            if (existente == null || existente.eliminado
-                    || !EstadoPrestamo.EN_PAPELEO.name().equals(existente.estado)) {
-                throw new IllegalStateException("Solo se puede desembolsar un préstamo en papeleo");
-            }
-            Dinero saldoCustodio = SaldoCustodiaEfectivo.disponible(
-                    movimiento.getNombreCaja(), movimiento.getRegistradoPor(),
-                    baseDatos.movimientoCajaDao(), baseDatos.transferenciaEfectivoDao(),
-                    baseDatos.aperturaCustodiaDao());
-            if (saldoCustodio.restar(prestamo.getMontoBase()).esNegativo()) {
-                throw new IllegalStateException("El custodio no tiene saldo suficiente para desembolsar este préstamo");
-            }
-            if (prestamoDao.actualizar(PrestamoMapper.deDominio(prestamo, System.currentTimeMillis())) != 1) {
-                throw new IllegalStateException("No se encontró el préstamo que debía desembolsarse");
-            }
-            prestamoDao.insertarMovimiento(
-                    PrestamoMapper.movimientoDeDominio(movimiento, System.currentTimeMillis())
-            );
-        });
+    }
+
+    private void validarEstadoDesembolso(Prestamo prestamo) {
+        PrestamoEntity existente = prestamoDao.buscarFilaPorId(prestamo.getId());
+        if (existente == null || existente.eliminado
+                || !EstadoPrestamo.EN_PAPELEO.name().equals(existente.estado)) {
+            throw new IllegalStateException("Solo se puede desembolsar un préstamo en papeleo");
+        }
+        Dinero saldoCustodio = SaldoCustodiaEfectivo.disponible(
+                prestamo.getNombreCaja(),
+                null,
+                baseDatos.movimientoCajaDao(),
+                baseDatos.transferenciaEfectivoDao(),
+                baseDatos.aperturaCustodiaDao()
+        );
+        if (saldoCustodio.restar(prestamo.getMontoBase()).esNegativo()) {
+            throw new IllegalStateException("El custodio no tiene saldo suficiente para desembolsar este préstamo");
+        }
+    }
+
+    private void actualizarYRegistrarDesembolso(Prestamo prestamo, MovimientoCaja movimiento) {
+        long ahora = System.currentTimeMillis();
+        if (prestamoDao.actualizar(PrestamoMapper.deDominio(prestamo, ahora)) != 1) {
+            throw new IllegalStateException("No se encontró el préstamo que debía desembolsarse");
+        }
+        prestamoDao.insertarMovimiento(PrestamoMapper.movimientoDeDominio(movimiento, ahora));
     }
 
     @Override
     public synchronized void guardarPago(Prestamo prestamo, MovimientoCaja movimiento) {
-        if (prestamo == null || movimiento == null) {
-            throw new IllegalArgumentException("El préstamo y el movimiento son obligatorios");
-        }
-        if (!prestamo.getId().equals(movimiento.getPrestamoId())
-                || !MovimientoCaja.TIPO_PAGO_CUOTA.equals(movimiento.getTipo())
-                || !prestamo.getSocioId().equals(movimiento.getSocioId())
-                || !prestamo.getNombreCaja().equalsIgnoreCase(movimiento.getNombreCaja())
-                || !movimiento.getMonto().esPositivo()
-                || (prestamo.getEstado() != EstadoPrestamo.DESEMBOLSADO
-                && prestamo.getEstado() != EstadoPrestamo.CANCELADO)) {
-            throw new IllegalArgumentException("El movimiento no coincide con el pago registrado");
-        }
+        validarParametrosPago(prestamo, movimiento);
         baseDatos.runInTransaction(() -> {
             PrestamoEntity existente = prestamoDao.buscarFilaPorId(prestamo.getId());
             if (existente == null || existente.eliminado
                     || !EstadoPrestamo.DESEMBOLSADO.name().equals(existente.estado)) {
                 throw new IllegalStateException("Solo se puede registrar un pago de préstamo desembolsado");
             }
-            if (prestamoDao.actualizar(PrestamoMapper.deDominio(prestamo, System.currentTimeMillis())) != 1) {
+            long ahora = System.currentTimeMillis();
+            if (prestamoDao.actualizar(PrestamoMapper.deDominio(prestamo, ahora)) != 1) {
                 throw new IllegalStateException("No se encontró el préstamo que debía actualizarse");
             }
-            prestamoDao.insertarMovimiento(
-                    PrestamoMapper.movimientoDeDominio(movimiento, System.currentTimeMillis())
-            );
+            prestamoDao.insertarMovimiento(PrestamoMapper.movimientoDeDominio(movimiento, ahora));
         });
+    }
+
+    private static void validarParametrosPago(Prestamo prestamo, MovimientoCaja movimiento) {
+        if (prestamo == null || movimiento == null) {
+            throw new IllegalArgumentException("El préstamo y el movimiento son obligatorios");
+        }
+        boolean valido = prestamo.getId().equals(movimiento.getPrestamoId())
+                && MovimientoCaja.TIPO_PAGO_CUOTA.equals(movimiento.getTipo())
+                && prestamo.getSocioId().equals(movimiento.getSocioId())
+                && prestamo.getNombreCaja().equalsIgnoreCase(movimiento.getNombreCaja())
+                && movimiento.getMonto().esPositivo()
+                && (prestamo.getEstado() == EstadoPrestamo.DESEMBOLSADO
+                || prestamo.getEstado() == EstadoPrestamo.CANCELADO);
+        if (!valido) {
+            throw new IllegalArgumentException("El movimiento no coincide con el pago registrado");
+        }
     }
 
     private List<Prestamo> convertir(List<PrestamoEntity> entidades) {

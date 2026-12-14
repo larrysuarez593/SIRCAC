@@ -385,31 +385,17 @@ public final class Prestamo {
         if (estado != EstadoPrestamo.DESEMBOLSADO) {
             throw new IllegalStateException("Solo se puede aplicar un pago a un préstamo desembolsado");
         }
-
         Objects.requireNonNull(nuevoSaldo, "nuevoSaldo no puede ser null");
         Objects.requireNonNull(nuevaMora, "nuevaMora no puede ser null");
         Objects.requireNonNull(nuevoInteres, "nuevoInteres no puede ser null");
 
-        EstadoPrestamo nuevoEstado = EstadoPrestamo.DESEMBOLSADO;
         Dinero cero = Dinero.de("0.00");
-        if (nuevoSaldo.equals(cero) && nuevaMora.equals(cero) && nuevoInteres.equals(cero)) {
-            nuevoEstado = EstadoPrestamo.CANCELADO;
-        }
+        boolean cancelado = nuevoSaldo.equals(cero) && nuevaMora.equals(cero) && nuevoInteres.equals(cero);
+        EstadoPrestamo nuevoEstado = cancelado ? EstadoPrestamo.CANCELADO : EstadoPrestamo.DESEMBOLSADO;
 
         return new Prestamo(
-                id,
-                socioId,
-                nombreCaja,
-                fechaSolicitudMillis,
-                montoSolicitado,
-                montoBase,
-                plazoMeses,
-                nuevoEstado,
-                nuevoSaldo,
-                proximoVencimiento,
-                nuevaMora,
-                nuevoInteres,
-                aprobaciones
+                id, socioId, nombreCaja, fechaSolicitudMillis, montoSolicitado, montoBase,
+                plazoMeses, nuevoEstado, nuevoSaldo, proximoVencimiento, nuevaMora, nuevoInteres, aprobaciones
         );
     }
 

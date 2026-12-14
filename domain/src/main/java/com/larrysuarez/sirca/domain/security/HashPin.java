@@ -18,13 +18,9 @@ import javax.crypto.spec.SecretKeySpec;
  */
 public final class HashPin {
 
-    /** Coste recomendado por OWASP para PBKDF2-HMAC-SHA256. */
     public static final int ITERACIONES_POR_DEFECTO = 600_000;
-
-    /** Evita aceptar registros manipulados con un coste demasiado bajo o alto. */
     private static final int ITERACIONES_MINIMAS_ACEPTADAS = 100_000;
     private static final int ITERACIONES_MAXIMAS_ACEPTADAS = 1_000_000;
-
     private static final int LONGITUD_SAL_BYTES = 16;
     private static final int LONGITUD_HASH_BYTES = 32;
     private static final String ALGORITMO = "pbkdf2-sha256";
@@ -32,46 +28,29 @@ public final class HashPin {
     private static final String ALGORITMO_HMAC = "HmacSHA256";
     private static final SecureRandom RANDOM = new SecureRandom();
 
-    /** Cantidad de iteraciones usada al crear hashes nuevos. */
     private final int iteraciones;
-
-    /** Generador criptográfico usado para crear una sal nueva por cada PIN. */
     private final SecureRandom random;
-
-    /** Fuerza la ruta HMAC manual para poder probarla en la JVM. */
     private final boolean forzarHmacManual;
 
-    /** Crea el hasher con el coste recomendado y el generador seguro del sistema. */
     public HashPin() {
         this(ITERACIONES_POR_DEFECTO, RANDOM, false);
     }
 
-    /** Constructor de prueba para verificar ambas implementaciones del algoritmo. */
     HashPin(int iteraciones, SecureRandom random, boolean forzarHmacManual) {
         if (iteraciones < ITERACIONES_MINIMAS_ACEPTADAS
                 || iteraciones > ITERACIONES_MAXIMAS_ACEPTADAS) {
             throw new IllegalArgumentException("El número de iteraciones está fuera del rango permitido");
         }
-
         this.iteraciones = iteraciones;
         this.random = Objects.requireNonNull(random, "random no puede ser null");
         this.forzarHmacManual = forzarHmacManual;
     }
 
-    /**
-     * Genera un registro seguro para almacenar en lugar del PIN original.
-     * El PIN debe contener entre cuatro y seis dígitos ASCII.
-     *
-     * @param pin PIN en un arreglo que el llamador puede limpiar después
-     * @return registro versionado con el formato algoritmo$versión$iteraciones$sal$hash
-     */
     public String hash(char[] pin) {
         validarPin(pin);
-
         byte[] sal = new byte[LONGITUD_SAL_BYTES];
         random.nextBytes(sal);
         byte[] resultado = null;
-
         try {
             resultado = derivar(pin, sal, iteraciones, forzarHmacManual);
             return ALGORITMO + "$" + VERSION + "$" + iteraciones
@@ -85,31 +64,13 @@ public final class HashPin {
         }
     }
 
-    /**
-     * Comprueba solo la estructura y los límites de coste de un registro guardado.
-     * No confirma que el registro pertenezca a un PIN específico.
-     *
-     * @param registro texto almacenado
-     * @return true si el registro tiene algoritmo, versión, coste, sal y hash válidos
-     */
     public static boolean tieneFormatoValido(String registro) {
-        if (registro == null) {
+        String[] partes = extraerPartesRegistro(registro);
+        if (partes == null) {
             return false;
         }
 
-        String[] partes = registro.split("\\$", -1);
-        if (partes.length != 5
-                || !ALGORITMO.equals(partes[0])
-                || !VERSION.equals(partes[1])) {
-            return false;
-        }
-
-        int iteracionesGuardadas;
-        try {
-            iteracionesGuardadas = Integer.parseInt(partes[2]);
-        } catch (NumberFormatException exception) {
-            return false;
-        }
+        int iteracionesGuardadas = parsearIteraciones(partes[2]);
         if (iteracionesGuardadas < ITERACIONES_MINIMAS_ACEPTADAS
                 || iteracionesGuardadas > ITERACIONES_MAXIMAS_ACEPTADAS) {
             return false;
@@ -117,94 +78,68 @@ public final class HashPin {
 
         byte[] sal = desdeHexadecimal(partes[3]);
         byte[] hash = desdeHexadecimal(partes[4]);
-        boolean valido = sal != null
-                && sal.length == LONGITUD_SAL_BYTES
-                && hash != null
-                && hash.length == LONGITUD_HASH_BYTES;
+        boolean valido = sal != null && sal.length == LONGITUD_SAL_BYTES
+                && hash != null && hash.length == LONGITUD_HASH_BYTES;
         if (sal != null) Arrays.fill(sal, (byte) 0);
         if (hash != null) Arrays.fill(hash, (byte) 0);
         return valido;
     }
 
-    /**
-     * Comprueba un PIN contra un registro previamente generado.
-     * Los PIN inválidos y los registros malformados producen false.
-     *
-     * @param pin PIN ingresado por el usuario
-     * @param registro hash almacenado
-     * @return true si el PIN coincide
-     */
     public boolean verificar(char[] pin, String registro) {
         if (esPinValido(pin) || !tieneFormatoValido(registro)) {
             return false;
         }
-
-        String[] partes = registro.split("\\$", -1);
-        if (partes.length != 5
-                || !ALGORITMO.equals(partes[0])
-                || !VERSION.equals(partes[1])) {
-            return false;
-        }
-
-        int iteracionesGuardadas;
-        try {
-            iteracionesGuardadas = Integer.parseInt(partes[2]);
-        } catch (NumberFormatException exception) {
-            return false;
-        }
-
-        if (iteracionesGuardadas < ITERACIONES_MINIMAS_ACEPTADAS
-                || iteracionesGuardadas > ITERACIONES_MAXIMAS_ACEPTADAS) {
-            return false;
-        }
-
+        String[] partes = extraerPartesRegistro(registro);
+        int iteracionesGuardadas = parsearIteraciones(partes[2]);
         byte[] sal = desdeHexadecimal(partes[3]);
         byte[] hashGuardado = desdeHexadecimal(partes[4]);
-        if (sal == null || sal.length != LONGITUD_SAL_BYTES
-                || hashGuardado == null || hashGuardado.length != LONGITUD_HASH_BYTES) {
-            if (sal != null) {
-                Arrays.fill(sal, (byte) 0);
-            }
-            if (hashGuardado != null) {
-                Arrays.fill(hashGuardado, (byte) 0);
-            }
+        if (sal == null || hashGuardado == null) {
+            limpiarArreglosSeguros(sal, hashGuardado, null);
             return false;
         }
 
         byte[] hashCalculado = null;
         try {
-            hashCalculado = derivar(
-                    pin,
-                    sal,
-                    iteracionesGuardadas,
-                    forzarHmacManual
-            );
-            // isEqual compara los bytes sin detenerse en la primera diferencia.
+            hashCalculado = derivar(pin, sal, iteracionesGuardadas, forzarHmacManual);
             return MessageDigest.isEqual(hashGuardado, hashCalculado);
         } finally {
-            Arrays.fill(sal, (byte) 0);
-            Arrays.fill(hashGuardado, (byte) 0);
-            if (hashCalculado != null) {
-                Arrays.fill(hashCalculado, (byte) 0);
-            }
+            limpiarArreglosSeguros(sal, hashGuardado, hashCalculado);
         }
     }
 
-    /**
-     * Valida el formato del PIN y lanza un error claro si se crea un hash inválido.
-     */
+    private static String[] extraerPartesRegistro(String registro) {
+        if (registro == null) return null;
+        String[] partes = registro.split("\\$", -1);
+        if (partes.length != 5 || !ALGORITMO.equals(partes[0]) || !VERSION.equals(partes[1])) {
+            return null;
+        }
+        return partes;
+    }
+
+    private static int parsearIteraciones(String texto) {
+        try {
+            return Integer.parseInt(texto);
+        } catch (NumberFormatException exception) {
+            return -1;
+        }
+    }
+
+    private static void limpiarArreglosSeguros(byte[] sal, byte[] hash1, byte[] hash2) {
+        if (sal != null) Arrays.fill(sal, (byte) 0);
+        if (hash1 != null) Arrays.fill(hash1, (byte) 0);
+        if (hash2 != null) Arrays.fill(hash2, (byte) 0);
+    }
+
     private static void validarPin(char[] pin) {
         if (esPinValido(pin)) {
             throw new IllegalArgumentException("El PIN debe tener entre 4 y 6 dígitos");
         }
     }
 
-    /** Comprueba longitud y dígitos sin crear una copia String del secreto. */
     private static boolean esPinValido(char[] pin) {
         if (pin == null || pin.length < 4 || pin.length > 6) {
             return true;
         }
-
         for (char digito : pin) {
             if (digito < '0' || digito > '9') {
                 return true;
@@ -213,10 +148,6 @@ public final class HashPin {
         return false;
     }
 
-    /**
-     * Deriva el hash con el proveedor estándar y usa HMAC directo si Android
-     * no ofrece PBKDF2-HMAC-SHA256, como ocurre en API 24 y 25.
-     */
     private static byte[] derivar(
             char[] pin,
             byte[] sal,
@@ -245,18 +176,14 @@ public final class HashPin {
                 especificacion.clearPassword();
             }
         }
-
         return derivarConHmac(pin, sal, iteraciones);
     }
 
-    /** Implementación PBKDF2 de un bloque usando el HMAC-SHA256 del sistema. */
     private static byte[] derivarConHmac(char[] pin, byte[] sal, int iteraciones) {
         byte[] clave = new byte[pin.length];
         for (int indice = 0; indice < pin.length; indice++) {
-            // El PIN validado solo contiene dígitos ASCII, por lo que cada uno cabe en un byte.
             clave[indice] = (byte) pin[indice];
         }
-
         byte[] bloque = Arrays.copyOf(sal, sal.length + 4);
         bloque[bloque.length - 1] = 1;
         byte[] acumulado;
@@ -272,12 +199,10 @@ public final class HashPin {
                 byte[] siguiente = mac.doFinal(actual);
                 Arrays.fill(actual, (byte) 0);
                 actual = siguiente;
-
                 for (int indice = 0; indice < acumulado.length; indice++) {
                     acumulado[indice] ^= actual[indice];
                 }
             }
-
             return acumulado;
         } catch (GeneralSecurityException exception) {
             throw new IllegalStateException("HMAC-SHA256 no está disponible", exception);
@@ -290,11 +215,9 @@ public final class HashPin {
         }
     }
 
-    /** Convierte bytes en hexadecimal para guardar el registro sin depender de Android. */
     private static String aHexadecimal(byte[] bytes) {
         char[] digitos = "0123456789abcdef".toCharArray();
         char[] salida = new char[bytes.length * 2];
-
         for (int indice = 0; indice < bytes.length; indice++) {
             int valor = bytes[indice] & 0xff;
             salida[indice * 2] = digitos[valor >>> 4];
@@ -303,12 +226,10 @@ public final class HashPin {
         return new String(salida);
     }
 
-    /** Decodifica hexadecimal y devuelve null cuando el texto no es válido. */
     private static byte[] desdeHexadecimal(String texto) {
         if (texto == null || texto.isEmpty() || texto.length() % 2 != 0) {
             return null;
         }
-
         byte[] salida = new byte[texto.length() / 2];
         for (int indice = 0; indice < salida.length; indice++) {
             int alto = Character.digit(texto.charAt(indice * 2), 16);

@@ -13,37 +13,17 @@ import java.util.Objects;
  */
 public final class DevengoMora {
 
-    /** Tasas financieras configuradas para la caja. */
     private final ReglasCaja reglas;
-
-    /** Calculadora usada para obtener los importes fijos de cada cuota. */
     private final CalculadoraCuota calculadora;
 
-    /**
-     * Crea el devengador con las reglas financieras y el calendario de pagos.
-     *
-     * @param reglas tasas de interés y mora de la caja
-     */
     public DevengoMora(ReglasCaja reglas) {
         this.reglas = Objects.requireNonNull(reglas, "reglas no puede ser null");
         this.calculadora = new CalculadoraCuota(reglas);
     }
 
-    /**
-     * Acumula el interés por cada cuota vencida hasta la fecha indicada.
-     * La mora se suma solo cuando el vencimiento fue antes del día de hoy.
-     *
-     * @param prestamo préstamo que se actualizará
-     * @param ahoraMillis momento de cálculo en milisegundos
-     * @param cobrarCuota si es true, permite devengar una cuota antes de su fecha
-     * @return préstamo actualizado; el original permanece sin cambios
-     */
     public Prestamo devengar(Prestamo prestamo, long ahoraMillis, boolean cobrarCuota) {
         Objects.requireNonNull(prestamo, "prestamo no puede ser null");
-
-        if (prestamo.getEstado() != EstadoPrestamo.DESEMBOLSADO
-                || prestamo.getProximoVencimiento() <= 0L
-                || !prestamo.getSaldoPendiente().esPositivo()) {
+        if (!debeDevengar(prestamo)) {
             return prestamo;
         }
 
@@ -56,34 +36,67 @@ public final class DevengoMora {
                 prestamo.getPlazoMeses()
         );
 
+        long hoy = inicioDelDia(ahoraMillis);
+        AcumuladorDevengo acumulador = procesarVencimientos(
+                prestamo,
+                interesPorCuota,
+                importeCuota,
+                hoy,
+                cobrarCuota
+        );
+
+        return prestamo.conDevengo(
+                acumulador.mora,
+                acumulador.interes,
+                acumulador.vencimiento
+        );
+    }
+
+    private static boolean debeDevengar(Prestamo prestamo) {
+        return prestamo.getEstado() == EstadoPrestamo.DESEMBOLSADO
+                && prestamo.getProximoVencimiento() > 0L
+                && prestamo.getSaldoPendiente().esPositivo();
+    }
+
+    private AcumuladorDevengo procesarVencimientos(
+            Prestamo prestamo,
+            Dinero interesPorCuota,
+            Dinero importeCuota,
+            long hoy,
+            boolean cobrarCuota
+    ) {
         Dinero mora = prestamo.getMoraPendiente();
         Dinero interes = prestamo.getInteresPendiente();
         long vencimiento = prestamo.getProximoVencimiento();
-        long hoy = inicioDelDia(ahoraMillis);
 
         while (inicioDelDia(vencimiento) <= hoy) {
             interes = interes.sumar(interesPorCuota);
-
-            // El día del vencimiento no genera mora; el recargo inicia al día siguiente.
             if (inicioDelDia(vencimiento) < hoy) {
                 mora = mora.sumar(importeCuota.multiplicar(reglas.getTasaMoraCuota()));
             }
-
             vencimiento = CalendarioPagos.sumarMes(vencimiento);
         }
 
-        // Al cobrar antes del vencimiento, se registra el interés de la cuota actual.
         if (cobrarCuota && vencimiento == prestamo.getProximoVencimiento()) {
             interes = interes.sumar(interesPorCuota);
             vencimiento = CalendarioPagos.sumarMes(vencimiento);
         }
 
-        return prestamo.conDevengo(mora, interes, vencimiento);
+        return new AcumuladorDevengo(mora, interes, vencimiento);
     }
 
-    /**
-     * Convierte un instante en el comienzo de su día en la zona horaria local.
-     */
+    private static final class AcumuladorDevengo {
+        final Dinero mora;
+        final Dinero interes;
+        final long vencimiento;
+
+        AcumuladorDevengo(Dinero mora, Dinero interes, long vencimiento) {
+            this.mora = mora;
+            this.interes = interes;
+            this.vencimiento = vencimiento;
+        }
+    }
+
     private static long inicioDelDia(long fechaMillis) {
         Calendar calendario = Calendar.getInstance();
         calendario.setTimeInMillis(fechaMillis);

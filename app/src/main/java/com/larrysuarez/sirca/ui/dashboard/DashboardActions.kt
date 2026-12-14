@@ -13,7 +13,6 @@ import com.larrysuarez.sirca.domain.model.ConfiguracionRotacion
 import com.larrysuarez.sirca.domain.model.EstadoPrestamo
 import com.larrysuarez.sirca.domain.model.Prestamo
 import com.larrysuarez.sirca.domain.model.VotoAprobacionPrestamo
-import com.larrysuarez.sirca.domain.usecase.prestamo.RegistrarPagoPrestamoUseCase
 import com.larrysuarez.sirca.domain.model.TransferenciaEfectivo
 import com.larrysuarez.sirca.domain.model.ArqueoCaja
 import com.larrysuarez.sirca.domain.model.Socio

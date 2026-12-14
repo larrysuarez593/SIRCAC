@@ -2,58 +2,51 @@ package com.larrysuarez.sirca.data.local;
 
 import com.larrysuarez.sirca.core.util.Dinero;
 import com.larrysuarez.sirca.domain.model.EstadoPrestamo;
-import com.larrysuarez.sirca.domain.model.Prestamo;
 import com.larrysuarez.sirca.domain.model.MovimientoCaja;
+import com.larrysuarez.sirca.domain.model.Prestamo;
 import com.larrysuarez.sirca.domain.model.VotoAprobacionPrestamo;
 import com.larrysuarez.sirca.domain.security.Cargo;
 
 import java.util.ArrayList;
 import java.util.List;
 
-/** Convierte importes decimales y votos entre Room y el dominio. */
-final class PrestamoMapper {
+/** Convierte entidades Room de préstamos y votos a objetos de dominio y viceversa. */
+public final class PrestamoMapper {
 
     private PrestamoMapper() {
     }
 
-    /** Convierte una fila local y sus votos en un préstamo validado. */
     static Prestamo aDominio(PrestamoEntity entity, List<VotoAprobacionEntity> entidadesVotos) {
         if (entity == null || entidadesVotos == null) {
             throw new IllegalArgumentException("La entidad y los votos son obligatorios");
         }
-
         try {
-            List<VotoAprobacionPrestamo> votos = new ArrayList<>();
-            for (VotoAprobacionEntity voto : entidadesVotos) {
-                votos.add(VotoAprobacionPrestamo.restaurarPersistido(
-                        voto.prestamoId,
-                        voto.miembroId,
-                        Cargo.valueOf(voto.cargo),
-                        Dinero.de(voto.montoPropuesto)
-                ));
-            }
-
+            List<VotoAprobacionPrestamo> votos = convertirVotos(entidadesVotos);
             return Prestamo.restaurarPersistido(
-                    entity.id,
-                    entity.socioId,
-                    entity.nombreCaja,
-                    entity.fechaSolicitud,
-                    Dinero.de(entity.montoSolicitado),
-                    Dinero.de(entity.montoBase),
-                    entity.plazoMeses,
-                    EstadoPrestamo.valueOf(entity.estado),
-                    Dinero.de(entity.saldoPendiente),
-                    entity.proximoVencimiento,
-                    Dinero.de(entity.moraPendiente),
-                    Dinero.de(entity.interesPendiente),
-                    votos
+                    entity.id, entity.socioId, entity.nombreCaja, entity.fechaSolicitud,
+                    Dinero.de(entity.montoSolicitado), Dinero.de(entity.montoBase),
+                    entity.plazoMeses, EstadoPrestamo.valueOf(entity.estado),
+                    Dinero.de(entity.saldoPendiente), entity.proximoVencimiento,
+                    Dinero.de(entity.moraPendiente), Dinero.de(entity.interesPendiente), votos
             );
         } catch (IllegalArgumentException | NullPointerException exception) {
             throw new IllegalStateException("El préstamo almacenado contiene datos inválidos", exception);
         }
     }
 
-    /** Convierte un préstamo en una fila con sello de actualización pendiente. */
+    private static List<VotoAprobacionPrestamo> convertirVotos(List<VotoAprobacionEntity> entidadesVotos) {
+        List<VotoAprobacionPrestamo> votos = new ArrayList<>();
+        for (VotoAprobacionEntity voto : entidadesVotos) {
+            votos.add(VotoAprobacionPrestamo.restaurarPersistido(
+                    voto.prestamoId,
+                    voto.miembroId,
+                    Cargo.valueOf(voto.cargo),
+                    Dinero.de(voto.montoPropuesto)
+            ));
+        }
+        return votos;
+    }
+
     static PrestamoEntity deDominio(Prestamo prestamo, long actualizadoEn) {
         if (prestamo == null) {
             throw new IllegalArgumentException("El préstamo no puede ser null");
@@ -77,7 +70,6 @@ final class PrestamoMapper {
         return entity;
     }
 
-    /** Convierte un voto de dominio en su fila relacional. */
     static VotoAprobacionEntity votoDeDominio(VotoAprobacionPrestamo voto) {
         VotoAprobacionEntity entity = new VotoAprobacionEntity();
         entity.prestamoId = voto.getPrestamoId();
@@ -87,7 +79,6 @@ final class PrestamoMapper {
         return entity;
     }
 
-    /** Convierte el egreso de dominio en una fila pendiente de sincronización. */
     static MovimientoCajaEntity movimientoDeDominio(MovimientoCaja movimiento, long actualizadoEn) {
         MovimientoCajaEntity entity = new MovimientoCajaEntity();
         entity.id = movimiento.getId();

@@ -15,13 +15,6 @@ public final class AutenticarPinUseCase {
     private final HashPin hasher;
     private final LimitadorIntentos limitador;
 
-    /**
-     * Crea el caso de uso con las dependencias de credenciales y protección contra intentos.
-     *
-     * @param credenciales repositorio de hashes de PIN
-     * @param hasher generador y verificador de hashes
-     * @param limitador bloqueo progresivo por PIN incorrecto
-     */
     public AutenticarPinUseCase(
             RepositorioCredencialesPin credenciales,
             HashPin hasher,
@@ -32,23 +25,10 @@ public final class AutenticarPinUseCase {
         this.limitador = Objects.requireNonNull(limitador, "limitador no puede ser null");
     }
 
-    /**
-     * Valida el PIN de un socio y registra el resultado en el limitador.
-     * El arreglo de PIN se sobrescribe antes de retornar, incluso ante errores.
-     *
-     * @param socioId identificador del socio
-     * @param pin PIN ingresado como caracteres mutables
-     * @param ahoraMillis instante actual en milisegundos
-     * @return resultado sin incluir el PIN ni el hash
-     */
     public ResultadoAutenticacionPin ejecutar(String socioId, char[] pin, long ahoraMillis) {
         try {
             if (limitador.estaBloqueado(socioId, ahoraMillis)) {
-                return new ResultadoAutenticacionPin(
-                        ResultadoAutenticacionPin.Tipo.BLOQUEADO,
-                        limitador.tiempoRestanteMillis(socioId, ahoraMillis),
-                        null
-                );
+                return crearResultadoBloqueado(limitador.tiempoRestanteMillis(socioId, ahoraMillis));
             }
 
             String hashGuardado = credenciales.obtenerHash(socioId);
@@ -62,24 +42,31 @@ public final class AutenticarPinUseCase {
                 );
             }
 
-            EstadoIntentosPin estado = limitador.registrarFallo(socioId, ahoraMillis);
-            if (estado.estaBloqueado(ahoraMillis)) {
-                return new ResultadoAutenticacionPin(
-                        ResultadoAutenticacionPin.Tipo.BLOQUEADO,
-                        estado.tiempoRestanteMillis(ahoraMillis),
-                        null
-                );
-            }
-
-            return new ResultadoAutenticacionPin(
-                    ResultadoAutenticacionPin.Tipo.PIN_INCORRECTO,
-                    0L,
-                    null
-            );
+            return procesarFallo(socioId, ahoraMillis);
         } finally {
             if (pin != null) {
                 Arrays.fill(pin, '\0');
             }
         }
+    }
+
+    private ResultadoAutenticacionPin procesarFallo(String socioId, long ahoraMillis) {
+        EstadoIntentosPin estado = limitador.registrarFallo(socioId, ahoraMillis);
+        if (estado.estaBloqueado(ahoraMillis)) {
+            return crearResultadoBloqueado(estado.tiempoRestanteMillis(ahoraMillis));
+        }
+        return new ResultadoAutenticacionPin(
+                ResultadoAutenticacionPin.Tipo.PIN_INCORRECTO,
+                0L,
+                null
+        );
+    }
+
+    private static ResultadoAutenticacionPin crearResultadoBloqueado(long tiempoRestanteMillis) {
+        return new ResultadoAutenticacionPin(
+                ResultadoAutenticacionPin.Tipo.BLOQUEADO,
+                tiempoRestanteMillis,
+                null
+        );
     }
 }

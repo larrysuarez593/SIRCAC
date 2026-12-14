@@ -24,36 +24,43 @@ public final class RepositorioAportesRoom implements RepositorioAportes {
         db.runInTransaction(() -> {
             validarSocio(aporte.getSocioId(), aporte.getNombreCaja());
             validarSocio(aporte.getRegistradoPor(), aporte.getNombreCaja());
-            AporteEntity fila = new AporteEntity();
-            fila.id = aporte.getId();
-            fila.socioId = aporte.getSocioId();
-            fila.nombreCaja = aporte.getNombreCaja();
-            fila.monto = aporte.getMonto().toString();
-            fila.tipo = aporte.getTipo();
-            fila.observaciones = aporte.getObservaciones();
-            fila.registradoPor = aporte.getRegistradoPor();
-            fila.fecha = aporte.getFechaMillis();
-            fila.actualizadoEn = aporte.getFechaMillis();
-            fila.eliminado = false;
-            fila.estadoSync = "PENDIENTE";
-            dao.insertar(fila);
-
-            MovimientoCajaEntity ingreso = new MovimientoCajaEntity();
-            ingreso.id = UUID.randomUUID().toString();
-            ingreso.socioId = aporte.getSocioId();
-            ingreso.nombreCaja = aporte.getNombreCaja();
-            ingreso.monto = aporte.getMonto().toString();
-            ingreso.tipo = aporte.getTipo();
-            ingreso.referenciaId = aporte.getId();
-            ingreso.prestamoId = null;
-            ingreso.registradoPor = aporte.getRegistradoPor();
-            ingreso.fecha = aporte.getFechaMillis();
-            ingreso.actualizadoEn = aporte.getFechaMillis();
-            ingreso.eliminado = false;
-            ingreso.estadoSync = "PENDIENTE";
-            db.movimientoCajaDao().insertar(ingreso);
+            dao.insertar(crearAporteEntity(aporte));
+            db.movimientoCajaDao().insertar(crearMovimientoCajaEntity(aporte));
         });
         return aporte;
+    }
+
+    private static AporteEntity crearAporteEntity(Aporte aporte) {
+        AporteEntity fila = new AporteEntity();
+        fila.id = aporte.getId();
+        fila.socioId = aporte.getSocioId();
+        fila.nombreCaja = aporte.getNombreCaja();
+        fila.monto = aporte.getMonto().toString();
+        fila.tipo = aporte.getTipo();
+        fila.observaciones = aporte.getObservaciones();
+        fila.registradoPor = aporte.getRegistradoPor();
+        fila.fecha = aporte.getFechaMillis();
+        fila.actualizadoEn = aporte.getFechaMillis();
+        fila.eliminado = false;
+        fila.estadoSync = "PENDIENTE";
+        return fila;
+    }
+
+    private static MovimientoCajaEntity crearMovimientoCajaEntity(Aporte aporte) {
+        MovimientoCajaEntity ingreso = new MovimientoCajaEntity();
+        ingreso.id = UUID.randomUUID().toString();
+        ingreso.socioId = aporte.getSocioId();
+        ingreso.nombreCaja = aporte.getNombreCaja();
+        ingreso.monto = aporte.getMonto().toString();
+        ingreso.tipo = aporte.getTipo();
+        ingreso.referenciaId = aporte.getId();
+        ingreso.prestamoId = null;
+        ingreso.registradoPor = aporte.getRegistradoPor();
+        ingreso.fecha = aporte.getFechaMillis();
+        ingreso.actualizadoEn = aporte.getFechaMillis();
+        ingreso.eliminado = false;
+        ingreso.estadoSync = "PENDIENTE";
+        return ingreso;
     }
 
     @Override public List<Aporte> listarPorCaja(String caja, int limite) {

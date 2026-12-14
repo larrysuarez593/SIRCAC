@@ -21,11 +21,12 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.larrysuarez.sirca.domain.model.Prestamo
-import com.larrysuarez.sirca.domain.usecase.prestamo.RegistrarPagoPrestamoUseCase
 import com.larrysuarez.sirca.core.util.Dinero
 import java.text.DateFormat
 import java.util.Calendar
 import java.util.Date
+
+private val PIN_PAGO_MINIMO = Dinero.de("5000.00")
 
 @Composable
 internal fun TarjetaPagoPrestamo(
@@ -43,8 +44,8 @@ internal fun TarjetaPagoPrestamo(
     }
     val requierePin = try {
         val cantidad = Dinero.de(monto.trim().replace(',', '.'))
-        cantidad.minimo(RegistrarPagoPrestamoUseCase.PIN_PAGO_MINIMO)
-            .equals(RegistrarPagoPrestamoUseCase.PIN_PAGO_MINIMO)
+        cantidad.minimo(PIN_PAGO_MINIMO)
+            .equals(PIN_PAGO_MINIMO)
     } catch (exception: IllegalArgumentException) {
         false
     }
