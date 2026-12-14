@@ -1,11 +1,7 @@
 package com.larrysuarez.sirca.ui.dashboard.activities
 
-import android.app.DatePickerDialog
-import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -27,6 +23,7 @@ import com.larrysuarez.sirca.domain.model.PagoActividad
 import com.larrysuarez.sirca.domain.model.RepartoActividad
 import com.larrysuarez.sirca.domain.model.ResumenActividad
 import com.larrysuarez.sirca.domain.model.Socio
+import com.larrysuarez.sirca.ui.components.SelectorFechaDialog
 import com.larrysuarez.sirca.ui.dashboard.activities.components.ActivityCreationCard
 import com.larrysuarez.sirca.ui.dashboard.activities.components.ActivityGroupManagementSection
 import com.larrysuarez.sirca.ui.dashboard.activities.components.ActivityGroupPickerDialog
@@ -61,6 +58,7 @@ fun PantallaActividades(
     val formulario = remember { FormularioActividad() }
     var actividadSeleccionadaId by remember { mutableStateOf<String?>(null) }
     var mostrarGrupos by remember { mutableStateOf(false) }
+    var mostrarSelectorFecha by remember { mutableStateOf(false) }
     var periodoReporte by remember { mutableStateOf(Calendar.getInstance().get(Calendar.YEAR).toString()) }
     var grupoReporte by remember { mutableStateOf("") }
     val reporte = remember(resumenes, periodoReporte, grupoReporte) {
@@ -68,62 +66,54 @@ fun PantallaActividades(
     }
     val grupoSugerido = obtenerGrupoSugerido(grupos, configuracionRotacion, formulario.fechaMillis)
 
-    LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        item {
-            ActivityCreationCard(
-                name = formulario.nombre,
-                description = formulario.descripcion,
-                defaultUnitPrice = formulario.precioPredeterminado,
-                group = formulario.grupo,
-                type = formulario.tipo,
-                dateText = DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(formulario.fechaMillis)),
-                groups = grupos,
-                rotationEnabled = configuracionRotacion.activa,
-                suggestedGroup = grupoSugerido,
-                processing = procesando,
-                message = mensaje,
-                hasError = error,
-                automaticAssignment = formulario.asignacionAutomatica,
-                onNameChange = { formulario.nombre = it },
-                onDescriptionChange = { formulario.descripcion = it },
-                onDefaultUnitPriceChange = { formulario.precioPredeterminado = it },
-                onGroupChange = { formulario.grupo = it; formulario.asignacionAutomatica = false },
-                onTypeChange = { formulario.tipo = it },
-                onShowGroups = { mostrarGrupos = true },
-                onSelectDate = { contexto.mostrarSelectorFecha(formulario.fechaMillis) { formulario.fechaMillis = it } },
-                onUseSuggestedGroup = {
-                    formulario.grupo = grupoSugerido?.nombre.orEmpty()
-                    formulario.asignacionAutomatica = true
-                },
-                onCreate = { modo -> formulario.crear(modo, onCrear) }
-            )
-        }
-        item {
-            ActivityGroupManagementSection(
-                groups = grupos, members = socios, rotation = configuracionRotacion, processing = procesando,
-                onCreateGroup = onCrearGrupo, onUpdateGroup = onActualizarGrupo,
-                onMoveGroup = onMoverGrupo, onConfigureRotation = onConfigurarRotacion
-            )
-        }
-        item {
-            DetalleActividadSeleccionada(
-                actividad = actividades.firstOrNull { it.id == actividadSeleccionadaId },
-                resumenes = resumenes, socios = socios, cargos = cargos, pagos = pagos, gastos = gastos,
-                reparto = reparto, cargando = cargandoDetalle, mensaje = mensaje, error = error,
-                onVolver = { actividadSeleccionadaId = null }, onCrearCargo = onCrearCargo,
-                onRegistrarPago = onRegistrarPago, onRegistrarGasto = onRegistrarGasto,
-                onAplicarReparto = onAplicarReparto, onCerrarActividad = onCerrarActividad
-            )
-        }
-        item {
-            ActivityReportSection(
-                year = periodoReporte, group = grupoReporte, report = reporte,
-                onYearChange = { periodoReporte = it.filter(Char::isDigit).take(4) },
-                onGroupChange = { grupoReporte = it }, onExport = onExportarReporte
-            )
-        }
-        item { ActivityHistoryHeading(cargando, reporte.actividades.isNotEmpty()) }
-        items(reporte.actividades, key = { it.actividad.id }) { resumen ->
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        ActivityCreationCard(
+            name = formulario.nombre,
+            description = formulario.descripcion,
+            defaultUnitPrice = formulario.precioPredeterminado,
+            group = formulario.grupo,
+            type = formulario.tipo,
+            dateText = DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(formulario.fechaMillis)),
+            groups = grupos,
+            rotationEnabled = configuracionRotacion.activa,
+            suggestedGroup = grupoSugerido,
+            processing = procesando,
+            message = mensaje,
+            hasError = error,
+            automaticAssignment = formulario.asignacionAutomatica,
+            onNameChange = { formulario.nombre = it },
+            onDescriptionChange = { formulario.descripcion = it },
+            onDefaultUnitPriceChange = { formulario.precioPredeterminado = it },
+            onGroupChange = { formulario.grupo = it; formulario.asignacionAutomatica = false },
+            onTypeChange = { formulario.tipo = it },
+            onShowGroups = { mostrarGrupos = true },
+            onSelectDate = { mostrarSelectorFecha = true },
+            onUseSuggestedGroup = {
+                formulario.grupo = grupoSugerido?.nombre.orEmpty()
+                formulario.asignacionAutomatica = true
+            },
+            onCreate = { modo -> formulario.crear(modo, onCrear) }
+        )
+        ActivityGroupManagementSection(
+            groups = grupos, members = socios, rotation = configuracionRotacion, processing = procesando,
+            onCreateGroup = onCrearGrupo, onUpdateGroup = onActualizarGrupo,
+            onMoveGroup = onMoverGrupo, onConfigureRotation = onConfigurarRotacion
+        )
+        DetalleActividadSeleccionada(
+            actividad = actividades.firstOrNull { it.id == actividadSeleccionadaId },
+            resumenes = resumenes, socios = socios, cargos = cargos, pagos = pagos, gastos = gastos,
+            reparto = reparto, cargando = cargandoDetalle, mensaje = mensaje, error = error,
+            onVolver = { actividadSeleccionadaId = null }, onCrearCargo = onCrearCargo,
+            onRegistrarPago = onRegistrarPago, onRegistrarGasto = onRegistrarGasto,
+            onAplicarReparto = onAplicarReparto, onCerrarActividad = onCerrarActividad
+        )
+        ActivityReportSection(
+            year = periodoReporte, group = grupoReporte, report = reporte,
+            onYearChange = { periodoReporte = it.filter(Char::isDigit).take(4) },
+            onGroupChange = { grupoReporte = it }, onExport = onExportarReporte
+        )
+        ActivityHistoryHeading(cargando, reporte.actividades.isNotEmpty())
+        reporte.actividades.forEach { resumen ->
             ActivityHistoryItem(resumen) {
                 actividadSeleccionadaId = resumen.actividad.id
                 onSeleccionar(resumen.actividad.id)
@@ -134,6 +124,11 @@ fun PantallaActividades(
         groups = grupos,
         onSelect = { formulario.seleccionarGrupo(it); mostrarGrupos = false },
         onDismiss = { mostrarGrupos = false }
+    )
+    if (mostrarSelectorFecha) SelectorFechaDialog(
+        fechaInicialMillis = formulario.fechaMillis,
+        onSeleccionar = { formulario.fechaMillis = it },
+        onCerrar = { mostrarSelectorFecha = false }
     )
 }
 
@@ -212,15 +207,4 @@ private fun obtenerGrupoSugerido(
     if (!configuracion.activa) null else CalculadorRotacionGrupos.sugerir(
         grupos, configuracion.mesInicioMillis, fechaMillis
     )
-}
-
-private fun Context.mostrarSelectorFecha(fechaInicial: Long, onSelected: (Long) -> Unit) {
-    val calendario = Calendar.getInstance().apply { timeInMillis = fechaInicial }
-    DatePickerDialog(this, { _, anio, mes, dia ->
-        val fecha = Calendar.getInstance().apply {
-            set(anio, mes, dia, 12, 0, 0)
-            set(Calendar.MILLISECOND, 0)
-        }.timeInMillis
-        onSelected(fecha)
-    }, calendario.get(Calendar.YEAR), calendario.get(Calendar.MONTH), calendario.get(Calendar.DAY_OF_MONTH)).show()
 }

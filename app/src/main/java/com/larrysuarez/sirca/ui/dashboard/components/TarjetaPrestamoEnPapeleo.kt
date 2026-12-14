@@ -1,6 +1,5 @@
 package com.larrysuarez.sirca.ui.dashboard.components
 
-import android.app.DatePickerDialog
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,9 +18,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.larrysuarez.sirca.domain.model.Prestamo
+import com.larrysuarez.sirca.ui.components.SelectorFechaDialog
 import java.text.DateFormat
 import java.util.Calendar
 import java.util.Date
@@ -35,11 +34,11 @@ internal fun TarjetaPrestamoEnPapeleo(
     onDesembolsar: (String, Long) -> Unit,
     onGenerarPagare: (String) -> Unit
 ) {
-    val context = LocalContext.current
     var primerVencimiento by remember(prestamo.id) {
         mutableStateOf<Long>(fechaUnMesDespues())
     }
     var confirmarDesembolso by remember(prestamo.id) { mutableStateOf(false) }
+    var mostrarSelectorFecha by remember { mutableStateOf(false) }
     val fechaVisible = DateFormat.getDateInstance(DateFormat.MEDIUM)
         .format(Date(primerVencimiento))
 
@@ -52,29 +51,18 @@ internal fun TarjetaPrestamoEnPapeleo(
             Text("Monto aprobado: L ${prestamo.montoBase}")
             Text("Plazo: ${prestamo.plazoMeses} meses")
             Button(
-                onClick = {
-                    val fecha = Calendar.getInstance().apply {
-                        timeInMillis = primerVencimiento
-                    }
-                    DatePickerDialog(
-                        context,
-                        { _, year, month, day ->
-                            primerVencimiento = Calendar.getInstance().apply {
-                                set(year, month, day, 12, 0, 0)
-                                set(Calendar.MILLISECOND, 0)
-                            }.timeInMillis
-                        },
-                        fecha.get(Calendar.YEAR),
-                        fecha.get(Calendar.MONTH),
-                        fecha.get(Calendar.DAY_OF_MONTH)
-                    ).apply {
-                        datePicker.minDate = inicioDeManana()
-                    }.show()
-                },
+                onClick = { mostrarSelectorFecha = true },
                 enabled = !cargando
             ) {
                 Text("Primer vencimiento: $fechaVisible")
             }
+            if (mostrarSelectorFecha) SelectorFechaDialog(
+                fechaInicialMillis = primerVencimiento,
+                onSeleccionar = { seleccion ->
+                    primerVencimiento = maxOf(seleccion, inicioDeManana())
+                },
+                onCerrar = { mostrarSelectorFecha = false }
+            )
             Button(
                 onClick = { confirmarDesembolso = true },
                 enabled = !cargando

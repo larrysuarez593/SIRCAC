@@ -1,6 +1,5 @@
 package com.larrysuarez.sirca.ui.dashboard.activities.components
 
-import android.app.DatePickerDialog
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -17,13 +16,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.larrysuarez.sirca.core.util.Dinero
 import com.larrysuarez.sirca.domain.model.ActividadCaja
+import com.larrysuarez.sirca.ui.components.SelectorFechaDialog
 import java.math.BigDecimal
 import java.text.DateFormat
-import java.util.Calendar
 import java.util.Date
 
 @Composable
@@ -132,11 +130,11 @@ internal fun ActivityExpenseForm(
     cargando: Boolean,
     onRegistrarGasto: (String, String, String, Long) -> Unit
 ) {
-    val contexto = LocalContext.current
     var conceptoGasto by remember { mutableStateOf("") }
     var montoGasto by remember { mutableStateOf("") }
     var pagadoPor by remember { mutableStateOf("") }
     var fechaGasto by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    var mostrarSelectorFecha by remember { mutableStateOf(false) }
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text("Registrar gasto pagado", style = MaterialTheme.typography.titleSmall)
@@ -153,22 +151,14 @@ internal fun ActivityExpenseForm(
             value = pagadoPor, onValueChange = { pagadoPor = it },
             modifier = Modifier.fillMaxWidth(), label = { Text("Quién pagó") }, singleLine = true
         )
-        OutlinedButton(onClick = {
-            val calendario = Calendar.getInstance().apply { timeInMillis = fechaGasto }
-            DatePickerDialog(
-                contexto,
-                { _, anio, mes, dia ->
-                    fechaGasto = Calendar.getInstance().apply {
-                        set(anio, mes, dia, 12, 0, 0)
-                        set(Calendar.MILLISECOND, 0)
-                    }.timeInMillis
-                },
-                calendario.get(Calendar.YEAR), calendario.get(Calendar.MONTH),
-                calendario.get(Calendar.DAY_OF_MONTH)
-            ).show()
-        }) {
+        OutlinedButton(onClick = { mostrarSelectorFecha = true }) {
             Text("Fecha del gasto: ${DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(fechaGasto))}")
         }
+        if (mostrarSelectorFecha) SelectorFechaDialog(
+            fechaInicialMillis = fechaGasto,
+            onSeleccionar = { fechaGasto = it },
+            onCerrar = { mostrarSelectorFecha = false }
+        )
         Button(
             onClick = {
                 onRegistrarGasto(conceptoGasto.trim(), montoGasto.trim(), pagadoPor.trim(), fechaGasto)
