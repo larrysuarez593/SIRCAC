@@ -22,13 +22,17 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -63,6 +67,7 @@ import java.text.DateFormat
 import java.util.Calendar
 import java.util.Date
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PantallaPrincipal(
     state: DashboardUiState,
@@ -84,22 +89,41 @@ fun PantallaPrincipal(
         if (state.puedeGestionarSocios || state.puedeRespaldarDatos) add(DestinoPrincipal.GESTION)
     }
     Column(modifier = modifier.fillMaxSize()) {
+    TopAppBar(
+        title = {
+            Text(
+                text = "SIRCA · ${destinoSeleccionado.etiqueta}",
+                fontWeight = FontWeight.SemiBold
+            )
+        },
+        colors = TopAppBarDefaults.topAppBarColors(
+            containerColor = MaterialTheme.colorScheme.primary,
+            titleContentColor = MaterialTheme.colorScheme.onPrimary
+        )
+    )
     LazyColumn(
         modifier = Modifier.weight(1f).fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         dashboardSummaryItems(state, actions, destinoSeleccionado)
         dashboardCreditItems(state, actions, destinoSeleccionado)
         dashboardSupportItems(state, actions, destinoSeleccionado)
     }
-    NavigationBar(containerColor = androidx.compose.ui.graphics.Color(0x55071426)) {
+    NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
         destinos.forEach { destino ->
             NavigationBarItem(
                 selected = destinoSeleccionado == destino,
                 onClick = { destinoSeleccionado = destino },
                 icon = { Icon(imageVector = destino.icono, contentDescription = destino.etiqueta) },
-                label = { Text(destino.etiqueta) }
+                label = { Text(destino.etiqueta) },
+                colors = NavigationBarItemDefaults.colors(
+                    selectedIconColor = MaterialTheme.colorScheme.primary,
+                    selectedTextColor = MaterialTheme.colorScheme.primary,
+                    indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             )
         }
     }

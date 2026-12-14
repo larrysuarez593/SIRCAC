@@ -62,7 +62,6 @@ import java.util.Calendar
 import java.util.Date
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.shape.RoundedCornerShape
-import com.larrysuarez.sirca.ui.theme.CristalBorde
 import androidx.compose.foundation.lazy.LazyListScope
 
 internal fun LazyListScope.dashboardSummaryItems(
@@ -73,8 +72,8 @@ internal fun LazyListScope.dashboardSummaryItems(
         item {
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(20.dp),
-                border = BorderStroke(1.dp, CristalBorde)
+                shape = RoundedCornerShape(16.dp),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp),

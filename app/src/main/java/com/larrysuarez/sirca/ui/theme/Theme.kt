@@ -1,34 +1,34 @@
 package com.larrysuarez.sirca.ui.theme
 
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
-private val GlassBlueColorScheme = darkColorScheme(
-    primary = AzulAcento,
-    onPrimary = Color(0xFF062038),
-    primaryContainer = Color(0x4038BDF8),
-    onPrimaryContainer = TextoClaro,
-    secondary = AzulSecundario,
-    onSecondary = Color(0xFF062038),
-    secondaryContainer = Color(0x3D38BDF8),
-    onSecondaryContainer = TextoClaro,
-    background = Color.Transparent,
-    onBackground = TextoClaro,
-    surface = Color(0x2E1A4373),
-    onSurface = TextoClaro,
-    surfaceVariant = Color(0x361E4D82),
+private val SircaLightColorScheme = lightColorScheme(
+    primary = VerdePrimario,
+    onPrimary = Color.White,
+    primaryContainer = VerdeContenedor,
+    onPrimaryContainer = VerdeOscuro,
+    secondary = VerdeAcento,
+    onSecondary = Color.White,
+    secondaryContainer = VerdeContenedor,
+    onSecondaryContainer = VerdeOscuro,
+    background = FondoClaro,
+    onBackground = TextoPrincipal,
+    surface = SuperficieBlanca,
+    onSurface = TextoPrincipal,
+    surfaceVariant = SuperficieVariante,
     onSurfaceVariant = TextoSecundario,
-    surfaceContainerLowest = Color(0x22102C4D),
-    surfaceContainerLow = Color(0x29153861),
-    surfaceContainer = Color(0x331B4575),
-    surfaceContainerHigh = Color(0x3D21528A),
-    surfaceContainerHighest = Color(0x4728609E),
-    outline = CristalBorde,
-    outlineVariant = Color(0x2EFFFFFF),
-    error = ErrorClaro,
-    onError = Color(0xFF450A0A)
+    surfaceContainerLowest = SuperficieBlanca,
+    surfaceContainerLow = SuperficieVariante,
+    surfaceContainer = SuperficieBlanca,
+    surfaceContainerHigh = SuperficieVariante,
+    surfaceContainerHighest = BordeSuave,
+    outline = BordeSuave,
+    outlineVariant = BordeSuave,
+    error = ErrorRojo,
+    onError = Color.White
 )
 
 @Composable
@@ -36,7 +36,7 @@ fun SIRCATheme(
     content: @Composable () -> Unit
 ) {
     MaterialTheme(
-        colorScheme = GlassBlueColorScheme,
+        colorScheme = SircaLightColorScheme,
         typography = Typography,
         content = content
     )

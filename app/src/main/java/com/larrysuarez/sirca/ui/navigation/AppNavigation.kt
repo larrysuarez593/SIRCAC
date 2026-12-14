@@ -5,14 +5,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import com.larrysuarez.sirca.ui.theme.AzulClaro
-import com.larrysuarez.sirca.ui.theme.AzulMedio
-import com.larrysuarez.sirca.ui.theme.AzulProfundo
 import com.larrysuarez.sirca.ui.dashboard.DashboardActions
 import com.larrysuarez.sirca.ui.dashboard.DashboardUiState
 import com.larrysuarez.sirca.ui.dashboard.PantallaPrincipal
@@ -26,7 +23,7 @@ internal fun MainActivity.AppNavigation() {
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Brush.verticalGradient(listOf(AzulProfundo, AzulMedio, AzulClaro)))
+                .background(MaterialTheme.colorScheme.background)
         ) {
             Scaffold(
                 modifier = Modifier.fillMaxSize(),
