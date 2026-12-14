@@ -3,6 +3,7 @@ package com.larrysuarez.sirca.data.local;
 import com.larrysuarez.sirca.domain.model.ConfiguracionRotacion;
 import com.larrysuarez.sirca.domain.model.GrupoTurno;
 import com.larrysuarez.sirca.domain.model.CalculadorRotacionGrupos;
+import com.larrysuarez.sirca.domain.repository.RepositorioGrupos;
 
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -11,7 +12,7 @@ import java.util.List;
 import java.util.UUID;
 
 /** Administra grupos, su orden y la asignación mensual automática. */
-public final class RepositorioGruposRoom {
+public final class RepositorioGruposRoom implements RepositorioGrupos {
     private final AppDatabase db;
     private final GrupoTurnoDao grupos;
     private final IntegranteGrupoDao integrantes;

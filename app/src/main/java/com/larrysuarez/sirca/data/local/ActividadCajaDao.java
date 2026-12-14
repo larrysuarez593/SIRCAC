@@ -17,4 +17,7 @@ public interface ActividadCajaDao {
 
     @Query("SELECT * FROM actividades_caja WHERE id = :actividadId LIMIT 1")
     ActividadCajaEntity obtenerPorId(String actividadId);
+
+    @Query("UPDATE actividades_caja SET estado = :estado WHERE id = :actividadId")
+    void actualizarEstado(String actividadId, String estado);
 }

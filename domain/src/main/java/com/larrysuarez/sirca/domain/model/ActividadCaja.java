@@ -19,11 +19,20 @@ public final class ActividadCaja {
     private final Estado estado;
     private final String creadoPor;
     private final long creadoEnMillis;
+    private final String precioPredeterminado;
 
     public ActividadCaja(String id, String nombreCaja, String nombre, Tipo tipo,
             String descripcion, long fechaMillis, String grupoResponsable,
             AsignacionGrupo asignacionGrupo, Estado estado, String creadoPor,
             long creadoEnMillis) {
+        this(id, nombreCaja, nombre, tipo, descripcion, fechaMillis, grupoResponsable,
+                asignacionGrupo, estado, creadoPor, creadoEnMillis, "0.00");
+    }
+
+    public ActividadCaja(String id, String nombreCaja, String nombre, Tipo tipo,
+            String descripcion, long fechaMillis, String grupoResponsable,
+            AsignacionGrupo asignacionGrupo, Estado estado, String creadoPor,
+            long creadoEnMillis, String precioPredeterminado) {
         this.id = Objects.requireNonNull(id, "id");
         this.nombreCaja = Objects.requireNonNull(nombreCaja, "nombreCaja");
         this.nombre = Objects.requireNonNull(nombre, "nombre");
@@ -35,6 +44,7 @@ public final class ActividadCaja {
         this.estado = Objects.requireNonNull(estado, "estado");
         this.creadoPor = Objects.requireNonNull(creadoPor, "creadoPor");
         this.creadoEnMillis = creadoEnMillis;
+        this.precioPredeterminado = Objects.requireNonNull(precioPredeterminado, "precioPredeterminado");
     }
 
     public String getId() { return id; }
@@ -48,4 +58,5 @@ public final class ActividadCaja {
     public Estado getEstado() { return estado; }
     public String getCreadoPor() { return creadoPor; }
     public long getCreadoEnMillis() { return creadoEnMillis; }
+    public String getPrecioPredeterminado() { return precioPredeterminado; }
 }

@@ -23,6 +23,7 @@ import com.larrysuarez.sirca.ui.dashboard.activities.components.etiqueta
 fun ActivityCreationCard(
     name: String,
     description: String,
+    defaultUnitPrice: String,
     group: String,
     type: ActividadCaja.Tipo,
     dateText: String,
@@ -35,6 +36,7 @@ fun ActivityCreationCard(
     automaticAssignment: Boolean,
     onNameChange: (String) -> Unit,
     onDescriptionChange: (String) -> Unit,
+    onDefaultUnitPriceChange: (String) -> Unit,
     onGroupChange: (String) -> Unit,
     onTypeChange: (ActividadCaja.Tipo) -> Unit,
     onShowGroups: () -> Unit,
@@ -53,12 +55,16 @@ fun ActivityCreationCard(
             ActivityTypeSelector(type, onTypeChange)
             OutlinedTextField(description, onDescriptionChange, label = { Text("Descripción") },
                 modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(defaultUnitPrice, onDefaultUnitPriceChange,
+                label = { Text("Precio predeterminado por unidad (L)") }, singleLine = true,
+                modifier = Modifier.fillMaxWidth())
             OutlinedButton(onClick = onSelectDate) { Text("Fecha: $dateText") }
             OutlinedTextField(group, onGroupChange, label = { Text("Grupo responsable (manual)") },
                 singleLine = true, modifier = Modifier.fillMaxWidth())
             SuggestedGroup(rotationEnabled, suggestedGroup, onUseSuggestedGroup)
             Button(onClick = { onCreate(assignment(automaticAssignment)) },
-                enabled = !processing && name.isNotBlank()) {
+                enabled = !processing && name.isNotBlank()
+                    && (defaultUnitPrice.toBigDecimalOrNull()?.signum() ?: 0) > 0) {
                 if (processing) CircularProgressIndicator() else Text("Crear actividad")
             }
             ActivityCreationMessage(message, hasError)

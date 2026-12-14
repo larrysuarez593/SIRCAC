@@ -7,6 +7,7 @@ import com.larrysuarez.sirca.domain.model.ActividadCaja
 import com.larrysuarez.sirca.domain.model.CargoActividad
 import com.larrysuarez.sirca.domain.model.PagoActividad
 import com.larrysuarez.sirca.domain.model.GastoActividad
+import com.larrysuarez.sirca.domain.model.RepartoActividad
 import com.larrysuarez.sirca.domain.model.ResumenActividad
 import com.larrysuarez.sirca.domain.model.GrupoTurno
 import com.larrysuarez.sirca.domain.model.ConfiguracionRotacion
@@ -104,6 +105,7 @@ data class DashboardUiState(
     val cargosActividad: List<CargoActividad>,
     val pagosActividad: List<PagoActividad>,
     val gastosActividad: List<GastoActividad>,
+    val repartoActividad: RepartoActividad?,
     val cargandoDetalleActividad: Boolean,
     val cargandoActividades: Boolean,
     val procesandoActividad: Boolean,

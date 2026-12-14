@@ -25,7 +25,7 @@ import java.util.Arrays;
                 CargoActividadEntity.class, PagoActividadEntity.class, GastoActividadEntity.class,
                 GrupoTurnoEntity.class, IntegranteGrupoEntity.class, ConfiguracionRotacionEntity.class,
                 RepartoActividadEntity.class},
-        version = 12
+        version = 13
 )
 public abstract class AppDatabase extends RoomDatabase {
 
@@ -345,6 +345,13 @@ public abstract class AppDatabase extends RoomDatabase {
         }
     };
 
+    private static final Migration MIGRACION_12_13 = new Migration(12, 13) {
+        @Override public void migrate(SupportSQLiteDatabase db) {
+            db.execSQL("ALTER TABLE `actividades_caja` ADD COLUMN `precioPredeterminado` "
+                    + "TEXT NOT NULL DEFAULT '0.00'");
+        }
+    };
+
     private static boolean tieneColumna(
             SupportSQLiteDatabase db
     ) {
@@ -393,6 +400,7 @@ public abstract class AppDatabase extends RoomDatabase {
                         .addMigrations(MIGRACION_9_10)
                         .addMigrations(MIGRACION_10_11)
                         .addMigrations(MIGRACION_11_12)
+                        .addMigrations(MIGRACION_12_13)
                         .build();
             }
             return instancia;
@@ -406,7 +414,8 @@ public abstract class AppDatabase extends RoomDatabase {
                 .openHelperFactory(new SupportOpenHelperFactory(clave))
                 .addMigrations(MIGRACION_1_2, MIGRACION_2_3, MIGRACION_3_4,
                         MIGRACION_4_5, MIGRACION_5_6, MIGRACION_6_7, MIGRACION_7_8,
-                        MIGRACION_8_9, MIGRACION_9_10, MIGRACION_10_11, MIGRACION_11_12)
+                        MIGRACION_8_9, MIGRACION_9_10, MIGRACION_10_11, MIGRACION_11_12,
+                        MIGRACION_12_13)
                 .build();
     }
 

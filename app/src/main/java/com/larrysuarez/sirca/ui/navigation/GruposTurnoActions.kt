@@ -1,62 +1,61 @@
 package com.larrysuarez.sirca.ui.navigation
 
+import android.os.SystemClock
 import androidx.lifecycle.lifecycleScope
+import com.larrysuarez.sirca.domain.usecase.actividad.GestionarGruposTurnoUseCase.EstadoGrupos
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 internal fun MainActivity.crearGrupoTurno(nombre: String, socioIds: List<String>) {
-        val caja = nombreCaja ?: return
-        ejecutarCambioGrupo("Grupo creado.") {
-            aplicacion.repositorioGrupos.crear(caja, nombre, socioIds)
-        }
+    ejecutarCambioGrupo("Grupo creado.") {
+        aplicacion.gestionarGruposTurnoUseCase.crear(
+            nombre, socioIds, SystemClock.elapsedRealtime()
+        )
     }
+}
 
 internal fun MainActivity.actualizarGrupoTurno(grupoId: String, socioIds: List<String>) {
-        val caja = nombreCaja ?: return
-        ejecutarCambioGrupo("Integrantes del grupo actualizados.") {
-            aplicacion.repositorioGrupos.actualizarIntegrantes(caja, grupoId, socioIds)
-        }
+    ejecutarCambioGrupo("Integrantes del grupo actualizados.") {
+        aplicacion.gestionarGruposTurnoUseCase.actualizarIntegrantes(
+            grupoId, socioIds, SystemClock.elapsedRealtime()
+        )
     }
+}
 
 internal fun MainActivity.moverGrupoTurno(grupoId: String, desplazamiento: Int) {
-        val caja = nombreCaja ?: return
-        ejecutarCambioGrupo("Orden de grupos actualizado.") {
-            aplicacion.repositorioGrupos.mover(caja, grupoId, desplazamiento)
-        }
+    ejecutarCambioGrupo("Orden de grupos actualizado.") {
+        aplicacion.gestionarGruposTurnoUseCase.mover(
+            grupoId, desplazamiento, SystemClock.elapsedRealtime()
+        )
     }
+}
 
 internal fun MainActivity.configurarRotacion(mesInicioMillis: Long, activa: Boolean) {
-        val caja = nombreCaja ?: return
-        ejecutarCambioGrupo(if (activa) "Rotación automática activada." else "Rotación automática pausada.") {
-            aplicacion.repositorioGrupos.configurarRotacion(caja, mesInicioMillis, activa)
-        }
+    ejecutarCambioGrupo(if (activa) "Rotación automática activada." else "Rotación automática pausada.") {
+        aplicacion.gestionarGruposTurnoUseCase.configurarRotacion(
+            mesInicioMillis, activa, SystemClock.elapsedRealtime()
+        )
     }
+}
 
-internal fun MainActivity.ejecutarCambioGrupo(mensajeExito: String, accion: () -> Unit) {
-        if (!puedeGestionarActividades || procesandoActividad) return
-        val caja = nombreCaja ?: return
-        procesandoActividad = true
-        mensajeActividad = null
-        errorActividad = false
-        lifecycleScope.launch {
-            val fallo = try {
-                withContext(Dispatchers.IO) { accion() }
-                null
-            } catch (exception: Exception) { exception }
+private fun MainActivity.ejecutarCambioGrupo(mensajeExito: String, accion: () -> EstadoGrupos) {
+    if (!puedeGestionarActividades || procesandoActividad) return
+    procesandoActividad = true
+    mensajeActividad = null
+    errorActividad = false
+    lifecycleScope.launch {
+        try {
+            val estado = withContext(Dispatchers.IO) { accion() }
+            gruposTurno = estado.grupos
+            configuracionRotacion = estado.configuracion
+            mensajeActividad = mensajeExito
+            errorActividad = false
+        } catch (exception: Exception) {
+            mensajeActividad = exception.message ?: "No se pudo actualizar el turno de grupos."
+            errorActividad = true
+        } finally {
             procesandoActividad = false
-            if (fallo == null) {
-                val resultado = withContext(Dispatchers.IO) {
-                    aplicacion.repositorioGrupos.listar(caja) to
-                        aplicacion.repositorioGrupos.obtenerConfiguracion(caja)
-                }
-                gruposTurno = resultado.first
-                configuracionRotacion = resultado.second
-                mensajeActividad = mensajeExito
-                errorActividad = false
-            } else {
-                mensajeActividad = fallo.message ?: "No se pudo actualizar el turno de grupos."
-                errorActividad = true
-            }
         }
     }
+}

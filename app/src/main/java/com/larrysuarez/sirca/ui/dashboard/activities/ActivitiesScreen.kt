@@ -24,6 +24,7 @@ import com.larrysuarez.sirca.domain.model.ConfiguracionRotacion
 import com.larrysuarez.sirca.domain.model.GastoActividad
 import com.larrysuarez.sirca.domain.model.GrupoTurno
 import com.larrysuarez.sirca.domain.model.PagoActividad
+import com.larrysuarez.sirca.domain.model.RepartoActividad
 import com.larrysuarez.sirca.domain.model.ResumenActividad
 import com.larrysuarez.sirca.domain.model.Socio
 import com.larrysuarez.sirca.ui.dashboard.activities.components.ActivityCreationCard
@@ -41,13 +42,15 @@ fun PantallaActividades(
     actividades: List<ActividadCaja>, resumenes: List<ResumenActividad>, grupos: List<GrupoTurno>,
     configuracionRotacion: ConfiguracionRotacion, cargando: Boolean, procesando: Boolean,
     mensaje: String?, error: Boolean, socios: List<Socio>, cargos: List<CargoActividad>,
-    pagos: List<PagoActividad>, gastos: List<GastoActividad>, cargandoDetalle: Boolean,
+    pagos: List<PagoActividad>, gastos: List<GastoActividad>, reparto: RepartoActividad?,
+    cargandoDetalle: Boolean,
     onSeleccionar: (String) -> Unit,
-    onCrearCargo: (String, String, String, Int, String) -> Unit,
+    onCrearCargo: (String, String, String, Int, String, String, String) -> Unit,
     onRegistrarPago: (String, String, String, String) -> Unit,
     onRegistrarGasto: (String, String, String, String, Long) -> Unit,
     onAplicarReparto: (String, Boolean) -> Unit,
-    onCrear: (String, ActividadCaja.Tipo, String, Long, String, ActividadCaja.AsignacionGrupo) -> Unit,
+    onCerrarActividad: (String) -> Unit,
+    onCrear: (String, ActividadCaja.Tipo, String, Long, String, ActividadCaja.AsignacionGrupo, String) -> Unit,
     onCrearGrupo: (String, List<String>) -> Unit,
     onActualizarGrupo: (String, List<String>) -> Unit,
     onMoverGrupo: (String, Int) -> Unit,
@@ -70,6 +73,7 @@ fun PantallaActividades(
             ActivityCreationCard(
                 name = formulario.nombre,
                 description = formulario.descripcion,
+                defaultUnitPrice = formulario.precioPredeterminado,
                 group = formulario.grupo,
                 type = formulario.tipo,
                 dateText = DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(formulario.fechaMillis)),
@@ -82,6 +86,7 @@ fun PantallaActividades(
                 automaticAssignment = formulario.asignacionAutomatica,
                 onNameChange = { formulario.nombre = it },
                 onDescriptionChange = { formulario.descripcion = it },
+                onDefaultUnitPriceChange = { formulario.precioPredeterminado = it },
                 onGroupChange = { formulario.grupo = it; formulario.asignacionAutomatica = false },
                 onTypeChange = { formulario.tipo = it },
                 onShowGroups = { mostrarGrupos = true },
@@ -104,10 +109,10 @@ fun PantallaActividades(
             DetalleActividadSeleccionada(
                 actividad = actividades.firstOrNull { it.id == actividadSeleccionadaId },
                 resumenes = resumenes, socios = socios, cargos = cargos, pagos = pagos, gastos = gastos,
-                cargando = cargandoDetalle, mensaje = mensaje, error = error,
+                reparto = reparto, cargando = cargandoDetalle, mensaje = mensaje, error = error,
                 onVolver = { actividadSeleccionadaId = null }, onCrearCargo = onCrearCargo,
                 onRegistrarPago = onRegistrarPago, onRegistrarGasto = onRegistrarGasto,
-                onAplicarReparto = onAplicarReparto
+                onAplicarReparto = onAplicarReparto, onCerrarActividad = onCerrarActividad
             )
         }
         item {
@@ -135,6 +140,7 @@ fun PantallaActividades(
 private class FormularioActividad {
     var nombre by mutableStateOf("")
     var descripcion by mutableStateOf("")
+    var precioPredeterminado by mutableStateOf("0.00")
     var grupo by mutableStateOf("")
     var tipo by mutableStateOf(ActividadCaja.Tipo.COMIDA)
     var asignacionAutomatica by mutableStateOf(false)
@@ -147,12 +153,13 @@ private class FormularioActividad {
 
     fun crear(
         modo: ActividadCaja.AsignacionGrupo,
-        onCrear: (String, ActividadCaja.Tipo, String, Long, String, ActividadCaja.AsignacionGrupo) -> Unit
+        onCrear: (String, ActividadCaja.Tipo, String, Long, String, ActividadCaja.AsignacionGrupo, String) -> Unit
     ) {
-        onCrear(nombre.trim(), tipo, descripcion.trim(), fechaMillis, grupo.trim(), modo)
+        onCrear(nombre.trim(), tipo, descripcion.trim(), fechaMillis, grupo.trim(), modo, precioPredeterminado)
         nombre = ""
         descripcion = ""
         grupo = ""
+        precioPredeterminado = "0.00"
     }
 }
 
@@ -160,19 +167,21 @@ private class FormularioActividad {
 private fun DetalleActividadSeleccionada(
     actividad: ActividadCaja?, resumenes: List<ResumenActividad>, socios: List<Socio>,
     cargos: List<CargoActividad>, pagos: List<PagoActividad>, gastos: List<GastoActividad>,
-    cargando: Boolean, mensaje: String?, error: Boolean, onVolver: () -> Unit,
-    onCrearCargo: (String, String, String, Int, String) -> Unit,
+    reparto: RepartoActividad?, cargando: Boolean, mensaje: String?, error: Boolean, onVolver: () -> Unit,
+    onCrearCargo: (String, String, String, Int, String, String, String) -> Unit,
     onRegistrarPago: (String, String, String, String) -> Unit,
     onRegistrarGasto: (String, String, String, String, Long) -> Unit,
-    onAplicarReparto: (String, Boolean) -> Unit
+    onAplicarReparto: (String, Boolean) -> Unit,
+    onCerrarActividad: (String) -> Unit
 ) {
     if (actividad == null) return
     DetalleActividadCaja(
         actividad = actividad, socios = socios, cargos = cargos, pagos = pagos, gastos = gastos,
+        reparto = reparto,
         resumen = resumenes.firstOrNull { it.actividad.id == actividad.id },
         cargando = cargando, mensaje = mensaje, error = error, onVolver = onVolver,
-        onCrearCargo = { socioId, concepto, cantidad, precio ->
-            onCrearCargo(actividad.id, socioId, concepto, cantidad, precio)
+        onCrearCargo = { socioId, concepto, cantidad, precio, pagoInicial, obs ->
+            onCrearCargo(actividad.id, socioId, concepto, cantidad, precio, pagoInicial, obs)
         },
         onRegistrarPago = { socioId, monto, observacion ->
             onRegistrarPago(actividad.id, socioId, monto, observacion)
@@ -180,7 +189,8 @@ private fun DetalleActividadSeleccionada(
         onRegistrarGasto = { concepto, monto, pagadoPor, fecha ->
             onRegistrarGasto(actividad.id, concepto, monto, pagadoPor, fecha)
         },
-        onAplicarReparto = { acumular -> onAplicarReparto(actividad.id, acumular) }
+        onAplicarReparto = { acumular -> onAplicarReparto(actividad.id, acumular) },
+        onCerrarActividad = { onCerrarActividad(actividad.id) }
     )
 }
 

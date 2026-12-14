@@ -22,6 +22,7 @@ public final class ActividadCajaEntity {
     @NonNull public String estado;
     @NonNull public String creadoPor;
     @ColumnInfo(name = "creadoEnMillis") public long creadoEnMillis;
+    @NonNull public String precioPredeterminado;
 
     public ActividadCajaEntity() {
         id = "";
@@ -33,5 +34,6 @@ public final class ActividadCajaEntity {
         asignacionGrupo = "";
         estado = "";
         creadoPor = "";
+        precioPredeterminado = "0.00";
     }
 }

@@ -1,200 +1,219 @@
 package com.larrysuarez.sirca.ui.navigation
 
+import android.os.SystemClock
 import androidx.lifecycle.lifecycleScope
 import com.larrysuarez.sirca.domain.model.ActividadCaja
-import com.larrysuarez.sirca.domain.security.Cargo
-import org.json.JSONObject
+import com.larrysuarez.sirca.domain.model.RepartoActividad
+import com.larrysuarez.sirca.domain.model.ResumenActividad
+import com.larrysuarez.sirca.domain.usecase.actividad.GestionarActividadesUseCase.DetalleActividad
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 internal fun MainActivity.crearActividad(
-        nombre: String,
-        tipo: ActividadCaja.Tipo,
-        descripcion: String,
-        fechaMillis: Long,
-        grupo: String,
-        asignacionGrupo: ActividadCaja.AsignacionGrupo
-    ) {
-        if (!puedeGestionarActividades || procesandoActividad) return
-        val caja = nombreCaja ?: return
-        val socioId = socioIdActivo ?: return
-        procesandoActividad = true
-        mensajeActividad = null
-        errorActividad = false
-        lifecycleScope.launch {
-            val fallo = try {
-                withContext(Dispatchers.IO) {
-                    aplicacion.repositorioActividades.crear(
-                        caja, nombre, tipo, descripcion, fechaMillis, grupo, asignacionGrupo,
-                        socioId, System.currentTimeMillis()
-                    )
-                }
-                null
-            } catch (exception: Exception) {
-                exception
+    nombre: String,
+    tipo: ActividadCaja.Tipo,
+    descripcion: String,
+    fechaMillis: Long,
+    grupo: String,
+    asignacionGrupo: ActividadCaja.AsignacionGrupo,
+    precioPredeterminado: String
+) {
+    if (!puedeGestionarActividades || procesandoActividad) return
+    procesandoActividad = true
+    mensajeActividad = null
+    errorActividad = false
+    lifecycleScope.launch {
+        try {
+            val resumenes = withContext(Dispatchers.IO) {
+                aplicacion.gestionarActividadesUseCase.crear(
+                    nombre, tipo, descripcion, fechaMillis, grupo, asignacionGrupo,
+                    precioPredeterminado, System.currentTimeMillis(), SystemClock.elapsedRealtime()
+                )
             }
+            actualizarResumenesActividades(resumenes)
+            mensajeActividad = "Actividad creada."
+            errorActividad = false
+        } catch (exception: Exception) {
+            mensajeActividad = exception.message ?: "No se pudo crear la actividad."
+            errorActividad = true
+        } finally {
             procesandoActividad = false
-            if (fallo == null) {
-                resumenesActividad = withContext(Dispatchers.IO) {
-                    aplicacion.repositorioActividades.listarResumenPorCaja(caja)
-                }
-                actividadesCaja = resumenesActividad.map { it.actividad }
-                mensajeActividad = "Actividad creada."
-                errorActividad = false
-            } else {
-                mensajeActividad = fallo.message ?: "No se pudo crear la actividad."
-                errorActividad = true
-            }
         }
     }
+}
 
 internal fun MainActivity.seleccionarActividad(actividadId: String) {
-        if (!puedeGestionarActividades) return
-        actividadDetalleId = actividadId
-        cargosActividad = emptyList()
-        pagosActividad = emptyList()
-        gastosActividad = emptyList()
-        cargarDetalleActividad(actividadId)
-    }
+    if (!puedeGestionarActividades) return
+    actividadDetalleId = actividadId
+    cargosActividad = emptyList()
+    pagosActividad = emptyList()
+    gastosActividad = emptyList()
+    repartoActividad = null
+    cargarDetalleActividad(actividadId)
+}
 
 internal fun MainActivity.cargarDetalleActividad(actividadId: String) {
-        cargandoDetalleActividad = true
-        lifecycleScope.launch {
-            try {
-                val detalle = withContext(Dispatchers.IO) {
-                    Triple(
-                        aplicacion.repositorioActividades.listarCargos(actividadId),
-                        aplicacion.repositorioActividades.listarPagos(actividadId),
-                        aplicacion.repositorioActividades.listarGastos(actividadId)
-                    )
-                }
-                if (actividadDetalleId == actividadId) {
-                    cargosActividad = detalle.first
-                    pagosActividad = detalle.second
-                    gastosActividad = detalle.third
-                }
-            } catch (exception: Exception) {
-                mensajeActividad = "No se pudo cargar el detalle de la actividad."
-                errorActividad = true
-            } finally {
-                cargandoDetalleActividad = false
+    cargandoDetalleActividad = true
+    lifecycleScope.launch {
+        try {
+            val detalle = withContext(Dispatchers.IO) {
+                aplicacion.gestionarActividadesUseCase.obtenerDetalle(
+                    actividadId, SystemClock.elapsedRealtime()
+                )
             }
+            if (actividadDetalleId == actividadId) aplicarDetalleActividad(detalle)
+        } catch (exception: Exception) {
+            mensajeActividad = exception.message ?: "No se pudo cargar el detalle de la actividad."
+            errorActividad = true
+        } finally {
+            cargandoDetalleActividad = false
         }
     }
+}
 
 internal fun MainActivity.registrarCargoActividad(
-        actividadId: String,
-        socioId: String,
-        concepto: String,
-        cantidad: Int,
-        precioUnitario: String
-    ) {
-        ejecutarOperacionActividad(actividadId, "Cargo registrado.") {
-            aplicacion.repositorioActividades.registrarCargo(
-                actividadId, socioId, concepto, cantidad, precioUnitario,
-                socioIdActivo ?: throw IllegalStateException("La sesión no está disponible"),
-                System.currentTimeMillis()
-            )
-        }
+    actividadId: String,
+    socioId: String,
+    concepto: String,
+    cantidad: Int,
+    precioUnitario: String,
+    pagoInicial: String,
+    observacionPago: String
+) {
+    ejecutarOperacionActividad(actividadId, "Cargo registrado.") {
+        aplicacion.gestionarActividadesUseCase.registrarCargoConPago(
+            actividadId, socioId, concepto, cantidad, precioUnitario,
+            pagoInicial, observacionPago, System.currentTimeMillis(), SystemClock.elapsedRealtime()
+        )
     }
+}
 
 internal fun MainActivity.registrarPagoActividad(
-        actividadId: String,
-        socioId: String,
-        monto: String,
-        observacion: String
-    ) {
-        ejecutarOperacionActividad(actividadId, "Pago registrado.") {
-            aplicacion.repositorioActividades.registrarPago(
-                actividadId, socioId, monto, observacion,
-                socioIdActivo ?: throw IllegalStateException("La sesión no está disponible"),
-                System.currentTimeMillis()
-            )
-        }
+    actividadId: String,
+    socioId: String,
+    monto: String,
+    observacion: String
+) {
+    ejecutarOperacionActividad(actividadId, "Pago registrado.") {
+        aplicacion.gestionarActividadesUseCase.registrarPago(
+            actividadId, socioId, monto, observacion,
+            System.currentTimeMillis(), SystemClock.elapsedRealtime()
+        )
     }
+}
 
 internal fun MainActivity.registrarGastoActividad(
-        actividadId: String,
-        concepto: String,
-        monto: String,
-        pagadoPor: String,
-        fechaMillis: Long
-    ) {
-        ejecutarOperacionActividad(actividadId, "Gasto registrado.") {
-            aplicacion.repositorioActividades.registrarGasto(
-                actividadId, concepto, monto, pagadoPor,
-                socioIdActivo ?: throw IllegalStateException("La sesión no está disponible"),
-                fechaMillis
-            )
-        }
+    actividadId: String,
+    concepto: String,
+    monto: String,
+    pagadoPor: String,
+    fechaMillis: Long
+) {
+    ejecutarOperacionActividad(actividadId, "Gasto registrado.") {
+        aplicacion.gestionarActividadesUseCase.registrarGasto(
+            actividadId, concepto, monto, pagadoPor, fechaMillis, SystemClock.elapsedRealtime()
+        )
     }
+}
 
 internal fun MainActivity.aplicarRepartoActividad(actividadId: String, acumularCentavos: Boolean) {
     if (!puedeGestionarActividades || procesandoActividad) return
-    val presidenteId = socioIdActivo ?: return
     procesandoActividad = true
+    mensajeActividad = null
+    errorActividad = false
     lifecycleScope.launch {
-        val resultado = try {
-            withContext(Dispatchers.IO) {
-                aplicacion.repositorioActividades.aplicarReparto(
-                    actividadId, acumularCentavos, presidenteId, System.currentTimeMillis()
+        try {
+            val resultado = withContext(Dispatchers.IO) {
+                val reparto = aplicacion.gestionarActividadesUseCase.aplicarReparto(
+                    actividadId, acumularCentavos, System.currentTimeMillis(), SystemClock.elapsedRealtime()
                 )
+                val resumenes = aplicacion.gestionarActividadesUseCase.listarResumen(SystemClock.elapsedRealtime())
+                reparto to resumenes
             }
+            if (actividadDetalleId == actividadId) repartoActividad = resultado.first
+            actualizarResumenesActividades(resultado.second)
+            mensajeActividad = resumenReparto(resultado.first, sociosCaja.associate { it.id to it.nombre })
+            errorActividad = false
         } catch (exception: Exception) {
             mensajeActividad = exception.message ?: "No se pudo aplicar el reparto."
             errorActividad = true
-            null
-        }
-        procesandoActividad = false
-        if (resultado != null) {
-            mensajeActividad = resumenReparto(resultado)
-            errorActividad = false
-        }
-    }
-}
-
-private fun resumenReparto(json: String): String {
-    val detalle = JSONObject(json)
-    val lineas = detalle.keys().asSequence().map { socioId ->
-        val socio = detalle.getJSONObject(socioId)
-        "$socioId: parte L ${socio.getString("participacion")}, " +
-            "compensado L ${socio.getString("compensado")}, " +
-            "recibe L ${socio.getString("porRecibir")}, " +
-            "pendiente L ${socio.getString("saldoPendiente")}"
-    }.toList()
-    return (listOf("Reparto aplicado:") + lineas).joinToString("\n")
-}
-
-internal fun MainActivity.ejecutarOperacionActividad(
-        actividadId: String,
-        mensajeExito: String,
-        accion: () -> Unit
-    ) {
-        if (!puedeGestionarActividades || procesandoActividad) return
-        procesandoActividad = true
-        mensajeActividad = null
-        errorActividad = false
-        lifecycleScope.launch {
-            val fallo = try {
-                withContext(Dispatchers.IO) { accion() }
-                null
-            } catch (exception: Exception) {
-                exception
-            }
+        } finally {
             procesandoActividad = false
-            if (fallo == null) {
-                mensajeActividad = mensajeExito
-                cargarDetalleActividad(actividadId)
-                nombreCaja?.let { caja ->
-                    resumenesActividad = withContext(Dispatchers.IO) {
-                        aplicacion.repositorioActividades.listarResumenPorCaja(caja)
-                    }
-                    actividadesCaja = resumenesActividad.map { it.actividad }
-                }
-            } else {
-                mensajeActividad = fallo.message ?: "No se pudo guardar el movimiento de la actividad."
-                errorActividad = true
-            }
         }
     }
+}
+
+internal fun MainActivity.cerrarActividad(actividadId: String) {
+    if (!puedeGestionarActividades || procesandoActividad) return
+    procesandoActividad = true
+    mensajeActividad = null
+    errorActividad = false
+    lifecycleScope.launch {
+        try {
+            val resumenes = withContext(Dispatchers.IO) {
+                aplicacion.gestionarActividadesUseCase.cerrar(
+                    actividadId, SystemClock.elapsedRealtime()
+                )
+            }
+            actualizarResumenesActividades(resumenes)
+            mensajeActividad = "Actividad cerrada."
+            errorActividad = false
+        } catch (exception: Exception) {
+            mensajeActividad = exception.message ?: "No se pudo cerrar la actividad."
+            errorActividad = true
+        } finally {
+            procesandoActividad = false
+        }
+    }
+}
+
+private fun MainActivity.ejecutarOperacionActividad(
+    actividadId: String,
+    mensajeExito: String,
+    accion: () -> DetalleActividad
+) {
+    if (!puedeGestionarActividades || procesandoActividad) return
+    procesandoActividad = true
+    mensajeActividad = null
+    errorActividad = false
+    lifecycleScope.launch {
+        try {
+            val resultado = withContext(Dispatchers.IO) {
+                val detalle = accion()
+                val resumenes = aplicacion.gestionarActividadesUseCase.listarResumen(SystemClock.elapsedRealtime())
+                detalle to resumenes
+            }
+            if (actividadDetalleId == actividadId) aplicarDetalleActividad(resultado.first)
+            actualizarResumenesActividades(resultado.second)
+            mensajeActividad = mensajeExito
+            errorActividad = false
+        } catch (exception: Exception) {
+            mensajeActividad = exception.message ?: "No se pudo guardar el movimiento de la actividad."
+            errorActividad = true
+        } finally {
+            procesandoActividad = false
+        }
+    }
+}
+
+private fun MainActivity.aplicarDetalleActividad(detalle: DetalleActividad) {
+    cargosActividad = detalle.cargos
+    pagosActividad = detalle.pagos
+    gastosActividad = detalle.gastos
+    repartoActividad = detalle.reparto
+}
+
+private fun MainActivity.actualizarResumenesActividades(resumenes: List<ResumenActividad>) {
+    resumenesActividad = resumenes
+    actividadesCaja = resumenes.map { it.actividad }
+}
+
+private fun resumenReparto(reparto: RepartoActividad, nombres: Map<String, String>): String {
+    val lineas = reparto.desglose.map { item ->
+        val nombre = nombres[item.socioId] ?: item.socioId
+        "$nombre: parte L ${item.participacion}, compensado L ${item.compensado}, " +
+            "recibe L ${item.porRecibir}, pendiente L ${item.saldoPendiente}"
+    }
+    return (listOf("Reparto aplicado (residuo L ${reparto.residuo}):") + lineas).joinToString("\n")
+}

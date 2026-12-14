@@ -4,37 +4,51 @@ import com.larrysuarez.sirca.domain.model.ActividadCaja;
 import com.larrysuarez.sirca.domain.model.CargoActividad;
 import com.larrysuarez.sirca.domain.model.GastoActividad;
 import com.larrysuarez.sirca.domain.model.PagoActividad;
+import com.larrysuarez.sirca.domain.model.RepartoActividad;
 import com.larrysuarez.sirca.domain.model.ResumenActividad;
 import com.larrysuarez.sirca.domain.model.Socio;
 import com.larrysuarez.sirca.domain.repository.RepositorioActividades;
 import com.larrysuarez.sirca.domain.repository.RepositorioSocios;
+import com.larrysuarez.sirca.domain.security.Cargo;
 import com.larrysuarez.sirca.domain.security.GestorSesion;
 import com.larrysuarez.sirca.domain.security.Permiso;
 
 import java.util.List;
 import java.util.Objects;
 
-/** Coordina creación, cargos, pagos y gastos de actividades con validación de sesión y permiso. */
+/** Coordina creación, cargos, pagos, gastos, cierre y reparto de actividades con validación de sesión y permiso. */
 public final class GestionarActividadesUseCase {
 
     public static final class DetalleActividad {
         private final List<CargoActividad> cargos;
         private final List<PagoActividad> pagos;
         private final List<GastoActividad> gastos;
+        private final RepartoActividad reparto;
 
         public DetalleActividad(
                 List<CargoActividad> cargos,
                 List<PagoActividad> pagos,
                 List<GastoActividad> gastos
         ) {
+            this(cargos, pagos, gastos, null);
+        }
+
+        public DetalleActividad(
+                List<CargoActividad> cargos,
+                List<PagoActividad> pagos,
+                List<GastoActividad> gastos,
+                RepartoActividad reparto
+        ) {
             this.cargos = cargos;
             this.pagos = pagos;
             this.gastos = gastos;
+            this.reparto = reparto;
         }
 
         public List<CargoActividad> getCargos() { return cargos; }
         public List<PagoActividad> getPagos() { return pagos; }
         public List<GastoActividad> getGastos() { return gastos; }
+        public RepartoActividad getReparto() { return reparto; }
     }
 
     private final RepositorioActividades actividades;
@@ -61,10 +75,25 @@ public final class GestionarActividadesUseCase {
             long ahoraEpochMillis,
             long ahoraMonotonoMillis
     ) {
+        return crear(nombre, tipo, descripcion, fechaMillis, grupo, asignacionGrupo,
+                "0.00", ahoraEpochMillis, ahoraMonotonoMillis);
+    }
+
+    public List<ResumenActividad> crear(
+            String nombre,
+            ActividadCaja.Tipo tipo,
+            String descripcion,
+            long fechaMillis,
+            String grupo,
+            ActividadCaja.AsignacionGrupo asignacionGrupo,
+            String precioPredeterminado,
+            long ahoraEpochMillis,
+            long ahoraMonotonoMillis
+    ) {
         Socio actor = actor(ahoraMonotonoMillis);
         actividades.crear(
                 actor.getNombreCaja(), nombre, tipo, descripcion, fechaMillis,
-                grupo, asignacionGrupo, actor.getId(), ahoraEpochMillis
+                grupo, asignacionGrupo, precioPredeterminado, actor.getId(), ahoraEpochMillis
         );
         return actividades.listarResumenPorCaja(actor.getNombreCaja());
     }
@@ -79,7 +108,8 @@ public final class GestionarActividadesUseCase {
         return new DetalleActividad(
                 actividades.listarCargos(actividadId),
                 actividades.listarPagos(actividadId),
-                actividades.listarGastos(actividadId)
+                actividades.listarGastos(actividadId),
+                actividades.obtenerReparto(actividadId).orElse(null)
         );
     }
 
@@ -96,6 +126,25 @@ public final class GestionarActividadesUseCase {
         actividades.registrarCargo(
                 actividadId, socioId, concepto, cantidad, precioUnitario,
                 actor.getId(), ahoraEpochMillis
+        );
+        return obtenerDetalle(actividadId, ahoraMonotonoMillis);
+    }
+
+    public DetalleActividad registrarCargoConPago(
+            String actividadId,
+            String socioId,
+            String concepto,
+            int cantidad,
+            String precioUnitario,
+            String pagoInicial,
+            String observacionPago,
+            long ahoraEpochMillis,
+            long ahoraMonotonoMillis
+    ) {
+        Socio actor = actor(ahoraMonotonoMillis);
+        actividades.registrarCargoConPago(
+                actividadId, socioId, concepto, cantidad, precioUnitario,
+                pagoInicial, observacionPago, actor.getId(), ahoraEpochMillis
         );
         return obtenerDetalle(actividadId, ahoraMonotonoMillis);
     }
@@ -128,6 +177,25 @@ public final class GestionarActividadesUseCase {
                 actividadId, concepto, monto, pagadoPor, actor.getId(), fechaGastoMillis
         );
         return obtenerDetalle(actividadId, ahoraMonotonoMillis);
+    }
+
+    public RepartoActividad aplicarReparto(
+            String actividadId,
+            boolean acumularCentavos,
+            long ahoraEpochMillis,
+            long ahoraMonotonoMillis
+    ) {
+        Socio actor = actor(ahoraMonotonoMillis);
+        if (actor.getCargo() != Cargo.PRESIDENTE) {
+            throw new SecurityException("Solo el presidente activo puede aplicar el reparto");
+        }
+        return actividades.aplicarReparto(actividadId, acumularCentavos, actor.getId(), ahoraEpochMillis);
+    }
+
+    public List<ResumenActividad> cerrar(String actividadId, long ahoraMonotonoMillis) {
+        Socio actor = actor(ahoraMonotonoMillis);
+        actividades.cerrar(actividadId, actor.getId());
+        return actividades.listarResumenPorCaja(actor.getNombreCaja());
     }
 
     private Socio actor(long ahoraMonotonoMillis) {

@@ -28,6 +28,9 @@ internal fun ActivityHistoryItem(resumen: ResumenActividad, onSelect: () -> Unit
             Text(if (actividad.estado == ActividadCaja.Estado.ABIERTA) "Abierta" else "Cerrada")
             if (actividad.descripcion.isNotBlank()) Text(actividad.descripcion)
             Text("Cobrado L ${resumen.totalCargos} · recibido L ${resumen.totalRecibido}")
+            if (resumen.totalCompensado != "0.00") {
+                Text("Compensado reparto L ${resumen.totalCompensado}")
+            }
             Text("Pendiente L ${resumen.pendiente} · gastos L ${resumen.totalGastos}")
             Text("Resultado neto L ${resumen.resultadoNeto}")
             OutlinedButton(onClick = onSelect) { Text("Ver detalle y saldos") }

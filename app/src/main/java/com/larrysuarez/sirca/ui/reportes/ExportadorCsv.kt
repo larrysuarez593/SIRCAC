@@ -13,16 +13,21 @@ import java.util.Locale
 
 object ExportadorCsv {
     fun exportarActividades(context: Context, resumenes: List<ResumenActividad>): File {
-        return escribir(context.cacheDir, "reporte_actividades.csv",
+        return exportarActividades(context.cacheDir, resumenes)
+    }
+
+    fun exportarActividades(carpetaBase: File, resumenes: List<ResumenActividad>): File {
+        return escribir(carpetaBase, "reporte_actividades.csv",
             listOf("Actividad", "Tipo", "Fecha", "Grupo", "Estado", "Cargos (L)",
-                "Recibido (L)", "Pendiente (L)", "Gastos (L)", "Resultado neto (L)"),
+                "Recibido (L)", "Compensado (L)", "Pendiente (L)", "Gastos (L)", "Resultado neto (L)"),
             resumenes.map { resumen ->
                 val actividad = resumen.actividad
                 listOf(actividad.nombre, actividad.tipo.name,
                     SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
                         .format(Date(actividad.fechaMillis)), actividad.grupoResponsable,
                     actividad.estado.name, resumen.totalCargos, resumen.totalRecibido,
-                    resumen.pendiente, resumen.totalGastos, resumen.resultadoNeto)
+                    resumen.totalCompensado, resumen.pendiente, resumen.totalGastos,
+                    resumen.resultadoNeto)
             })
     }
 

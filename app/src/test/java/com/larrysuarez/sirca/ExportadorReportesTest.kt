@@ -1,7 +1,9 @@
 package com.larrysuarez.sirca
 
 import com.larrysuarez.sirca.core.util.Dinero
+import com.larrysuarez.sirca.domain.model.ActividadCaja
 import com.larrysuarez.sirca.domain.model.MovimientoCaja
+import com.larrysuarez.sirca.domain.model.ResumenActividad
 import com.larrysuarez.sirca.ui.reportes.ExportadorCsv
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -43,5 +45,26 @@ class ExportadorReportesTest {
         assertTrue(contenido.contains("\"'+Juan Pérez\""))
         assertTrue(contenido.contains("\"'=Cmd|' /C calc'!A1\""))
         assertTrue(contenido.contains("\"1020.00\""))
+    }
+
+    @Test
+    fun exportaActividadesCsvConCompensadoYSanitizacion() {
+        val actividad = ActividadCaja(
+            "act-1", "Caja Esperanza", "=Feria", ActividadCaja.Tipo.COMIDA,
+            "", 1767225600000L, "+Grupo", ActividadCaja.AsignacionGrupo.MANUAL,
+            ActividadCaja.Estado.ABIERTA, "pres-1", 1767225600000L, "100.00"
+        )
+        val resumen = ResumenActividad(
+            actividad, "3000.00", "700.00", "300.00", "1000.00", "2000.00", "2000.00"
+        )
+        val baseDir = tempFolder.newFolder()
+        val archivo = ExportadorCsv.exportarActividades(baseDir, listOf(resumen))
+
+        assertTrue(archivo.exists())
+        val contenido = archivo.readText(Charsets.UTF_8)
+        assertTrue(contenido.contains("\"Compensado (L)\""))
+        assertTrue(contenido.contains("\"'=Feria\""))
+        assertTrue(contenido.contains("\"'+Grupo\""))
+        assertTrue(contenido.contains("\"2000.00\""))
     }
 }

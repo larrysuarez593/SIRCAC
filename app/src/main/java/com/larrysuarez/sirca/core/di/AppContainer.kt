@@ -16,8 +16,10 @@ import com.larrysuarez.sirca.data.security.RepositorioCredencialesPinCifrado
 import com.larrysuarez.sirca.domain.finanzas.DevengoMora
 import com.larrysuarez.sirca.domain.finanzas.ImputadorPago
 import com.larrysuarez.sirca.domain.finanzas.ReglasCaja
+import com.larrysuarez.sirca.domain.repository.RepositorioActividades
 import com.larrysuarez.sirca.domain.repository.RepositorioAportes
 import com.larrysuarez.sirca.domain.repository.RepositorioDatosCaja
+import com.larrysuarez.sirca.domain.repository.RepositorioGrupos
 import com.larrysuarez.sirca.domain.repository.RepositorioMovimientosCaja
 import com.larrysuarez.sirca.domain.security.AutenticarPinUseCase
 import com.larrysuarez.sirca.domain.security.AutenticarSocioUseCase
@@ -25,6 +27,8 @@ import com.larrysuarez.sirca.domain.security.ConfigurarPinUseCase
 import com.larrysuarez.sirca.domain.security.GestorSesion
 import com.larrysuarez.sirca.domain.security.HashPin
 import com.larrysuarez.sirca.domain.security.LimitadorIntentos
+import com.larrysuarez.sirca.domain.usecase.actividad.GestionarActividadesUseCase
+import com.larrysuarez.sirca.domain.usecase.actividad.GestionarGruposTurnoUseCase
 import com.larrysuarez.sirca.domain.usecase.caja.GestionarCustodiaEfectivoUseCase
 import com.larrysuarez.sirca.domain.usecase.caja.RealizarArqueoCajaUseCase
 import com.larrysuarez.sirca.domain.usecase.caja.RegistrarAporteUseCase
@@ -49,8 +53,15 @@ class AppContainer(private val context: Context) {
     val repositorioCustodiaEfectivo: RepositorioCustodiaEfectivoRoom by lazy { RepositorioCustodiaEfectivoRoom(baseDatos) }
     val repositorioArqueosCaja: RepositorioArqueosCajaRoom by lazy { RepositorioArqueosCajaRoom(baseDatos) }
     val repositorioAportes: RepositorioAportes by lazy { RepositorioAportesRoom(baseDatos) }
-    val repositorioActividades: RepositorioActividadesRoom by lazy { RepositorioActividadesRoom(baseDatos) }
-    val repositorioGrupos: RepositorioGruposRoom by lazy { RepositorioGruposRoom(baseDatos) }
+    val repositorioActividades: RepositorioActividades by lazy { RepositorioActividadesRoom(baseDatos) }
+    val repositorioGrupos: RepositorioGrupos by lazy { RepositorioGruposRoom(baseDatos) }
+
+    val gestionarActividadesUseCase by lazy {
+        GestionarActividadesUseCase(repositorioActividades, repositorioSocios, gestorSesion)
+    }
+    val gestionarGruposTurnoUseCase by lazy {
+        GestionarGruposTurnoUseCase(repositorioGrupos, repositorioSocios, gestorSesion)
+    }
 
     val registrarAporteUseCase by lazy {
         RegistrarAporteUseCase(repositorioAportes, repositorioSocios, gestorSesion)

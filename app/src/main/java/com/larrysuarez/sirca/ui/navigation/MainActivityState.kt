@@ -17,6 +17,7 @@ import com.larrysuarez.sirca.domain.model.GrupoTurno
 import com.larrysuarez.sirca.domain.model.MovimientoCaja
 import com.larrysuarez.sirca.domain.model.PagoActividad
 import com.larrysuarez.sirca.domain.model.Prestamo
+import com.larrysuarez.sirca.domain.model.RepartoActividad
 import com.larrysuarez.sirca.domain.model.ResumenActividad
 import com.larrysuarez.sirca.domain.model.Socio
 import com.larrysuarez.sirca.domain.model.TransferenciaEfectivo
@@ -112,6 +113,7 @@ abstract class MainActivityState : ComponentActivity() {
     internal var cargosActividad by mutableStateOf<List<CargoActividad>>(emptyList())
     internal var pagosActividad by mutableStateOf<List<PagoActividad>>(emptyList())
     internal var gastosActividad by mutableStateOf<List<GastoActividad>>(emptyList())
+    internal var repartoActividad by mutableStateOf<RepartoActividad?>(null)
     internal var actividadDetalleId by mutableStateOf<String?>(null)
     internal var cargandoDetalleActividad by mutableStateOf(false)
     internal var cargandoActividades by mutableStateOf(true)
