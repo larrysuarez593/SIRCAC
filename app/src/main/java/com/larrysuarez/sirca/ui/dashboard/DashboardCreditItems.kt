@@ -57,6 +57,8 @@ import com.larrysuarez.sirca.domain.model.Socio
 import com.larrysuarez.sirca.ui.reportes.ReciboPago
 import com.larrysuarez.sirca.domain.security.Cargo
 import com.larrysuarez.sirca.core.util.Dinero
+import com.larrysuarez.sirca.ui.components.TarjetaEstadoSeccion
+import com.larrysuarez.sirca.ui.components.TarjetaSeccion
 import java.text.DateFormat
 import java.util.Calendar
 import java.util.Date
@@ -68,23 +70,25 @@ internal fun LazyListScope.dashboardCreditItems(
     destinoSeleccionado: DestinoPrincipal
 ) {        if (destinoSeleccionado == DestinoPrincipal.CREDITOS) {
         if (state.puedeAprobarPrestamos) {
-            item { Text("Solicitudes del comité", style = MaterialTheme.typography.titleMedium) }
             if (state.mensajeVotoPrestamo != null) {
                 item {
-                    Text(
-                        state.mensajeVotoPrestamo,
-                        color = if (state.errorVotoPrestamo) MaterialTheme.colorScheme.error
-                        else MaterialTheme.colorScheme.primary
-                    )
+                    TarjetaSeccion("Solicitudes del comité") {
+                        Text(
+                            state.mensajeVotoPrestamo,
+                            color = if (state.errorVotoPrestamo) MaterialTheme.colorScheme.error
+                            else MaterialTheme.colorScheme.primary
+                        )
+                    }
                 }
             }
             when {
-                state.cargandoSolicitudesPendientes -> item { CircularProgressIndicator() }
-                state.errorSolicitudesPendientes -> item {
-                    Text("No se pudieron consultar las solicitudes.", color = MaterialTheme.colorScheme.error)
-                }
-                state.solicitudesPendientes.isEmpty() -> item {
-                    Text("No hay solicitudes pendientes de aprobación.")
+                state.cargandoSolicitudesPendientes || state.errorSolicitudesPendientes || state.solicitudesPendientes.isEmpty() -> item {
+                    TarjetaEstadoSeccion(
+                        titulo = "Solicitudes del comité",
+                        cargando = state.cargandoSolicitudesPendientes,
+                        error = if (state.errorSolicitudesPendientes) "No se pudieron consultar las solicitudes." else null,
+                        mensajeVacio = if (state.solicitudesPendientes.isEmpty()) "No hay solicitudes pendientes de aprobación." else null
+                    )
                 }
                 else -> items(state.solicitudesPendientes, key = { "solicitud-${it.id}" }) { solicitud ->
                     TarjetaSolicitudPendiente(
@@ -100,24 +104,25 @@ internal fun LazyListScope.dashboardCreditItems(
         }
 
         if (state.puedeValidarExpedientes) {
-            item { Text("Expedientes aprobados", style = MaterialTheme.typography.titleMedium) }
             if (state.mensajePapeleoPrestamo != null) {
                 item {
-                    Text(
-                        state.mensajePapeleoPrestamo,
-                        color = if (state.errorPapeleoPrestamo) MaterialTheme.colorScheme.error
-                        else MaterialTheme.colorScheme.primary
-                    )
+                    TarjetaSeccion("Expedientes aprobados") {
+                        Text(
+                            state.mensajePapeleoPrestamo,
+                            color = if (state.errorPapeleoPrestamo) MaterialTheme.colorScheme.error
+                            else MaterialTheme.colorScheme.primary
+                        )
+                    }
                 }
             }
             when {
-                state.cargandoExpedientesAprobados -> item { CircularProgressIndicator() }
-                state.errorExpedientesAprobados -> item {
-                    Text("No se pudieron consultar los expedientes aprobados.",
-                        color = MaterialTheme.colorScheme.error)
-                }
-                state.expedientesAprobados.isEmpty() -> item {
-                    Text("No hay expedientes aprobados por validar.")
+                state.cargandoExpedientesAprobados || state.errorExpedientesAprobados || state.expedientesAprobados.isEmpty() -> item {
+                    TarjetaEstadoSeccion(
+                        titulo = "Expedientes aprobados",
+                        cargando = state.cargandoExpedientesAprobados,
+                        error = if (state.errorExpedientesAprobados) "No se pudieron consultar los expedientes aprobados." else null,
+                        mensajeVacio = if (state.expedientesAprobados.isEmpty()) "No hay expedientes aprobados por validar." else null
+                    )
                 }
                 else -> items(state.expedientesAprobados, key = { "expediente-${it.id}" }) { prestamo ->
                     TarjetaExpedienteAprobado(
@@ -132,24 +137,25 @@ internal fun LazyListScope.dashboardCreditItems(
         }
 
         if (state.puedeDesembolsarPrestamos) {
-            item { Text("Créditos listos para desembolso", style = MaterialTheme.typography.titleMedium) }
             if (state.mensajeDesembolsoPrestamo != null) {
                 item {
-                    Text(
-                        state.mensajeDesembolsoPrestamo,
-                        color = if (state.errorDesembolsoPrestamo) MaterialTheme.colorScheme.error
-                        else MaterialTheme.colorScheme.primary
-                    )
+                    TarjetaSeccion("Créditos listos para desembolso") {
+                        Text(
+                            state.mensajeDesembolsoPrestamo,
+                            color = if (state.errorDesembolsoPrestamo) MaterialTheme.colorScheme.error
+                            else MaterialTheme.colorScheme.primary
+                        )
+                    }
                 }
             }
             when {
-                state.cargandoPrestamosEnPapeleo -> item { CircularProgressIndicator() }
-                state.errorPrestamosEnPapeleo -> item {
-                    Text("No se pudieron consultar los créditos en papeleo.",
-                        color = MaterialTheme.colorScheme.error)
-                }
-                state.prestamosEnPapeleo.isEmpty() -> item {
-                    Text("No hay créditos listos para desembolso.")
+                state.cargandoPrestamosEnPapeleo || state.errorPrestamosEnPapeleo || state.prestamosEnPapeleo.isEmpty() -> item {
+                    TarjetaEstadoSeccion(
+                        titulo = "Créditos listos para desembolso",
+                        cargando = state.cargandoPrestamosEnPapeleo,
+                        error = if (state.errorPrestamosEnPapeleo) "No se pudieron consultar los créditos en papeleo." else null,
+                        mensajeVacio = if (state.prestamosEnPapeleo.isEmpty()) "No hay créditos listos para desembolso." else null
+                    )
                 }
                 else -> items(state.prestamosEnPapeleo, key = { "desembolso-${it.id}" }) { prestamo ->
                     TarjetaPrestamoEnPapeleo(
@@ -165,10 +171,9 @@ internal fun LazyListScope.dashboardCreditItems(
         }
 
         if (state.puedeDesembolsarPrestamos) {
-            item { Text("Registrar pagos", style = MaterialTheme.typography.titleMedium) }
             if (state.mensajePagoPrestamo != null) {
                 item {
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    TarjetaSeccion("Registrar pagos") {
                         Text(
                             state.mensajePagoPrestamo,
                             color = if (state.errorPagoPrestamo) MaterialTheme.colorScheme.error
@@ -188,13 +193,13 @@ internal fun LazyListScope.dashboardCreditItems(
                 }
             }
             when {
-                state.cargandoPrestamosParaCobro -> item { CircularProgressIndicator() }
-                state.errorPrestamosParaCobro -> item {
-                    Text("No se pudieron consultar los préstamos para cobro.",
-                        color = MaterialTheme.colorScheme.error)
-                }
-                state.prestamosParaCobro.isEmpty() -> item {
-                    Text("No hay préstamos desembolsados pendientes de pago.")
+                state.cargandoPrestamosParaCobro || state.errorPrestamosParaCobro || state.prestamosParaCobro.isEmpty() -> item {
+                    TarjetaEstadoSeccion(
+                        titulo = "Registrar pagos",
+                        cargando = state.cargandoPrestamosParaCobro,
+                        error = if (state.errorPrestamosParaCobro) "No se pudieron consultar los préstamos para cobro." else null,
+                        mensajeVacio = if (state.prestamosParaCobro.isEmpty()) "No hay préstamos desembolsados pendientes de pago." else null
+                    )
                 }
                 else -> items(state.prestamosParaCobro, key = { "pago-${it.id}" }) { prestamo ->
                     TarjetaPagoPrestamo(
@@ -208,14 +213,14 @@ internal fun LazyListScope.dashboardCreditItems(
             }
         }
 
-        item { Text("Mis préstamos", style = MaterialTheme.typography.titleMedium) }
         when {
-            state.cargandoPrestamos -> item { CircularProgressIndicator() }
-            state.errorPrestamos -> item {
-                Text("No se pudieron consultar tus préstamos.", color = MaterialTheme.colorScheme.error)
-            }
-            state.prestamos.isEmpty() -> item {
-                Text("Aún no tienes préstamos solicitados.", style = MaterialTheme.typography.bodyMedium)
+            state.cargandoPrestamos || state.errorPrestamos || state.prestamos.isEmpty() -> item {
+                TarjetaEstadoSeccion(
+                    titulo = "Mis préstamos",
+                    cargando = state.cargandoPrestamos,
+                    error = if (state.errorPrestamos) "No se pudieron consultar tus préstamos." else null,
+                    mensajeVacio = if (state.prestamos.isEmpty()) "Aún no tienes préstamos solicitados." else null
+                )
             }
             else -> items(state.prestamos, key = { "prestamo-${it.id}" }) { prestamo ->
                 TarjetaPrestamo(prestamo)
