@@ -46,7 +46,7 @@ internal fun TarjetaPagoPrestamo(
         val cantidad = Dinero.de(monto.trim().replace(',', '.'))
         cantidad.minimo(PIN_PAGO_MINIMO)
             .equals(PIN_PAGO_MINIMO)
-    } catch (exception: IllegalArgumentException) {
+    } catch (_: IllegalArgumentException) {
         false
     }
     Card(modifier = Modifier.fillMaxWidth()) {

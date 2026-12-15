@@ -10,7 +10,7 @@ internal fun MainActivity.cargarCustodiaCaja(caja: String, socioId: String, dato
             .calcularEfectivoEnTransito(caja).toString()
         datos.historialCustodia = aplicacion.repositorioCustodiaEfectivo.listarPorCustodio(caja, socioId)
         cargarCustodiosActivos(caja, socioId, datos)
-    } catch (exception: RuntimeException) {
+    } catch (_: RuntimeException) {
         datos.errorCustodiaLocal = true
         datos.errores.add("No se pudo cargar la custodia de efectivo.")
     }

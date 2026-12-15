@@ -188,6 +188,5 @@ private fun calcularTotalEstimado(precio: String, cantidad: String): Dinero? {
 private fun validarPagoInicial(pagoInicial: String, totalEstimado: Dinero?): Boolean {
     if (pagoInicial.isBlank()) return true
     val pago = pagoInicial.toBigDecimalOrNull() ?: return false
-    if (pago.signum() < 0 || totalEstimado == null) return false
-    return !Dinero.de(pago.toPlainString()).restar(totalEstimado).esPositivo()
+    return !(pago.signum() < 0 || totalEstimado == null) && !Dinero.de(pago.toPlainString()).restar(totalEstimado).esPositivo()
 }

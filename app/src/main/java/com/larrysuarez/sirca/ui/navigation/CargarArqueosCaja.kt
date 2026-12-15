@@ -7,7 +7,7 @@ internal fun MainActivity.cargarArqueosCaja(caja: String, datos: DatosCajaEnCarg
         datos.nombresOperadores = datos.arqueosRecientes.associate { arqueo ->
             arqueo.realizadoPor to nombreOperadorArqueo(arqueo.realizadoPor)
         }
-    } catch (exception: RuntimeException) {
+    } catch (_: RuntimeException) {
         datos.errorArqueosLocal = true
         datos.errores.add("No se pudo consultar el historial de arqueos.")
     }

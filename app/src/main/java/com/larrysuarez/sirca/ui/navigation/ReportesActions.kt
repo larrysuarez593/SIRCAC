@@ -1,11 +1,10 @@
 package com.larrysuarez.sirca.ui.navigation
 
 import androidx.lifecycle.lifecycleScope
-import com.larrysuarez.sirca.ui.reportes.ExportadorReportes
-import com.larrysuarez.sirca.ui.reportes.ExportadorCsv
-import com.larrysuarez.sirca.ui.reportes.GeneradorReciboPagoPdf
-import com.larrysuarez.sirca.domain.model.DatosCaja
 import com.larrysuarez.sirca.domain.model.ResumenActividad
+import com.larrysuarez.sirca.ui.reportes.ExportadorCsv
+import com.larrysuarez.sirca.ui.reportes.ExportadorReportes
+import com.larrysuarez.sirca.ui.reportes.GeneradorReciboPagoPdf
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -38,7 +37,7 @@ internal fun MainActivity.generarPagarePdf(prestamoId: String) {
         val activity = this
         lifecycleScope.launch {
             val resultado = withContext(Dispatchers.IO) {
-                val caja = aplicacion.repositorioDatosCaja.obtener().orElse(null) as? DatosCaja
+                val caja = aplicacion.repositorioDatosCaja.obtener().orElse(null)
                 val prest = aplicacion.repositorioPrestamos.obtenerPorId(prestamoId).orElse(null)
                 if (caja != null && prest != null) Pair(caja, prest) else null
             }

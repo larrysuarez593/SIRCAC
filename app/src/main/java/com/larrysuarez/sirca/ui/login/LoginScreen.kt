@@ -30,7 +30,6 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.withTimeoutOrNull
 import com.larrysuarez.sirca.ui.login.components.RestoreBackupDialog
 
 @Composable
@@ -86,8 +85,8 @@ fun LoginScreen(
     }
     if (state.mostrarRestauracion) {
         RestoreBackupDialog(state.contrasenaRespaldo, restaurando, state.errorRespaldo,
-            viewModel::cambiarContrasenaRespaldo, viewModel::cerrarRestauracion,
-            { viewModel.restaurar(onRestaurar) })
+            viewModel::cambiarContrasenaRespaldo, viewModel::cerrarRestauracion
+        ) { viewModel.restaurar(onRestaurar) }
     }
 }
 

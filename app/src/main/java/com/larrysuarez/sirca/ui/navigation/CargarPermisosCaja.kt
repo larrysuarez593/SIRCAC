@@ -17,9 +17,9 @@ internal fun MainActivity.cargarPermisosCaja(socioId: String, datos: DatosCajaEn
         datos.puedeActividades = PoliticaDeAcceso.puede(cargo, Permiso.GESTIONAR_ACTIVIDADES)
         datos.puedeRespaldar = PoliticaDeAcceso.puede(cargo, Permiso.RESPALDAR_DATOS)
         if (datos.puedeGestion && cargo != null) {
-            datos.cargosPermitidos = Cargo.values().filter { PoliticaDeAcceso.puedeAsignarCargo(cargo, it) }
+            datos.cargosPermitidos = Cargo.entries.filter { PoliticaDeAcceso.puedeAsignarCargo(cargo, it) }
         }
-    } catch (exception: RuntimeException) {
+    } catch (_: RuntimeException) {
         datos.desactivarPermisosTrasError()
         datos.errores.add("No se pudieron verificar tus permisos.")
     }

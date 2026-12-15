@@ -5,11 +5,9 @@ import com.larrysuarez.sirca.data.local.AppDatabase;
 import android.content.ContentResolver;
 import android.content.Context;
 import android.net.Uri;
-import android.util.Base64;
 
 import androidx.sqlite.db.SupportSQLiteDatabase;
 
-import com.larrysuarez.sirca.core.util.Dinero;
 import com.larrysuarez.sirca.data.security.ClaveSqlCipherCifrada;
 import com.larrysuarez.sirca.data.security.DatosCajaManager;
 import com.larrysuarez.sirca.data.security.RepositorioCredencialesPinCifrado;

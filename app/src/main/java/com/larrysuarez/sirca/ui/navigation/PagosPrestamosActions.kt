@@ -85,12 +85,12 @@ private suspend fun MainActivity.intentarGenerarRecibo(
 ) {
     try {
         val datosCaja = withContext(Dispatchers.IO) {
-            aplicacion.repositorioDatosCaja.obtener().orElse(null) as? DatosCaja
+            aplicacion.repositorioDatosCaja.obtener().orElse(null)
         } ?: return
         val recibo = construirReciboPago(pagoResultado, prestamoId, montoTexto, socioId, datosCaja)
         ultimoReciboGenerado = recibo
         ultimoPdfReciboGenerado = GeneradorReciboPagoPdf.crear(this, recibo)
-    } catch (exception: Exception) {
+    } catch (_: Exception) {
         mensajePagoPrestamo = "El pago quedó registrado, pero no se pudo generar el recibo."
     }
 }

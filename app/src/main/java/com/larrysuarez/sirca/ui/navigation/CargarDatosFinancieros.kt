@@ -11,7 +11,7 @@ internal fun MainActivity.cargarProximoVencimiento(socioId: String, datos: Datos
             .obtenerProximoVencimientoPorSocio(socioId)
             .map { it.proximoVencimiento }
             .orElse(null)
-    } catch (exception: RuntimeException) {
+    } catch (_: RuntimeException) {
         datos.errorProximo = true
         datos.errores.add("No se pudo consultar el próximo vencimiento.")
     }
@@ -20,12 +20,12 @@ internal fun MainActivity.cargarProximoVencimiento(socioId: String, datos: Datos
 private fun MainActivity.cargarMovimientosYCartera(caja: String, datos: DatosCajaEnCarga) {
     try {
         datos.historial = aplicacion.repositorioMovimientosCaja.listarPorCaja(caja, 30)
-    } catch (exception: RuntimeException) {
+    } catch (_: RuntimeException) {
         datos.errores.add("No se pudo cargar el historial de movimientos.")
     }
     try {
         datos.saldoCartera = aplicacion.repositorioPrestamos.calcularCarteraActivaCaja(caja).toString()
-    } catch (exception: RuntimeException) {
+    } catch (_: RuntimeException) {
         datos.errores.add("No se pudo calcular la cartera activa.")
     }
 }
@@ -33,7 +33,7 @@ private fun MainActivity.cargarMovimientosYCartera(caja: String, datos: DatosCaj
 private fun MainActivity.cargarPrestamosDelSocio(socioId: String, datos: DatosCajaEnCarga) {
     try {
         datos.prestamos = aplicacion.repositorioPrestamos.listarPorSocio(socioId)
-    } catch (exception: RuntimeException) {
+    } catch (_: RuntimeException) {
         datos.errorPrestamosLocal = true
         datos.errores.add("No se pudieron consultar tus préstamos.")
     }

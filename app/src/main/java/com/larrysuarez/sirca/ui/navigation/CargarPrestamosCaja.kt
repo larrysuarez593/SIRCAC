@@ -9,7 +9,7 @@ internal fun MainActivity.cargarPrestamosCaja(caja: String, datos: DatosCajaEnCa
         val prestamosCaja = aplicacion.repositorioPrestamos.listarPorCaja(caja)
         datos.separarPrestamosPorEstado(prestamosCaja)
         datos.nombresSocios = cargarNombresSociosPrestamo(datos.prestamosParaRevisar())
-    } catch (exception: RuntimeException) {
+    } catch (_: RuntimeException) {
         datos.marcarErrorPrestamos()
     }
 }
@@ -33,7 +33,7 @@ private fun MainActivity.cargarNombresSociosPrestamo(prestamos: List<Prestamo>) 
 
 private fun MainActivity.nombreSocioPrestamo(socioId: String): String = try {
     aplicacion.repositorioSocios.obtenerPorId(socioId).map { it.nombre }.orElse("Socio sin nombre")
-} catch (exception: RuntimeException) {
+} catch (_: RuntimeException) {
     "Socio sin nombre"
 }
 

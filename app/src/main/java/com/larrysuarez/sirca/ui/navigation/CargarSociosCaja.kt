@@ -4,7 +4,7 @@ internal fun MainActivity.cargarCatalogoSociosCaja(caja: String, datos: DatosCaj
     if (!datos.puedeGestion) return
     try {
         datos.miembrosCaja = aplicacion.repositorioSocios.listarPorCaja(caja)
-    } catch (exception: RuntimeException) {
+    } catch (_: RuntimeException) {
         datos.errorSociosLocal = true
         datos.errores.add("No se pudo cargar el catálogo de socios.")
     }

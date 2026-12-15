@@ -5,7 +5,7 @@ internal fun MainActivity.cargarAportesCaja(caja: String, datos: DatosCajaEnCarg
     try {
         datos.aportesRecientes = aplicacion.repositorioAportes.listarPorCaja(caja, 30)
         datos.totalAportes = aplicacion.repositorioAportes.totalPorCaja(caja).toString()
-    } catch (exception: RuntimeException) {
+    } catch (_: RuntimeException) {
         datos.errorAportesLocal = true
         datos.errores.add("No se pudo consultar el historial de ahorros.")
     }

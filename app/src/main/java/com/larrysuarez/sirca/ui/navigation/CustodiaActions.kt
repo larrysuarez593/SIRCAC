@@ -83,7 +83,7 @@ internal fun MainActivity.cerrarObservacionLiquidez() {
         suscripcionLiquidez = null
         try {
             suscripcion.close()
-        } catch (error: Exception) {
+        } catch (_: Exception) {
             errorCaja = "No se pudo cerrar la actualización de caja."
         }
 

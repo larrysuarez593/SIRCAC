@@ -1,3 +1,5 @@
+@file:Suppress("DEPRECATION")
+
 package com.larrysuarez.sirca.ui.reportes
 
 import android.content.Context
@@ -181,7 +183,7 @@ object GeneradorReciboPagoPdf {
         try {
             intent.setPackage("com.whatsapp")
             context.startActivity(intent)
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             val chooser = Intent.createChooser(Intent(Intent.ACTION_SEND).apply {
                 type = "text/plain"
                 putExtra(Intent.EXTRA_TEXT, texto)

@@ -21,11 +21,11 @@ public interface PrestamoDao {
     @Query("SELECT * FROM prestamos WHERE id = :prestamoId AND eliminado = 0 LIMIT 1")
     PrestamoEntity obtenerPorId(String prestamoId);
 
-    /** Lista solicitudes y saldos de un socio, primero los más recientes. */
+    /** Lista, solicitudes y saldos de un socio, primero los más recientes. */
     @Query("SELECT * FROM prestamos WHERE socioId = :socioId AND eliminado = 0 ORDER BY fechaSolicitud DESC, id")
     List<PrestamoEntity> listarPorSocio(String socioId);
 
-    /** Lista solicitudes y saldos de una caja rural, primero los más recientes. */
+    /** Lista, solicitudes y saldos de una caja rural, primero los más recientes. */
     @Query("SELECT * FROM prestamos WHERE nombreCaja = :nombreCaja AND eliminado = 0 ORDER BY fechaSolicitud DESC, id")
     List<PrestamoEntity> listarPorCaja(String nombreCaja);
 

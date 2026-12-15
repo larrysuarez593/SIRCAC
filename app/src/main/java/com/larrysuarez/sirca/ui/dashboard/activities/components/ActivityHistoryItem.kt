@@ -13,7 +13,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.larrysuarez.sirca.domain.model.ActividadCaja
 import com.larrysuarez.sirca.domain.model.ResumenActividad
-import com.larrysuarez.sirca.ui.dashboard.activities.components.etiqueta
 import java.text.DateFormat
 import java.util.Date
 

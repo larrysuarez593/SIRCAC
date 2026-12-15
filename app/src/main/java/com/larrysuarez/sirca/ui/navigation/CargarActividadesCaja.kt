@@ -7,7 +7,7 @@ internal fun MainActivity.cargarActividadesCaja(caja: String, datos: DatosCajaEn
         datos.actividades = datos.resumenes.map { it.actividad }
         datos.grupos = aplicacion.repositorioGrupos.listar(caja)
         datos.configRotacion = aplicacion.repositorioGrupos.obtenerConfiguracion(caja)
-    } catch (exception: RuntimeException) {
+    } catch (_: RuntimeException) {
         datos.errorActividadesLocal = true
         datos.errores.add("No se pudieron cargar las actividades.")
     }

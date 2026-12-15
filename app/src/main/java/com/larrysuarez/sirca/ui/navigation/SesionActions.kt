@@ -5,6 +5,7 @@ import androidx.lifecycle.lifecycleScope
 import com.larrysuarez.sirca.domain.model.ConfiguracionRotacion
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.milliseconds
 
 internal fun MainActivity.cerrarSesion() {
     cerrarObservacionLiquidez()
@@ -131,7 +132,7 @@ internal fun MainActivity.vigilarVencimientoSesion() {
     vigilanciaSesion?.cancel()
     vigilanciaSesion = lifecycleScope.launch {
         while (true) {
-            delay(10_000L)
+            delay(10_000L.milliseconds)
             if (aplicacion.gestorSesion.obtenerSesionActiva(SystemClock.elapsedRealtime()).isEmpty) {
                 cerrarSesion()
                 mensaje = "La sesión se cerró por inactividad. Ingresa de nuevo."

@@ -1,21 +1,8 @@
 package com.larrysuarez.sirca.ui.dashboard
 
 import android.net.Uri
-import com.larrysuarez.sirca.domain.model.MovimientoCaja
-import com.larrysuarez.sirca.domain.model.Aporte
 import com.larrysuarez.sirca.domain.model.ActividadCaja
-import com.larrysuarez.sirca.domain.model.CargoActividad
-import com.larrysuarez.sirca.domain.model.PagoActividad
-import com.larrysuarez.sirca.domain.model.GastoActividad
 import com.larrysuarez.sirca.domain.model.ResumenActividad
-import com.larrysuarez.sirca.domain.model.GrupoTurno
-import com.larrysuarez.sirca.domain.model.ConfiguracionRotacion
-import com.larrysuarez.sirca.domain.model.EstadoPrestamo
-import com.larrysuarez.sirca.domain.model.Prestamo
-import com.larrysuarez.sirca.domain.model.VotoAprobacionPrestamo
-import com.larrysuarez.sirca.domain.model.TransferenciaEfectivo
-import com.larrysuarez.sirca.domain.model.ArqueoCaja
-import com.larrysuarez.sirca.domain.model.Socio
 import com.larrysuarez.sirca.domain.security.Cargo
 
 data class DashboardActions(

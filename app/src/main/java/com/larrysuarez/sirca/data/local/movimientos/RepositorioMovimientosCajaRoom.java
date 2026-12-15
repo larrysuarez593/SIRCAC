@@ -33,12 +33,12 @@ public final class RepositorioMovimientosCajaRoom implements RepositorioMovimien
 
     @Override
     public List<MovimientoCaja> listarPorCaja(String nombreCaja, int limite) {
-        return convertir(dao.listarPorCaja(validarTexto(nombreCaja, "nombreCaja"), validarLimite(limite)));
+        return convertir(dao.listarPorCaja(validarTexto(nombreCaja), validarLimite(limite)));
     }
 
     @Override
     public Dinero calcularLiquidezCaja(String nombreCaja) {
-        String caja = validarTexto(nombreCaja, "nombreCaja");
+        String caja = validarTexto(nombreCaja);
         Long aperturaInicial = baseDatos.aperturaCustodiaDao().obtenerPrimeraFecha(caja);
         List<String> montos = aperturaInicial == null
                 ? dao.listarMontosActivosPorCaja(caja)
@@ -69,7 +69,7 @@ public final class RepositorioMovimientosCajaRoom implements RepositorioMovimien
             Executor ejecutorNotificacion,
             ObservadorLiquidezCaja observador
     ) {
-        String caja = validarTexto(nombreCaja, "nombreCaja");
+        String caja = validarTexto(nombreCaja);
         if (ejecutorConsulta == null || ejecutorNotificacion == null || observador == null) {
             throw new IllegalArgumentException("Los ejecutores y el observador son obligatorios");
         }
@@ -137,9 +137,9 @@ public final class RepositorioMovimientosCajaRoom implements RepositorioMovimien
         return total;
     }
 
-    private static String validarTexto(String valor, String campo) {
+    private static String validarTexto(String valor) {
         if (valor == null || valor.trim().isEmpty()) {
-            throw new IllegalArgumentException(campo + " no puede estar vacío");
+            throw new IllegalArgumentException("nombreCaja" + " no puede estar vacío");
         }
         return valor.trim();
     }

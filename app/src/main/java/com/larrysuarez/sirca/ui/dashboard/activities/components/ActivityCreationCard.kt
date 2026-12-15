@@ -17,7 +17,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.larrysuarez.sirca.domain.model.ActividadCaja
 import com.larrysuarez.sirca.domain.model.GrupoTurno
-import com.larrysuarez.sirca.ui.dashboard.activities.components.etiqueta
 
 @Composable
 fun ActivityCreationCard(
