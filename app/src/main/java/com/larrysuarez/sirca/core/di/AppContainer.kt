@@ -13,6 +13,9 @@ import com.larrysuarez.sirca.data.local.socios.RepositorioSociosRoom
 import com.larrysuarez.sirca.data.security.AlmacenIntentosPinCifrado
 import com.larrysuarez.sirca.data.security.DatosCajaManager
 import com.larrysuarez.sirca.data.security.RepositorioCredencialesPinCifrado
+import com.larrysuarez.sirca.data.telemetry.RegistradorEventosArchivo
+import com.larrysuarez.sirca.domain.telemetry.RegistradorEventos
+import java.io.File
 import com.larrysuarez.sirca.domain.finanzas.DevengoMora
 import com.larrysuarez.sirca.domain.finanzas.ImputadorPago
 import com.larrysuarez.sirca.domain.finanzas.ReglasCaja
@@ -44,6 +47,9 @@ import com.larrysuarez.sirca.domain.usecase.socio.GestionarSociosUseCase
 
 /** Composition root Android: crea una instancia compartida de cada adaptador y UseCase. */
 class AppContainer(private val context: Context) {
+    val registradorEventos: RegistradorEventos by lazy {
+        RegistradorEventosArchivo(File(context.filesDir, "logs"))
+    }
     val gestorSesion: GestorSesion by lazy { GestorSesion() }
     val baseDatos: AppDatabase by lazy { AppDatabase.obtener(context) }
     val repositorioSocios: RepositorioSociosRoom by lazy { RepositorioSociosRoom(baseDatos.socioDao()) }
