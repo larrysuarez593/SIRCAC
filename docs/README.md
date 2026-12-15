@@ -16,6 +16,7 @@ Bienvenido al centro de documentación técnica y de arquitectura del **Sistema 
 7. [07. Pruebas Unitarias y Guía de Despliegue](07-pruebas-y-despliegue.md)
 8. [08. Módulo de Actividades y Recaudación](08-modulo-actividades.md)
 9. [09. Telemetría y Logs Locales (Propuesta)](09-telemetria-y-logs-locales.md)
+10. [10. Contrato de Sincronización Local (Propuesta)](10-contrato-sincronizacion-local.md)
 
 ### Registros de Decisión Arquitectónica (ADR)
 - [ADR 001: Núcleo de Dominio y Core en Java Puro (Multiplataforma JVM)](adr/001-nucleo-java-puro.md)

@@ -5,6 +5,8 @@
 - **Autores**: Equipo de Arquitectura SIRCAC
 - **Categoría**: Infraestructura / Sincronización / Offline-First
 
+> **Estado de implementación:** esta decisión describe la arquitectura objetivo. En el código actual solo hay una columna `estado_sync` parcial; aún no existe cliente de sincronización ni servidor integrado. Consultar [capítulo 05](../05-sincronizacion-hibrida.md) para el estado y las tareas pendientes.
+
 ---
 
 ## 1. Contexto y Problema

@@ -1,10 +1,16 @@
-# Capítulos SIRCAC: 05. Arquitectura de Sincronización Híbrida y Respaldos
+# Capítulos SIRCAC: 05. Sincronización (Diseño Pendiente) y Respaldos
 
 ---
 
-## 5.1 Arquitectura de Sincronización Híbrida (Hotspot + Supabase)
+> **Estado real en el repositorio:** la sincronización todavía no está implementada. Esta sección describe el objetivo arquitectónico; no afirma que existan conexión, envío ni recepción de datos.
 
-SIRCAC implementa una estrategia de sincronización **Offline-First** diseñada para operar en comunidades sin internet mediante dos canales complementarios:
+La aplicación ya guarda sus datos localmente con Room y SQLCipher. Algunas tablas (`socios`, `prestamos`, `aportes` y `movimientos_caja`) tienen una columna `estado_sync`, y las escrituras revisadas las marcan como `PENDIENTE`. Todavía no hay un proceso que consulte esa columna o la cambie a `OK`, un transporte de red, permisos de conexión, una API de servidor ni una interfaz de estado de sincronización.
+
+Las demás tablas de actividades, custodia, arqueos y grupos tampoco cuentan todavía con un estado de sincronización uniforme. Por eso, la figura siguiente es el diseño objetivo, no un flujo disponible en la app.
+
+## 5.1 Diseño objetivo: sincronización híbrida
+
+El objetivo es operar en comunidades con conectividad intermitente mediante una ruta local y una ruta remota, manteniendo Room como persistencia inicial:
 
 ```
                   ┌───────────────────────────────┐
@@ -25,13 +31,23 @@ SIRCAC implementa una estrategia de sincronización **Offline-First** diseñada 
 [Replicación a la Nube]                       [Consolidación Inmediata Nube]
 ```
 
-1. **Ruta Primaria (Hotspot Local `10.42.0.1`)**: Durante asambleas de campo sin internet, la laptop central emite una red Wi-Fi local. Los dispositivos móviles se conectan a `10.42.0.1` para sincronizar transacciones localmente con alta velocidad. Posteriormente, la laptop replica los datos hacia Supabase.
-2. **Ruta Remota (Supabase Fallback)**: Si no hay Hotspot local pero el móvil dispone de internet directo, sincroniza directamente con Supabase Cloud.
-3. **Persistencia Inicial**: Todas las transacciones se guardan primero en Room con `estado_sync = 'PENDIENTE'`.
+1. **Ruta local propuesta (`10.42.0.1`)**: durante jornadas de campo, los móviles podrían enviar cambios a un servidor en la laptop y replicarlos después a un servicio remoto.
+2. **Ruta remota propuesta**: cuando haya internet, el cliente podría usar un transporte remoto detrás de una interfaz reemplazable. El repositorio no fija todavía una API, URL, autenticación ni proveedor remoto.
+3. **Persistencia local**: toda escritura debe confirmarse primero en Room. El envío remoto no debe bloquear las operaciones de caja.
+
+La arquitectura actual exige Java puro para `domain/` y no permite incorporar el SDK de Supabase. Cualquier futuro transporte debe respetar esa frontera, proteger los datos y hacer explícitos los conflictos antes de marcar registros como sincronizados.
+
+### Trabajo necesario antes de activar sincronización
+
+- Definir el servidor y su contrato: autenticación, rutas, formato, límites, respuestas y compatibilidad de versiones.
+- Definir idempotencia y conflictos; un `actualizado_en` local por sí solo no resuelve ediciones concurrentes ni relojes desajustados.
+- Cubrir todas las entidades que deban sincronizarse y sus dependencias, incluidas eliminaciones y reintentos.
+- Implementar una cola/consulta de pendientes, transporte, confirmación atómica del estado y observabilidad visible en la app.
+- Probar reintentos, duplicados, desconexión y conflicto con un servidor de prueba antes de habilitar envíos reales.
 
 ---
 
-## 5.2 Sistema de Respaldo e Integridad Criptográfica (`BackupManager.java`)
+## 5.2 Sistema de Respaldo e Integridad Criptográfica (`RespaldoDatosManager.java`)
 
 - **Checkpoint WAL**: Vuelca las transacciones recientes del archivo Write-Ahead Logging al archivo principal antes de exportar.
 - **Validación en 4 Niveles**: Antes de restaurar un respaldo, verifica cabecera SQLite, ejecuta `PRAGMA integrity_check`, comprueba la ausencia de triggers maliciosos y valida el hash de Room.
