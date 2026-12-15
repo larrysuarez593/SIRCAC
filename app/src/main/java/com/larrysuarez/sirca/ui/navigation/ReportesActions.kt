@@ -22,15 +22,19 @@ internal fun MainActivity.compartirReciboWhatsApp() {
 internal fun MainActivity.exportarLibroDiarioCsv() {
         val listaMovimientos = movimientos
         if (listaMovimientos.isEmpty()) return
-        val mapaNombres = sociosCaja.associate { it.id to it.nombre }
-        val archivoCsv = ExportadorCsv.exportarMovimientos(this, listaMovimientos, mapaNombres)
-        ExportadorReportes.compartirArchivo(this, archivoCsv, "text/csv", "Compartir Libro Diario (CSV)")
+        registrarOperacionDiagnostico("reporte-libro-diario") {
+            val mapaNombres = sociosCaja.associate { it.id to it.nombre }
+            val archivoCsv = ExportadorCsv.exportarMovimientos(this, listaMovimientos, mapaNombres)
+            ExportadorReportes.compartirArchivo(this, archivoCsv, "text/csv", "Compartir Libro Diario (CSV)")
+        }
     }
 
 internal fun MainActivity.exportarReporteActividades(resumenes: List<ResumenActividad>) {
         if (!puedeGestionarActividades || resumenes.isEmpty()) return
-        val archivo = ExportadorCsv.exportarActividades(this, resumenes)
-        ExportadorReportes.compartirArchivo(this, archivo, "text/csv", "Compartir Reporte de Actividades")
+        registrarOperacionDiagnostico("reporte-actividades") {
+            val archivo = ExportadorCsv.exportarActividades(this, resumenes)
+            ExportadorReportes.compartirArchivo(this, archivo, "text/csv", "Compartir Reporte de Actividades")
+        }
     }
 
 internal fun MainActivity.generarPagarePdf(prestamoId: String) {

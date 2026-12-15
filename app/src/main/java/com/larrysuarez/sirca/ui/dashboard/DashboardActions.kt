@@ -38,5 +38,6 @@ data class DashboardActions(
     val onMoverGrupoTurno: (String, Int) -> Unit,
     val onConfigurarRotacion: (Long, Boolean) -> Unit,
     val onExportarRespaldo: (Uri, CharArray) -> Unit,
+    val onExportarLogs: () -> Unit,
     val onCerrarSesion: () -> Unit
 )

@@ -14,6 +14,7 @@ import com.larrysuarez.sirca.ui.dashboard.activities.PantallaActividades
 import com.larrysuarez.sirca.ui.dashboard.components.MovimientoFila
 import com.larrysuarez.sirca.ui.dashboard.components.TarjetaAhorros
 import com.larrysuarez.sirca.ui.dashboard.components.TarjetaRespaldoDatos
+import com.larrysuarez.sirca.ui.dashboard.components.TarjetaLogsDiagnostico
 
 internal fun LazyListScope.dashboardSupportItems(
     state: DashboardUiState,
@@ -27,6 +28,9 @@ internal fun LazyListScope.dashboardSupportItems(
                     esError = state.errorRespaldo,
                     onExportar = actions.onExportarRespaldo
                 )
+            }
+            item {
+                TarjetaLogsDiagnostico(onExportar = actions.onExportarLogs)
             }
         }
 

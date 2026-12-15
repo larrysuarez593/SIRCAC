@@ -4,6 +4,7 @@ import android.net.Uri
 import androidx.lifecycle.lifecycleScope
 import com.larrysuarez.sirca.data.local.backup.RespaldoDatosManager
 import com.larrysuarez.sirca.data.security.RepositorioCredencialesPinCifrado
+import com.larrysuarez.sirca.domain.telemetry.NivelEvento
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -27,7 +28,9 @@ internal fun MainActivity.exportarRespaldo(destino: Uri, contrasena: CharArray) 
 private suspend fun MainActivity.ejecutarExportacionRespaldo(
     destino: Uri,
     contrasena: CharArray
-): String? = try {
+): String? {
+    val inicio = android.os.SystemClock.elapsedRealtime()
+    return try {
     withContext(Dispatchers.IO) {
         RespaldoDatosManager.exportar(
             applicationContext,
@@ -37,10 +40,18 @@ private suspend fun MainActivity.ejecutarExportacionRespaldo(
             crearMetadatosRespaldo()
         )
     }
+    aplicacion.registradorEventos.registrarConDuracion(
+        NivelEvento.INFO,
+        "respaldo",
+        "Exportación de respaldo completada",
+        android.os.SystemClock.elapsedRealtime() - inicio
+    )
     null
 } catch (exception: Exception) {
     contrasena.fill('\u0000')
+    aplicacion.registradorEventos.registrar(NivelEvento.ERROR, "respaldo", "Falló la exportación de respaldo")
     exception.message ?: "Error inesperado"
+}
 }
 
 private fun MainActivity.procesarResultadoExportacion(errorMsg: String?) {
@@ -75,9 +86,11 @@ private suspend fun MainActivity.ejecutarImportacionRespaldo(
     withContext(Dispatchers.IO) {
         RespaldoDatosManager.importar(applicationContext, origen, contrasena)
     }
+    aplicacion.registradorEventos.registrar(NivelEvento.INFO, "respaldo", "Restauración de respaldo completada")
     null
 } catch (exception: Exception) {
     contrasena.fill('\u0000')
+    aplicacion.registradorEventos.registrar(NivelEvento.ERROR, "respaldo", "Falló la restauración de respaldo")
     exception.message ?: "Error inesperado"
 }
 

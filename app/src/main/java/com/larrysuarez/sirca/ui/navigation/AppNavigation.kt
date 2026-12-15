@@ -123,6 +123,7 @@ private fun MainActivity.buildDashboardActions(): DashboardActions = DashboardAc
     onMoverGrupoTurno = this::moverGrupoTurno,
     onConfigurarRotacion = this::configurarRotacion,
     onExportarRespaldo = this::exportarRespaldo,
+    onExportarLogs = this::exportarLogsDiagnostico,
     onCerrarSesion = this::cerrarSesion
 )
 

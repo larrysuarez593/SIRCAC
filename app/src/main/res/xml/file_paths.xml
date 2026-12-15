@@ -3,4 +3,5 @@
     <cache-path name="recibos" path="recibos/" />
     <cache-path name="exportaciones" path="exportaciones/" />
     <cache-path name="reportes" path="reportes/" />
+    <cache-path name="diagnostico" path="diagnostico/" />
 </paths>
