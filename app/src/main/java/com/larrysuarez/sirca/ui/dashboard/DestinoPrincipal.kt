@@ -18,6 +18,15 @@ enum class DestinoPrincipal(
     GESTION(iconoGestion(), "Gestión")
 }
 
+enum class SubpantallaCreditos(val titulo: String, val descripcion: String) {
+    SOLICITUDES_COMITE("Solicitudes del comité", "Aprobar o rechazar solicitudes pendientes"),
+    EXPEDIENTES_APROBADOS("Expedientes aprobados", "Validar expedientes para papeleo"),
+    LISTOS_DESEMBOLSO("Créditos listos para desembolso", "Desembolsar créditos en papeleo"),
+    REGISTRAR_PAGOS("Registrar pagos", "Cobrar cuotas de préstamos activos"),
+    MIS_PRESTAMOS("Mis préstamos", "Consultar el estado de tus créditos"),
+    SOLICITAR_CREDITO("Solicitar crédito", "Enviar una nueva solicitud de préstamo")
+}
+
 private fun iconoVector(nombre: String, pathData: androidx.compose.ui.graphics.vector.PathBuilder.() -> Unit): ImageVector =
     ImageVector.Builder(nombre, 24.dp, 24.dp, 24f, 24f).apply {
         path(fill = SolidColor(Color.Black), pathBuilder = pathData)

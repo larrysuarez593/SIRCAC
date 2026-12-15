@@ -46,12 +46,30 @@ fun PantallaPrincipal(
         add(DestinoPrincipal.CAJA)
         if (state.puedeGestionarSocios || state.puedeRespaldarDatos) add(DestinoPrincipal.GESTION)
     }
+    var subpantallaCreditos by remember(destinoSeleccionado) {
+        mutableStateOf<SubpantallaCreditos?>(null)
+    }
     Column(modifier = modifier.fillMaxSize()) {
     TopAppBar(
+        navigationIcon = {
+            if (destinoSeleccionado == DestinoPrincipal.CREDITOS && subpantallaCreditos != null) {
+                TextButton(onClick = { subpantallaCreditos = null }) {
+                    Text(
+                        text = "← Volver",
+                        color = MaterialTheme.colorScheme.onPrimary,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+            }
+        },
         title = {
             Column {
                 Text(
-                    text = "Bienvenido, ${state.nombreSocio}",
+                    text = if (destinoSeleccionado == DestinoPrincipal.CREDITOS && subpantallaCreditos != null) {
+                        subpantallaCreditos!!.titulo
+                    } else {
+                        "Bienvenido, ${state.nombreSocio}"
+                    },
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 1
@@ -84,7 +102,13 @@ fun PantallaPrincipal(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         dashboardSummaryItems(state, actions, destinoSeleccionado)
-        dashboardCreditItems(state, actions, destinoSeleccionado)
+        dashboardCreditItems(
+            state = state,
+            actions = actions,
+            destinoSeleccionado = destinoSeleccionado,
+            subpantallaCreditos = subpantallaCreditos,
+            onSeleccionarSubpantalla = { subpantallaCreditos = it }
+        )
         dashboardSupportItems(state, actions, destinoSeleccionado)
     }
     NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
