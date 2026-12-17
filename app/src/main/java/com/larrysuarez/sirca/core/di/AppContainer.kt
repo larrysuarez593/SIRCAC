@@ -10,6 +10,9 @@ import com.larrysuarez.sirca.data.local.grupos.RepositorioGruposRoom
 import com.larrysuarez.sirca.data.local.movimientos.RepositorioMovimientosCajaRoom
 import com.larrysuarez.sirca.data.local.prestamos.RepositorioPrestamosRoom
 import com.larrysuarez.sirca.data.local.socios.RepositorioSociosRoom
+import com.larrysuarez.sirca.data.local.sync.RepositorioSincronizacionRoom
+import com.larrysuarez.sirca.domain.usecase.sync.EncolarCambioSyncUseCase
+import com.larrysuarez.sirca.domain.usecase.sync.ProcesarAcuseSyncUseCase
 import com.larrysuarez.sirca.data.security.AlmacenIntentosPinCifrado
 import com.larrysuarez.sirca.data.security.DatosCajaManager
 import com.larrysuarez.sirca.data.security.RepositorioCredencialesPinCifrado
@@ -52,7 +55,9 @@ class AppContainer(private val context: Context) {
     }
     val gestorSesion: GestorSesion by lazy { GestorSesion() }
     val baseDatos: AppDatabase by lazy { AppDatabase.obtener(context) }
-    val repositorioSocios: RepositorioSociosRoom by lazy { RepositorioSociosRoom(baseDatos.socioDao()) }
+    val repositorioSocios: RepositorioSociosRoom by lazy {
+        RepositorioSociosRoom(baseDatos.socioDao(), encolarCambioSyncUseCase)
+    }
     val repositorioDatosCaja: RepositorioDatosCaja by lazy { DatosCajaManager(context) }
     val repositorioPrestamos: RepositorioPrestamosRoom by lazy { RepositorioPrestamosRoom(baseDatos) }
     val repositorioMovimientosCaja: RepositorioMovimientosCaja by lazy { RepositorioMovimientosCajaRoom(baseDatos) }
@@ -114,4 +119,10 @@ class AppContainer(private val context: Context) {
     val rechazarPrestamoUseCase by lazy {
         RechazarPrestamoUseCase(repositorioPrestamos, repositorioSocios, gestorSesion)
     }
+
+    val repositorioSincronizacion by lazy {
+        RepositorioSincronizacionRoom(baseDatos.cambioPendienteDao())
+    }
+    val encolarCambioSyncUseCase by lazy { EncolarCambioSyncUseCase(repositorioSincronizacion) }
+    val procesarAcuseSyncUseCase by lazy { ProcesarAcuseSyncUseCase(repositorioSincronizacion) }
 }

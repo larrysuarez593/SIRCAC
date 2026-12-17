@@ -44,6 +44,8 @@ import androidx.sqlite.db.SupportSQLiteDatabase;
 
 import net.zetetic.database.sqlcipher.SupportOpenHelperFactory;
 
+import com.larrysuarez.sirca.data.local.sync.CambioPendienteDao;
+import com.larrysuarez.sirca.data.local.sync.CambioPendienteEntity;
 import com.larrysuarez.sirca.data.security.ClaveSqlCipherCifrada;
 
 import java.io.File;
@@ -56,8 +58,8 @@ import java.util.Arrays;
                 ArqueoCajaEntity.class, AporteEntity.class, ActividadCajaEntity.class,
                 CargoActividadEntity.class, PagoActividadEntity.class, GastoActividadEntity.class,
                 GrupoTurnoEntity.class, IntegranteGrupoEntity.class, ConfiguracionRotacionEntity.class,
-                RepartoActividadEntity.class},
-        version = 14
+                RepartoActividadEntity.class, CambioPendienteEntity.class},
+        version = 15
 )
 public abstract class AppDatabase extends RoomDatabase {
 
@@ -72,6 +74,9 @@ public abstract class AppDatabase extends RoomDatabase {
 
     /** Da acceso tipado a las consultas de préstamos y votos. */
     public abstract PrestamoDao prestamoDao();
+
+    /** Da acceso tipado a la bandeja de salida de sincronización. */
+    public abstract CambioPendienteDao cambioPendienteDao();
 
     /** Da acceso al historial de ingresos y egresos de caja. */
     public abstract MovimientoCajaDao movimientoCajaDao();
@@ -391,6 +396,24 @@ public abstract class AppDatabase extends RoomDatabase {
         }
     };
 
+    private static final Migration MIGRACION_14_15 = new Migration(14, 15) {
+        @Override public void migrate(SupportSQLiteDatabase db) {
+            db.execSQL("CREATE TABLE IF NOT EXISTS `cambios_pendientes_sync` ("
+                    + "`cambio_id` TEXT NOT NULL, "
+                    + "`entidad` TEXT NOT NULL, "
+                    + "`entidad_id` TEXT NOT NULL, "
+                    + "`version_local` INTEGER NOT NULL, "
+                    + "`registrado_en` INTEGER NOT NULL, "
+                    + "`eliminado` INTEGER NOT NULL, "
+                    + "`datos_json` TEXT NOT NULL, "
+                    + "`estado` TEXT NOT NULL, "
+                    + "`codigo_conflicto` TEXT, "
+                    + "PRIMARY KEY(`cambio_id`))");
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_cambios_pendientes_sync_estado_registrado_en` "
+                    + "ON `cambios_pendientes_sync` (`estado`, `registrado_en`)");
+        }
+    };
+
     private static boolean tieneColumna(
             SupportSQLiteDatabase db
     ) {
@@ -441,6 +464,7 @@ public abstract class AppDatabase extends RoomDatabase {
                         .addMigrations(MIGRACION_11_12)
                         .addMigrations(MIGRACION_12_13)
                         .addMigrations(MIGRACION_13_14)
+                        .addMigrations(MIGRACION_14_15)
                         .build();
             }
             return instancia;
@@ -455,7 +479,7 @@ public abstract class AppDatabase extends RoomDatabase {
                 .addMigrations(MIGRACION_1_2, MIGRACION_2_3, MIGRACION_3_4,
                         MIGRACION_4_5, MIGRACION_5_6, MIGRACION_6_7, MIGRACION_7_8,
                         MIGRACION_8_9, MIGRACION_9_10, MIGRACION_10_11, MIGRACION_11_12,
-                        MIGRACION_12_13, MIGRACION_13_14)
+                        MIGRACION_12_13, MIGRACION_13_14, MIGRACION_14_15)
                 .build();
     }
 
