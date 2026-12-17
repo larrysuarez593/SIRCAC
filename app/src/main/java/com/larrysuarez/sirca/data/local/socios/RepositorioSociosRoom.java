@@ -5,6 +5,10 @@ import android.database.sqlite.SQLiteConstraintException;
 import com.larrysuarez.sirca.domain.repository.RepositorioSocios;
 import com.larrysuarez.sirca.domain.model.Socio;
 import com.larrysuarez.sirca.domain.security.Cargo;
+import com.larrysuarez.sirca.domain.usecase.sync.EncolarCambioSyncUseCase;
+
+import org.json.JSONException;
+import org.json.JSONObject;
 
 import java.util.Optional;
 import java.util.ArrayList;
@@ -14,13 +18,20 @@ import java.util.List;
 public final class RepositorioSociosRoom implements RepositorioSocios {
 
     private final SocioDao dao;
+    private final EncolarCambioSyncUseCase encolarCambioSync;
 
     /** Crea el repositorio con el DAO que comparte la base cifrada. */
     public RepositorioSociosRoom(SocioDao dao) {
+        this(dao, null);
+    }
+
+    /** Crea el repositorio con soporte opcional para encolar cambios en la bandeja de salida. */
+    public RepositorioSociosRoom(SocioDao dao, EncolarCambioSyncUseCase encolarCambioSync) {
         if (dao == null) {
             throw new IllegalArgumentException("dao no puede ser null");
         }
         this.dao = dao;
+        this.encolarCambioSync = encolarCambioSync;
     }
 
     @Override
@@ -99,11 +110,31 @@ public final class RepositorioSociosRoom implements RepositorioSocios {
             } else if (dao.actualizar(entity) != 1) {
                 throw new IllegalStateException("No se encontró el socio que debía actualizarse");
             }
+            encolarCambioSocio(entity);
         } catch (SQLiteConstraintException exception) {
             throw new IllegalStateException(
                     "El DNI ya está registrado en esa caja rural",
                     exception
             );
+        }
+    }
+
+    private void encolarCambioSocio(SocioEntity entity) {
+        if (encolarCambioSync == null) {
+            return;
+        }
+        try {
+            JSONObject datos = new JSONObject();
+            datos.put("id", entity.id);
+            datos.put("nombreCaja", entity.nombreCaja);
+            datos.put("dni", entity.dni);
+            datos.put("nombre", entity.nombre);
+            datos.put("cargo", entity.cargo);
+            datos.put("activo", entity.activo);
+            long ahora = System.currentTimeMillis();
+            encolarCambioSync.ejecutar("socio", entity.id, ahora, ahora, false, datos.toString());
+        } catch (JSONException e) {
+            throw new IllegalStateException("No se pudo serializar el cambio de socio", e);
         }
     }
 
