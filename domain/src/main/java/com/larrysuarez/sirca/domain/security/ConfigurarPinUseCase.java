@@ -33,6 +33,9 @@ public final class ConfigurarPinUseCase {
             if (credenciales.obtenerHash(socioId) != null) {
                 return false;
             }
+            if (esPinTrivial(pin)) {
+                throw new IllegalArgumentException("El PIN es demasiado simple: evita repetidos y secuencias");
+            }
             String hash = hasher.hash(pin);
             return credenciales.guardarHashSiNoExiste(socioId, hash);
         } finally {
@@ -40,5 +43,19 @@ public final class ConfigurarPinUseCase {
                 Arrays.fill(pin, '\0');
             }
         }
+    }
+
+    /** Detecta PIN de un solo dígito repetido o en secuencia ascendente/descendente. */
+    static boolean esPinTrivial(char[] pin) {
+        if (pin == null || pin.length < 4 || pin.length > 6) return false;
+        boolean repetido = true;
+        boolean ascendente = true;
+        boolean descendente = true;
+        for (int i = 1; i < pin.length; i++) {
+            repetido &= pin[i] == pin[0];
+            ascendente &= pin[i] == pin[i - 1] + 1;
+            descendente &= pin[i] == pin[i - 1] - 1;
+        }
+        return repetido || ascendente || descendente;
     }
 }

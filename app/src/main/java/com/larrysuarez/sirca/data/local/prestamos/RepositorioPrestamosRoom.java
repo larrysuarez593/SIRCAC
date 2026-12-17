@@ -144,7 +144,7 @@ public final class RepositorioPrestamosRoom implements RepositorioPrestamos {
     public synchronized void guardarDesembolso(Prestamo prestamo, MovimientoCaja movimiento) {
         validarParametrosDesembolso(prestamo, movimiento);
         baseDatos.runInTransaction(() -> {
-            validarEstadoDesembolso(prestamo);
+            validarEstadoDesembolso(prestamo, movimiento);
             actualizarYRegistrarDesembolso(prestamo, movimiento);
         });
     }
@@ -165,7 +165,7 @@ public final class RepositorioPrestamosRoom implements RepositorioPrestamos {
         }
     }
 
-    private void validarEstadoDesembolso(Prestamo prestamo) {
+    private void validarEstadoDesembolso(Prestamo prestamo, MovimientoCaja movimiento) {
         PrestamoEntity existente = prestamoDao.buscarFilaPorId(prestamo.getId());
         if (existente == null || existente.eliminado
                 || !EstadoPrestamo.EN_PAPELEO.name().equals(existente.estado)) {
@@ -173,7 +173,7 @@ public final class RepositorioPrestamosRoom implements RepositorioPrestamos {
         }
         Dinero saldoCustodio = SaldoCustodiaEfectivo.disponible(
                 prestamo.getNombreCaja(),
-                null,
+                movimiento.getRegistradoPor(),
                 baseDatos.movimientoCajaDao(),
                 baseDatos.transferenciaEfectivoDao(),
                 baseDatos.aperturaCustodiaDao()

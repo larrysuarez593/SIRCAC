@@ -12,7 +12,7 @@ La especificación técnica del sistema **SIRCAC** (*Sistema de Información y R
 | **02. Reglas Financieras y Préstamos** | Amortización lineal, devengo de mora, prelación de cobros, quórum de créditos y custodia de efectivo. |
 | **03. Permisos, PIN y Sesión** | Matriz RBAC (`PoliticaDeAcceso`), hashing PBKDF2 (`HashPin`), control de intentos y cierre por inactividad. |
 | **04. Almacenamiento Local y Room** | Persistencia cifrada en Room con SQLCipher, DAOs, Entidades, Mappers y Migraciones (v1 a v14). |
-| **05. Sincronización Híbrida** | Sincronización local en Hotspot (`10.42.0.1`), fallback a Supabase Cloud y respaldo/restauración local. |
+| **05. Sincronización Offline-First** | Room local y sincronización remota por Supabase REST/Edge Functions, más respaldo/restauración local. |
 | **06. Recibos y Exportaciones** | Generación de PDFs gráficos (`PdfDocument`), exportación CSV sanitizada contra inyección de fórmulas y WhatsApp API. |
 | **07. Pruebas y Despliegue** | Suite de tests unitarios JVM, fakes en memoria, comandos de compilación y guía de puesta en marcha. |
 | **08. Módulo de Actividades** | Gestión de eventos de recaudación (comida, rifas), cargos, pagos parciales, gastos y reparto de ganancias. |
@@ -87,7 +87,7 @@ graph TD
 | **UI Framework** | Jetpack Compose | Material Design 3 (`androidx.compose.material3`) |
 | **Inyección de Dependencias**| Manual DI (`AppContainer.kt`) | Contenedor centralizado `lazy` |
 | **Base de Datos Local** | Room + SQLCipher | Base de datos relacional con cifrado AES-256 |
-| **Backend & Cloud Sync** | Supabase & Hotspot Local | Cliente Supabase + servidor local en IP `10.42.0.1` |
+| **Sincronización remota** | Supabase REST/Edge Functions | Room conserva la operación offline; sin SDK de Supabase en Android |
 | **Asincronía en UI** | Kotlin Coroutines & Flow | `StateFlow`, `SharedFlow`, `viewModelScope` |
 | **Generación de Reportes** | Android Graphics & PDF | `android.graphics.pdf.PdfDocument`, CSV con BOM UTF-8 |
 

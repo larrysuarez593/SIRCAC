@@ -16,6 +16,9 @@ import java.util.UUID;
 /** Registra solicitudes usando la sesión y los perfiles confiables de la caja. */
 public final class SolicitarPrestamoUseCase {
 
+    /** Tope razonable del plazo; ajústalo al reglamento de la caja. */
+    public static final int PLAZO_MAXIMO_MESES = 60;
+
     private final RepositorioSocios socios;
     private final RepositorioPrestamos prestamos;
     private final GestorSesion gestorSesion;
@@ -47,8 +50,9 @@ public final class SolicitarPrestamoUseCase {
         if (!montoSolicitado.esPositivo()) {
             throw new IllegalArgumentException("El monto solicitado debe ser mayor que cero");
         }
-        if (plazoMeses <= 0) {
-            throw new IllegalArgumentException("El plazo debe ser mayor que cero");
+        if (plazoMeses <= 0 || plazoMeses > PLAZO_MAXIMO_MESES) {
+            throw new IllegalArgumentException(
+                    "El plazo debe estar entre 1 y " + PLAZO_MAXIMO_MESES + " meses");
         }
         if (ahoraEpochMillis <= 0L) {
             throw new IllegalArgumentException("La fecha de solicitud debe ser válida");

@@ -12,6 +12,9 @@ import java.util.Date
 import java.util.Locale
 
 object ExportadorCsv {
+    private val FORMULA_INICIAL = setOf('=', '+', '-', '@', '\t', '\r')
+    private val NUMERO_NEGATIVO = Regex("-\\d+(\\.\\d+)?")
+
     fun exportarActividades(context: Context, resumenes: List<ResumenActividad>): File {
         return exportarActividades(context.cacheDir, resumenes)
     }
@@ -68,7 +71,8 @@ object ExportadorCsv {
 
     private fun celda(valor: String?): String {
         val texto = valor.orEmpty()
-        val seguro = if (texto.firstOrNull() in listOf('=', '+', '-', '@')) "'$texto" else texto
+        val esFormula = texto.firstOrNull() in FORMULA_INICIAL && !NUMERO_NEGATIVO.matches(texto)
+        val seguro = if (esFormula) "'$texto" else texto
         return "\"${seguro.replace("\"", "\"\"")}\""
     }
 }

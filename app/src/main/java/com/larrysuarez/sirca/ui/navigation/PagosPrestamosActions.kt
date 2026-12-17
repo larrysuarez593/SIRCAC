@@ -106,8 +106,9 @@ private fun MainActivity.construirReciboPago(
     val prestamoOriginal = prestamosParaCobro.firstOrNull { it.id == prestamoId }
     val socioTitularId = prestamoOriginal?.socioId ?: socioId
     val socioTitularObj = sociosCaja.firstOrNull { it.id == socioTitularId }
-    val socioNombre = socioTitularObj?.nombre ?: "Socio"
-    val socioDni = socioTitularObj?.dni ?: "0000-0000-00000"
+    val titular = checkNotNull(socioTitularObj) { "No se encontró el titular del préstamo" }
+    val socioNombre = titular.nombre
+    val socioDni = titular.dni
     val custodioNombre = nombresCustodios[socioId] ?: "Custodio"
     val imputacion = pagoResultado.imputacion
 

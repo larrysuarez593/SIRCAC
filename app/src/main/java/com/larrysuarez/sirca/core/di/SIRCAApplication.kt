@@ -5,7 +5,15 @@ import com.larrysuarez.sirca.domain.telemetry.NivelEvento
 
 /** Android bootstrap; dependencias de la aplicación viven en [AppContainer]. */
 class SIRCAApplication : Application() {
-    val container: AppContainer by lazy { AppContainer(this) }
+    @Volatile private var contenedor: AppContainer? = null
+
+    val container: AppContainer
+        get() = contenedor ?: synchronized(this) {
+            contenedor ?: AppContainer(this).also { contenedor = it }
+        }
+
+    /** Descarta repositorios ligados a una base cerrada tras restaurar un respaldo. */
+    fun reiniciarContenedor() = synchronized(this) { contenedor = null }
 
     override fun onCreate() {
         super.onCreate()

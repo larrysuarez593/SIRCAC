@@ -67,6 +67,7 @@ public final class GestionarSociosUseCase {
             throw new SecurityException("No puedes cambiar tu propio cargo");
         }
         validarAsignacion(actor, nuevoCargo);
+        validarAsignacion(actor, objetivo.getCargo());
         if (objetivo.puede(Permiso.CUSTODIAR_EFECTIVO)
                 && nuevoCargo != objetivo.getCargo()) validarCustodiaVacia(objetivo);
         if (objetivo.esActivo() && esCargoUnico(nuevoCargo)

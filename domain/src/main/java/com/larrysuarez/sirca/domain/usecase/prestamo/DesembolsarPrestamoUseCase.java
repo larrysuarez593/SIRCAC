@@ -51,7 +51,7 @@ public final class DesembolsarPrestamoUseCase {
         }
         Socio operador = socios.obtenerPorId(sesion.get().getSocioId())
                 .orElseThrow(() -> new SecurityException("El custodio no existe o está inactivo"));
-        if (!operador.esActivo() || !operador.puede(Permiso.CUSTODIAR_EFECTIVO)) {
+        if (!operador.esActivo() || !operador.puede(Permiso.DESEMBOLSAR)) {
             throw new SecurityException("El cargo actual no permite desembolsar préstamos");
         }
 
@@ -59,6 +59,9 @@ public final class DesembolsarPrestamoUseCase {
                 .orElseThrow(() -> new IllegalArgumentException("El préstamo no existe"));
         if (!operador.getNombreCaja().equalsIgnoreCase(preparado.getNombreCaja())) {
             throw new SecurityException("El préstamo pertenece a otra caja rural");
+        }
+        if (operador.getId().equals(preparado.getSocioId())) {
+            throw new SecurityException("No puedes desembolsar tu propio préstamo");
         }
 
         Prestamo desembolsado = TransicionesPrestamo.desembolsar(

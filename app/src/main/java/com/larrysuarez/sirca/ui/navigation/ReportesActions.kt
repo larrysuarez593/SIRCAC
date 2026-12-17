@@ -49,8 +49,12 @@ internal fun MainActivity.generarPagarePdf(prestamoId: String) {
             val datosCaja = resultado.first
             val prestamo = resultado.second
             val socioDeudor = sociosCaja.firstOrNull { it.id == prestamo.socioId }
-            val deudorNombre = socioDeudor?.nombre ?: "Deudor"
-            val deudorDni = socioDeudor?.dni ?: "0000-0000-00000"
+            if (socioDeudor == null) {
+                mensaje = "No se pudo generar el pagaré: faltan los datos del deudor."
+                return@launch
+            }
+            val deudorNombre = socioDeudor.nombre
+            val deudorDni = socioDeudor.dni
             val archivoPagare = ExportadorReportes.generarPdfPagare(
                 activity,
                 datosCaja,

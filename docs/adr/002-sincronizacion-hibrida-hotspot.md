@@ -5,7 +5,7 @@
 - **Autores**: Equipo de Arquitectura SIRCAC
 - **Categoría**: Infraestructura / Sincronización / Offline-First
 
-> **Estado de implementación:** esta decisión describe la arquitectura objetivo. En el código actual solo hay una columna `estado_sync` parcial; aún no existe cliente de sincronización ni servidor integrado. Consultar [capítulo 05](../05-sincronizacion-hibrida.md) para el estado y las tareas pendientes.
+> **Decisión posterior (2026-12-15):** el plan vigente descarta el servidor local y usa Supabase como único servidor remoto, manteniendo Room Offline-First. Este ADR queda como registro histórico; consultar [capítulo 05](../05-sincronizacion-hibrida.md).
 
 ---
 

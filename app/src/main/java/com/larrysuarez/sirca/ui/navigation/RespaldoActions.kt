@@ -2,6 +2,7 @@ package com.larrysuarez.sirca.ui.navigation
 
 import android.net.Uri
 import androidx.lifecycle.lifecycleScope
+import com.larrysuarez.sirca.core.di.SIRCAApplication
 import com.larrysuarez.sirca.data.local.backup.RespaldoDatosManager
 import com.larrysuarez.sirca.data.security.RepositorioCredencialesPinCifrado
 import com.larrysuarez.sirca.domain.telemetry.NivelEvento
@@ -92,6 +93,8 @@ private suspend fun MainActivity.ejecutarImportacionRespaldo(
     contrasena.fill('\u0000')
     aplicacion.registradorEventos.registrar(NivelEvento.ERROR, "respaldo", "Falló la restauración de respaldo")
     exception.message ?: "Error inesperado"
+} finally {
+    (application as SIRCAApplication).reiniciarContenedor()
 }
 
 private fun MainActivity.procesarResultadoImportacion(errorMsg: String?) {

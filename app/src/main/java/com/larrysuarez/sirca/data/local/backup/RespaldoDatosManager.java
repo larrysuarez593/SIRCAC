@@ -45,12 +45,12 @@ import javax.crypto.spec.SecretKeySpec;
 public final class RespaldoDatosManager {
 
     private static final byte[] FIRMA = "SIRCA_BACKUP".getBytes(StandardCharsets.UTF_8);
-    private static final int VERSION = 1;
+    private static final int VERSION = 2;
     private static final int LONGITUD_SALT = 32;
-    private static final int ITERACIONES_PBKDF2 = 200_000;
+    private static final int ITERACIONES_PBKDF2 = 600_000;
     private static final int LONGITUD_CLAVE_SQLCIPHER = 32;
     private static final int LONGITUD_CLAVE_HMAC = 32;
-    private static final int LONGITUD_MINIMA_CONTRASENA = 6;
+    private static final int LONGITUD_MINIMA_CONTRASENA = 12;
 
     private RespaldoDatosManager() {
     }
@@ -132,15 +132,16 @@ public final class RespaldoDatosManager {
     ) throws IOException, GeneralSecurityException {
         File baseTemp = File.createTempFile("sirca-db-", ".tmp", context.getCacheDir());
         try {
-            copiarBaseCifradaConClave(db, baseTemp, claveSqlCipher);
-            escribirPaquete(paqueteTemporal, baseTemp, salt, claveHmac, jsonMetadatos);
+            copiarBaseCifradaConClave(db, baseTemp, claveSqlCipher, jsonMetadatos);
+            escribirPaquete(paqueteTemporal, baseTemp, salt, claveHmac);
         } finally {
             eliminarArchivoYDiarios(baseTemp);
         }
     }
 
-    private static void copiarBaseCifradaConClave(AppDatabase db, File destino, byte[] clave)
-            throws IOException {
+    private static void copiarBaseCifradaConClave(
+            AppDatabase db, File destino, byte[] clave, String jsonMetadatos
+    ) throws IOException {
         String alias = "backup_" + UUID.randomUUID().toString().replace("-", "");
         SupportSQLiteDatabase origen = db.getOpenHelper().getWritableDatabase();
         boolean adjunta = false;
@@ -152,6 +153,10 @@ public final class RespaldoDatosManager {
             try (android.database.Cursor cursor = origen.query("SELECT sqlcipher_export('" + alias + "')")) {
                 if (!cursor.moveToFirst()) throw new IOException("No se pudo preparar la base exportada");
             }
+            origen.execSQL("CREATE TABLE " + alias + ".sirca_backup_metadata "
+                    + "(id INTEGER PRIMARY KEY NOT NULL, json TEXT NOT NULL)");
+            origen.execSQL("INSERT INTO " + alias + ".sirca_backup_metadata (id, json) VALUES (1, ?)",
+                    new Object[] {jsonMetadatos});
             origen.execSQL("DETACH DATABASE " + alias);
             adjunta = false;
             if (!destino.isFile() || destino.length() == 0) {
@@ -174,8 +179,7 @@ public final class RespaldoDatosManager {
             File destino,
             File archivoBaseDatos,
             byte[] salt,
-            byte[] claveHmac,
-            String jsonMetadatos
+            byte[] claveHmac
     ) throws IOException, GeneralSecurityException {
         try (OutputStream raw = new FileOutputStream(destino);
              BufferedOutputStream salida = new BufferedOutputStream(raw)) {
@@ -194,9 +198,6 @@ public final class RespaldoDatosManager {
             mac.update(salt);
 
             escribirFlujoConMac(archivoBaseDatos, salida, mac);
-            byte[] metadatosBytes = jsonMetadatos.getBytes(StandardCharsets.UTF_8);
-            salida.write(metadatosBytes);
-            mac.update(metadatosBytes);
             salida.write(mac.doFinal());
             salida.flush();
         }

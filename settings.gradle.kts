@@ -23,4 +23,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "SIRCA"
-include(":app", ":domain", ":server")
+include(":app", ":domain")

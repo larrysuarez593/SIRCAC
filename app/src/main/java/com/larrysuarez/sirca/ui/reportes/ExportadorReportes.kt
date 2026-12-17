@@ -36,10 +36,21 @@ object ExportadorReportes {
     ): File {
         val documento = PdfDocument()
         try {
-            val pagina = documento.startPage(
-                PdfDocument.PageInfo.Builder(PAGE_WIDTH, PAGE_HEIGHT, 1).create()
+            var numeroPagina = 1
+            var pagina = documento.startPage(
+                PdfDocument.PageInfo.Builder(PAGE_WIDTH, PAGE_HEIGHT, numeroPagina).create()
             )
-            val canvas = pagina.canvas
+            var canvas = pagina.canvas
+            fun asegurarEspacio(y: Float, necesario: Float): Float {
+                if (y + necesario <= PAGE_HEIGHT - MARGIN) return y
+                documento.finishPage(pagina)
+                numeroPagina += 1
+                pagina = documento.startPage(
+                    PdfDocument.PageInfo.Builder(PAGE_WIDTH, PAGE_HEIGHT, numeroPagina).create()
+                )
+                canvas = pagina.canvas
+                return MARGIN
+            }
             val regular = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 color = Color.BLACK
                 textSize = 10f
@@ -98,6 +109,7 @@ object ExportadorReportes {
             val df = DateFormat.getDateInstance(DateFormat.SHORT, Locale.Builder().setLanguage("es").setRegion("HN").build())
 
             cuotas.forEach { cuota ->
+                y = asegurarEspacio(y, 14f)
                 val fechaStr = df.format(Date(cuota.vence))
                 canvas.drawText("${cuota.numero}", colX[0], y, regular)
                 canvas.drawText(fechaStr, colX[1], y, regular)
@@ -108,7 +120,7 @@ object ExportadorReportes {
                 y += 14f
             }
 
-            y += 45f
+            y = asegurarEspacio(y + 45f, 140f)
             // Líneas de firma
             canvas.drawLine(MARGIN, y, MARGIN + 200f, y, regular)
             canvas.drawLine(MARGIN + 250f, y, PAGE_WIDTH - MARGIN, y, regular)

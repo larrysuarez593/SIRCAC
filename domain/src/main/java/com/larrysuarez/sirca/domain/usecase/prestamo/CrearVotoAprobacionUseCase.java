@@ -53,6 +53,9 @@ public final class CrearVotoAprobacionUseCase {
         Objects.requireNonNull(montoPropuesto, "montoPropuesto no puede ser null");
 
         String socioId = sesionEncontrada.get().getSocioId();
+        if (socioId.equals(prestamo.getSocioId())) {
+            throw new SecurityException("No puedes votar la aprobación de tu propio préstamo");
+        }
         Optional<Cargo> cargoEncontrado = cargosSocios.obtenerCargoActivo(socioId);
         if (cargoEncontrado == null || cargoEncontrado.isEmpty()) {
             throw new SecurityException("El socio no existe o no está activo en la caja");
