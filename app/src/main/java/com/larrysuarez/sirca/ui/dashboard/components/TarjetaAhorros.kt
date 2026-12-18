@@ -1,5 +1,6 @@
 package com.larrysuarez.sirca.ui.dashboard.components
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -44,76 +45,100 @@ internal fun TarjetaAhorros(
     var monto by remember { mutableStateOf("") }
     var observaciones by remember { mutableStateOf("") }
     var elegirSocio by remember { mutableStateOf(false) }
+    var mostrarFormulario by remember { mutableStateOf(false) }
     val socioSeleccionado = socios.firstOrNull { it.id == socioId }
 
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Card(modifier = Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("Ahorros y aportaciones", style = MaterialTheme.typography.titleLarge)
-                Text("Total recibido: L ${totalAportes ?: "0.00"}",
-                    style = MaterialTheme.typography.titleMedium)
-                OutlinedButton(onClick = { elegirSocio = true }, enabled = !procesando) {
-                    Text(socioSeleccionado?.let { "Socio: ${it.nombre}" } ?: "Seleccionar socio")
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = { tipo = Aporte.AHORRO }, enabled = !procesando) {
-                        Text(if (tipo == Aporte.AHORRO) "✓ Ahorro" else "Ahorro")
+    BackHandler(enabled = mostrarFormulario) {
+        mostrarFormulario = false
+    }
+
+    if (mostrarFormulario) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            TextButton(onClick = { mostrarFormulario = false }) {
+                Text("← Volver a ahorros y aportaciones")
+            }
+            Card(modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text("Registrar ahorro o aportación", style = MaterialTheme.typography.titleLarge)
+                    OutlinedButton(onClick = { elegirSocio = true }, enabled = !procesando) {
+                        Text(socioSeleccionado?.let { "Socio: ${it.nombre}" } ?: "Seleccionar socio")
                     }
-                    OutlinedButton(onClick = { tipo = Aporte.APORTACION_ORDINARIA }, enabled = !procesando) {
-                        Text(if (tipo == Aporte.APORTACION_ORDINARIA) "✓ Aportación" else "Aportación")
-                    }
-                }
-                OutlinedTextField(
-                    value = monto,
-                    onValueChange = { if (it.matches(Regex("^\\d{0,7}(\\.\\d{0,2})?$"))) monto = it },
-                    label = { Text("Monto en lempiras") },
-                    singleLine = true,
-                    enabled = !procesando,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    modifier = Modifier.fillMaxWidth()
-                )
-                OutlinedTextField(
-                    value = observaciones,
-                    onValueChange = { observaciones = it.take(160) },
-                    label = { Text("Observaciones (opcional)") },
-                    enabled = !procesando,
-                    modifier = Modifier.fillMaxWidth()
-                )
-                Button(
-                    onClick = {
-                        val id = socioId
-                        val valor = monto.toBigDecimalOrNull()
-                        if (id.isNotBlank() && valor != null && valor > java.math.BigDecimal.ZERO) {
-                            onRegistrar(id, valor.setScale(2, java.math.RoundingMode.HALF_UP).toPlainString(), tipo, observaciones)
-                            monto = ""
-                            observaciones = ""
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onClick = { tipo = Aporte.AHORRO }, enabled = !procesando) {
+                            Text(if (tipo == Aporte.AHORRO) "✓ Ahorro" else "Ahorro")
                         }
-                    },
-                    enabled = !procesando && !cargando && socioSeleccionado != null
-                            && monto.toBigDecimalOrNull()?.let { it > java.math.BigDecimal.ZERO } == true
-                ) {
-                    if (procesando) CircularProgressIndicator() else Text("Registrar depósito")
-                }
-                if (mensaje != null) {
-                    Text(mensaje, color = if (esError) MaterialTheme.colorScheme.error
-                        else MaterialTheme.colorScheme.primary)
+                        OutlinedButton(onClick = { tipo = Aporte.APORTACION_ORDINARIA }, enabled = !procesando) {
+                            Text(if (tipo == Aporte.APORTACION_ORDINARIA) "✓ Aportación" else "Aportación")
+                        }
+                    }
+                    OutlinedTextField(
+                        value = monto,
+                        onValueChange = { if (it.matches(Regex("^\\d{0,7}(\\.\\d{0,2})?$"))) monto = it },
+                        label = { Text("Monto en lempiras") },
+                        singleLine = true,
+                        enabled = !procesando,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    OutlinedTextField(
+                        value = observaciones,
+                        onValueChange = { observaciones = it.take(160) },
+                        label = { Text("Observaciones (opcional)") },
+                        enabled = !procesando,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Button(
+                        onClick = {
+                            val id = socioId
+                            val valor = monto.toBigDecimalOrNull()
+                            if (id.isNotBlank() && valor != null && valor > java.math.BigDecimal.ZERO) {
+                                onRegistrar(id, valor.setScale(2, java.math.RoundingMode.HALF_UP).toPlainString(), tipo, observaciones)
+                                monto = ""
+                                observaciones = ""
+                            }
+                        },
+                        enabled = !procesando && !cargando && socioSeleccionado != null
+                                && monto.toBigDecimalOrNull()?.let { it > java.math.BigDecimal.ZERO } == true
+                    ) {
+                        if (procesando) CircularProgressIndicator() else Text("Registrar depósito")
+                    }
+                    if (mensaje != null) {
+                        Text(mensaje, color = if (esError) MaterialTheme.colorScheme.error
+                            else MaterialTheme.colorScheme.primary)
+                    }
                 }
             }
         }
-
-        Text("Movimientos recientes", style = MaterialTheme.typography.titleMedium)
-        if (cargando) CircularProgressIndicator()
-        else if (aportes.isEmpty()) Text("Todavía no hay depósitos ni aportaciones.")
-        else aportes.forEach { aporte ->
+    } else {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Card(modifier = Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    val nombre = socios.firstOrNull { it.id == aporte.socioId }?.nombre ?: "Socio"
-                    Text(nombre, style = MaterialTheme.typography.titleSmall)
-                    Text(if (aporte.tipo == Aporte.AHORRO) "Ahorro" else "Aportación ordinaria")
-                    Text("L ${aporte.monto}")
-                    Text(DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT)
-                        .format(Date(aporte.fechaMillis)), style = MaterialTheme.typography.bodySmall)
-                    if (aporte.observaciones.isNotBlank()) Text(aporte.observaciones)
+                Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text("Ahorros y aportaciones", style = MaterialTheme.typography.titleLarge)
+                    Text("Total recibido: L ${totalAportes ?: "0.00"}",
+                        style = MaterialTheme.typography.titleMedium)
+                    Button(onClick = { mostrarFormulario = true }) {
+                        Text("Registrar ahorro")
+                    }
+                    if (mensaje != null && !esError) {
+                        Text(mensaje, color = MaterialTheme.colorScheme.primary)
+                    }
+                }
+            }
+
+            Text("Movimientos recientes", style = MaterialTheme.typography.titleMedium)
+            if (cargando) CircularProgressIndicator()
+            else if (aportes.isEmpty()) Text("Todavía no hay depósitos ni aportaciones.")
+            else aportes.forEach { aporte ->
+                Card(modifier = Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        val nombre = socios.firstOrNull { it.id == aporte.socioId }?.nombre ?: "Socio"
+                        Text(nombre, style = MaterialTheme.typography.titleSmall)
+                        Text(if (aporte.tipo == Aporte.AHORRO) "Ahorro" else "Aportación ordinaria")
+                        Text("L ${aporte.monto}")
+                        Text(DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT)
+                            .format(Date(aporte.fechaMillis)), style = MaterialTheme.typography.bodySmall)
+                        if (aporte.observaciones.isNotBlank()) Text(aporte.observaciones)
+                    }
                 }
             }
         }
