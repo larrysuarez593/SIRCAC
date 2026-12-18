@@ -37,3 +37,7 @@ local.properties
 # External native build folders
 .externalNativeBuild
 .cxx
+
+# Supabase local temp & env files
+supabase/.temp/
+.env*
