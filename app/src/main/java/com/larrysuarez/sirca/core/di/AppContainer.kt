@@ -15,6 +15,7 @@ import com.larrysuarez.sirca.data.local.sync.RepositorioSincronizacionRoom
 import com.larrysuarez.sirca.data.remote.sync.ClienteSupabaseHttps
 import com.larrysuarez.sirca.data.remote.sync.ProgramadorSincronizacion
 import com.larrysuarez.sirca.data.security.AlmacenTokenDispositivoCifrado
+import com.larrysuarez.sirca.domain.usecase.sync.EmparejarDispositivoUseCase
 import com.larrysuarez.sirca.domain.usecase.sync.EncolarCambioSyncUseCase
 import com.larrysuarez.sirca.domain.usecase.sync.ProcesarAcuseSyncUseCase
 import com.larrysuarez.sirca.domain.usecase.sync.SincronizarPendientesUseCase
@@ -143,4 +144,7 @@ class AppContainer(private val context: Context) {
         )
     }
     val programadorSincronizacion by lazy { ProgramadorSincronizacion(context) }
+    val emparejarDispositivoUseCase by lazy {
+        EmparejarDispositivoUseCase(clienteSincronizacionRemota, almacenTokenDispositivo)
+    }
 }
