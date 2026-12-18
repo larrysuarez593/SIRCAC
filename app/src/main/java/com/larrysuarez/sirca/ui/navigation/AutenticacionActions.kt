@@ -54,7 +54,7 @@ private fun MainActivity.procesarResultadoAutenticacion(
         AutenticarSocioUseCase.TipoResultado.AUTENTICADO -> {
             getSharedPreferences("sirca_ultimo_acceso", android.content.Context.MODE_PRIVATE)
                 .edit {
-                    remove("ultimo_dni")
+                    putString("ultimo_dni", dni)
                         .putString("ultima_caja", resultado.nombreCaja)
                 }
             nombreSocio = resultado.nombreSocio

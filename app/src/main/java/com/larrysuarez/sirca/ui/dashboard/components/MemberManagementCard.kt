@@ -121,7 +121,7 @@ fun TarjetaGestionSocios(
                     var desplegado by remember(socio.id) { mutableStateOf(false) }
                     Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
                         Text(socio.nombre, style = MaterialTheme.typography.titleSmall)
-                        Text("${socio.dni} · ${etiquetaCargo(socio.cargo)} · ${if (socio.esActivo()) "Activo" else "Inactivo"}")
+                        Text("${com.larrysuarez.sirca.core.util.formatearDni(socio.dni)} · ${etiquetaCargo(socio.cargo)} · ${if (socio.esActivo()) "Activo" else "Inactivo"}")
                         if (socio.id != socioIdActual) {
                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 TextButton(onClick = { desplegado = true }, enabled = !procesando) {

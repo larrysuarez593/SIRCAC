@@ -152,7 +152,7 @@ internal fun TarjetaAhorros(
                 Column {
                     socios.filter { it.esActivo() }.forEach { socio ->
                         TextButton(onClick = { socioId = socio.id; elegirSocio = false }) {
-                            Text("${socio.nombre} · ${socio.dni}")
+                            Text("${socio.nombre} · ${com.larrysuarez.sirca.core.util.formatearDni(socio.dni)}")
                         }
                     }
                 }
