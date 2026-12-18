@@ -1,5 +1,6 @@
 package com.larrysuarez.sirca.ui.dashboard.components
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -40,54 +41,80 @@ internal fun TarjetaCustodiaEfectivo(
 ) {
     var monto by remember { mutableStateOf("") }
     var apertura by remember { mutableStateOf("") }
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Efectivo bajo tu custodia", style = MaterialTheme.typography.titleMedium)
-            Text(if (saldo == null) "Saldo no disponible" else "Disponible: L $saldo")
-            Text(if (enTransito == null) "En tránsito: no disponible" else "En tránsito en la caja: L $enTransito")
-            if (!tieneSaldoApertura) {
-                Text("Registra una sola vez el efectivo que ya tienes al iniciar el control.")
-                OutlinedTextField(
-                    value = apertura,
-                    onValueChange = { apertura = it },
-                    modifier = Modifier.fillMaxWidth(),
-                    label = { Text("Saldo físico inicial (L)") },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
-                )
-                Button(onClick = { onRegistrarApertura(apertura); apertura = "" },
-                    enabled = !procesando && apertura.isNotBlank()) {
-                    Text("Registrar saldo inicial")
+    var mostrarFormulario by remember { mutableStateOf(false) }
+
+    BackHandler(enabled = mostrarFormulario) {
+        mostrarFormulario = false
+    }
+
+    if (mostrarFormulario) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            TextButton(onClick = { mostrarFormulario = false }) {
+                Text("← Volver a custodia de efectivo")
+            }
+            Card(modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Registrar movimiento de custodia", style = MaterialTheme.typography.titleMedium)
+                    if (!tieneSaldoApertura) {
+                        Text("Registra una sola vez el efectivo que ya tienes al iniciar el control.")
+                        OutlinedTextField(
+                            value = apertura,
+                            onValueChange = { apertura = it },
+                            modifier = Modifier.fillMaxWidth(),
+                            label = { Text("Saldo físico inicial (L)") },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
+                        )
+                        Button(onClick = { onRegistrarApertura(apertura); apertura = "" },
+                            enabled = !procesando && apertura.isNotBlank()) {
+                            Text("Registrar saldo inicial")
+                        }
+                    }
+                    if (custodios.isNotEmpty()) {
+                        OutlinedTextField(
+                            value = monto,
+                            onValueChange = { monto = it },
+                            modifier = Modifier.fillMaxWidth(),
+                            label = { Text("Monto a entregar (L)") },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
+                        )
+                        custodios.forEach { (id, nombre) ->
+                            Button(onClick = { onEnviar(id, monto); monto = "" },
+                                enabled = !procesando && monto.isNotBlank()) {
+                                Text("Enviar efectivo a $nombre")
+                            }
+                        }
+                    }
+                    if (mensaje != null) Text(mensaje, color = if (error) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary)
                 }
             }
-            if (custodios.isNotEmpty()) {
-                OutlinedTextField(
-                    value = monto,
-                    onValueChange = { monto = it },
-                    modifier = Modifier.fillMaxWidth(),
-                    label = { Text("Monto a entregar (L)") },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
-                )
-                custodios.forEach { (id, nombre) ->
-                    Button(onClick = { onEnviar(id, monto); monto = "" },
-                        enabled = !procesando && monto.isNotBlank()) {
-                        Text("Enviar efectivo a $nombre")
+        }
+    } else {
+        Card(modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Efectivo bajo tu custodia", style = MaterialTheme.typography.titleMedium)
+                Text(if (saldo == null) "Saldo no disponible" else "Disponible: L $saldo")
+                Text(if (enTransito == null) "En tránsito: no disponible" else "En tránsito en la caja: L $enTransito")
+                if (!tieneSaldoApertura || custodios.isNotEmpty()) {
+                    Button(onClick = { mostrarFormulario = true }) {
+                        Text("Registrar movimiento")
                     }
                 }
-            }
-            if (mensaje != null) Text(mensaje, color = if (error) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary)
-            if (transferencias.isEmpty()) {
-                Text("No hay transferencias registradas.")
-            } else {
-                transferencias.forEach { transferencia ->
-                    val soyRemitente = transferencia.remitenteId == socioId
-                    val contraparte = if (soyRemitente) transferencia.destinatarioId else transferencia.remitenteId
-                    Text("L ${transferencia.monto} · ${if (soyRemitente) "Para" else "De"} ${nombres[contraparte] ?: "directivo"}")
-                    when (transferencia.estado) {
-                        TransferenciaEfectivo.Estado.PENDIENTE -> {
-                            Text(if (soyRemitente) "Pendiente de confirmación del receptor" else "Efectivo pendiente de recepción")
-                            if (soyRemitente) {
+                if (mensaje != null && !error) {
+                    Text(mensaje, color = MaterialTheme.colorScheme.primary)
+                }
+                if (transferencias.isEmpty()) {
+                    Text("No hay transferencias registradas.")
+                } else {
+                    transferencias.forEach { transferencia ->
+                        val soyRemitente = transferencia.remitenteId == socioId
+                        val contraparte = if (soyRemitente) transferencia.destinatarioId else transferencia.remitenteId
+                        Text("L ${transferencia.monto} · ${if (soyRemitente) "Para" else "De"} ${nombres[contraparte] ?: "directivo"}")
+                        when (transferencia.estado) {
+                            TransferenciaEfectivo.Estado.PENDIENTE -> {
+                                Text(if (soyRemitente) "Pendiente de confirmación del receptor" else "Efectivo pendiente de recepción")
+                                if (soyRemitente) {
                                 TextButton(onClick = { onCancelar(transferencia.id) }, enabled = !procesando) {
                                     Text("Cancelar si aún no entregaste el efectivo")
                                 }
@@ -103,5 +130,6 @@ internal fun TarjetaCustodiaEfectivo(
                 }
             }
         }
+    }
     }
 }
