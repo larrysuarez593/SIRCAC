@@ -7,6 +7,8 @@ import com.larrysuarez.sirca.data.local.socios.SocioEntity;
 import com.larrysuarez.sirca.core.util.Dinero;
 import com.larrysuarez.sirca.domain.model.Aporte;
 import com.larrysuarez.sirca.domain.repository.RepositorioAportes;
+import com.larrysuarez.sirca.domain.usecase.sync.EncolarCambioSyncUseCase;
+import org.json.JSONObject;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -16,11 +18,17 @@ import java.util.UUID;
 public final class RepositorioAportesRoom implements RepositorioAportes {
     private final AppDatabase db;
     private final AporteDao dao;
+    private final EncolarCambioSyncUseCase encolarSync;
 
     public RepositorioAportesRoom(AppDatabase db) {
+        this(db, null);
+    }
+
+    public RepositorioAportesRoom(AppDatabase db, EncolarCambioSyncUseCase encolarSync) {
         if (db == null) throw new IllegalArgumentException("db no puede ser null");
         this.db = db;
         this.dao = db.aporteDao();
+        this.encolarSync = encolarSync;
     }
 
     @Override public Aporte registrar(Aporte aporte) {
@@ -30,8 +38,36 @@ public final class RepositorioAportesRoom implements RepositorioAportes {
             validarSocio(aporte.getRegistradoPor(), aporte.getNombreCaja());
             dao.insertar(crearAporteEntity(aporte));
             db.movimientoCajaDao().insertar(crearMovimientoCajaEntity(aporte));
+            if (encolarSync != null) {
+                long ahora = System.currentTimeMillis();
+                encolarSync.ejecutar(
+                        "aporte",
+                        aporte.getId(),
+                        ahora,
+                        ahora,
+                        false,
+                        serializarAporte(aporte)
+                );
+            }
         });
         return aporte;
+    }
+
+    private static String serializarAporte(Aporte aporte) {
+        try {
+            return new JSONObject()
+                    .put("id", aporte.getId())
+                    .put("socio_id", aporte.getSocioId())
+                    .put("nombre_caja", aporte.getNombreCaja())
+                    .put("monto", aporte.getMonto().toString())
+                    .put("tipo", aporte.getTipo())
+                    .put("observaciones", aporte.getObservaciones())
+                    .put("registrado_por", aporte.getRegistradoPor())
+                    .put("fecha", aporte.getFechaMillis())
+                    .toString();
+        } catch (Exception e) {
+            throw new IllegalStateException("Error serializando aporte para sync", e);
+        }
     }
 
     private static AporteEntity crearAporteEntity(Aporte aporte) {

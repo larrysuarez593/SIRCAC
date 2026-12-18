@@ -69,7 +69,9 @@ class AppContainer(private val context: Context) {
     val repositorioMovimientosCaja: RepositorioMovimientosCaja by lazy { RepositorioMovimientosCajaRoom(baseDatos) }
     val repositorioCustodiaEfectivo: RepositorioCustodiaEfectivoRoom by lazy { RepositorioCustodiaEfectivoRoom(baseDatos) }
     val repositorioArqueosCaja: RepositorioArqueosCajaRoom by lazy { RepositorioArqueosCajaRoom(baseDatos) }
-    val repositorioAportes: RepositorioAportes by lazy { RepositorioAportesRoom(baseDatos) }
+    val repositorioAportes: RepositorioAportes by lazy {
+        RepositorioAportesRoom(baseDatos, encolarCambioSyncUseCase)
+    }
     val repositorioActividades: RepositorioActividades by lazy { RepositorioActividadesRoom(baseDatos) }
     val repositorioGrupos: RepositorioGrupos by lazy { RepositorioGruposRoom(baseDatos) }
 
