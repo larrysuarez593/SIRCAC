@@ -51,6 +51,19 @@ public class SocioTest {
     }
 
     @Test
+    public void rechazaCaracteresDeControlYLongitudesExcesivas() {
+        assertThrows(IllegalArgumentException.class,
+                () -> new Socio("socio-1", "0801\n1999", "Nombre", "", Cargo.SOCIO_COMUN,
+                        "Caja Central", true, 1L, 1L, false));
+        assertThrows(IllegalArgumentException.class,
+                () -> new Socio("socio-1", "0801199900000", "A".repeat(151), "", Cargo.SOCIO_COMUN,
+                        "Caja Central", true, 1L, 1L, false));
+        assertThrows(IllegalArgumentException.class,
+                () -> new Socio("socio-1", "1".repeat(33), "Ana", "", Cargo.SOCIO_COMUN,
+                        "Caja Central", true, 1L, 1L, false));
+    }
+
+    @Test
     public void soloUnMiembroActivoYNoEliminadoPuedeUsarPermisosDelCargo() {
         Socio presidenteActivo = socioConCargo(Cargo.PRESIDENTE, true, false);
         Socio presidenteInactivo = socioConCargo(Cargo.PRESIDENTE, false, false);

@@ -6,6 +6,8 @@ import android.view.WindowManager
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 
+import com.larrysuarez.sirca.data.security.AlmacenUltimoAccesoCifrado
+
 class MainActivity : MainActivityState() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -14,13 +16,23 @@ class MainActivity : MainActivityState() {
             WindowManager.LayoutParams.FLAG_SECURE,
             WindowManager.LayoutParams.FLAG_SECURE
         )
-        val prefs = getSharedPreferences("sirca_ultimo_acceso", MODE_PRIVATE)
+        val ultimoAcceso = AlmacenUltimoAccesoCifrado(this)
         loginViewModel.inicializarUltimoAcceso(
-            prefs.getString("ultimo_dni", "") ?: "",
-            prefs.getString("ultima_caja", "") ?: ""
+            ultimoAcceso.leerUltimoDni(),
+            ultimoAcceso.leerUltimaCaja()
         )
         enableEdgeToEdge()
         setContent { AppNavigation() }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (nombreSocio != null
+            && aplicacion.gestorSesion.obtenerSesionActiva(SystemClock.elapsedRealtime()).isEmpty
+        ) {
+            cerrarSesion()
+            mensaje = "La sesión se cerró por inactividad. Ingresa de nuevo."
+        }
     }
 
     override fun onUserInteraction() {

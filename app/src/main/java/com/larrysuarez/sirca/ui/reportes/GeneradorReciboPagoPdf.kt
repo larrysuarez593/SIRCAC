@@ -147,7 +147,8 @@ object GeneradorReciboPagoPdf {
         val carpeta = File(context.cacheDir, "recibos").apply {
             if (!exists() && !mkdirs()) throw IllegalStateException("No se pudo crear la carpeta de recibos")
         }
-        val archivo = File(carpeta, "recibo-$numeroRecibo.pdf")
+        val numeroSeguro = numeroRecibo.replace(Regex("[^a-zA-Z0-9_-]"), "_").take(64).ifEmpty { "documento" }
+        val archivo = File(carpeta, "recibo-$numeroSeguro.pdf")
         FileOutputStream(archivo).use { documento.writeTo(it) }
         return archivo
     }

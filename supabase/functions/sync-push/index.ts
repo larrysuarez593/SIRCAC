@@ -1,51 +1,101 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import {
+  autenticarDispositivo,
+  crearClienteAdmin,
+  exigirHttpsYPost,
+  leerJsonAcotado,
+  responderJson,
+  verificarRateLimit,
+} from "../_shared/security.ts";
+import {
+  ENTIDADES_PERMITIDAS,
+  esIdSeguro,
+  esUuidValido,
+  validarYSanitizarDatosEntrada,
+} from "../_shared/validation.ts";
 
-const ENTIDADES_PERMITIDAS = new Set(["socio", "prestamo", "aporte", "movimiento_caja"]);
-
-async function sha256Hex(texto: string): Promise<string> {
-  const bytes = new TextEncoder().encode(texto);
-  const hash = await crypto.subtle.digest("SHA-256", bytes);
-  return Array.from(new Uint8Array(hash))
-    .map((b) => b.toString(16).padStart(2, "0"))
-    .join("");
-}
+const MAX_BODY_BYTES = 256 * 1024;
+const MAX_CAMBIOS_LOTE = 100;
+const LIMITE_POR_MINUTO = 60;
 
 Deno.serve(async (req) => {
-  if (req.method !== "POST") {
-    return new Response(JSON.stringify({ error: "Método no permitido" }), { status: 405 });
+  const errReq = exigirHttpsYPost(req);
+  if (errReq) return errReq;
+
+  const supabase = crearClienteAdmin();
+  if (!supabase) {
+    return responderJson({ error: "Configuración del servidor incompleta" }, 500);
   }
 
-  const auth = req.headers.get("Authorization") ?? "";
-  const token = auth.startsWith("Bearer ") ? auth.slice(7).trim() : "";
-  if (!token) {
-    return new Response(JSON.stringify({ error: "Token requerido" }), { status: 401 });
-  }
+  const auth = await autenticarDispositivo(req, supabase);
+  if (!auth.ok) return auth.response;
+  const dispositivo = auth.dispositivo;
 
-  const supabase = createClient(
-    Deno.env.get("SUPABASE_URL") ?? "",
-    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
+  const errRl = await verificarRateLimit(
+    supabase,
+    `push:dev:${dispositivo.id}`,
+    LIMITE_POR_MINUTO,
+    60,
   );
+  if (errRl) return errRl;
 
-  const tokenHash = await sha256Hex(token);
-  const { data: dispositivo } = await supabase
-    .from("dispositivos")
-    .select("id, caja_id, activo")
-    .eq("token_hash", tokenHash)
-    .maybeSingle();
+  const cuerpo = await leerJsonAcotado(req, MAX_BODY_BYTES);
+  if (!cuerpo.ok) return cuerpo.response;
 
-  if (!dispositivo || !dispositivo.activo) {
-    return new Response(JSON.stringify({ error: "Dispositivo no autorizado" }), { status: 401 });
+  const cambios = cuerpo.data.cambios;
+  if (!Array.isArray(cambios) || cambios.length > MAX_CAMBIOS_LOTE) {
+    return responderJson({ error: "Lote inválido o excede límite de 100" }, 400);
   }
 
-  const { cambios } = await req.json().catch(() => ({ cambios: [] }));
-  if (!Array.isArray(cambios) || cambios.length > 100) {
-    return new Response(JSON.stringify({ error: "Lote inválido o excede límite de 100" }), { status: 400 });
-  }
+  const acuses: Array<{
+    cambioId: string;
+    aceptado: boolean;
+    codigoConflicto: string | null;
+  }> = [];
 
-  const acuses = [];
-  for (const c of cambios) {
-    if (!c?.cambioId || !ENTIDADES_PERMITIDAS.has(c?.entidad) || !c?.entidadId) {
-      acuses.push({ cambioId: c?.cambioId ?? "", aceptado: false, codigoConflicto: "FORMATO_INVALIDO" });
+  for (const item of cambios) {
+    if (!item || typeof item !== "object" || Array.isArray(item)) {
+      acuses.push({ cambioId: "", aceptado: false, codigoConflicto: "FORMATO_INVALIDO" });
+      continue;
+    }
+
+    const c = item as Record<string, unknown>;
+    const cambioId = typeof c.cambioId === "string" ? c.cambioId.trim() : "";
+    const entidad = typeof c.entidad === "string" ? c.entidad.trim() : "";
+    const entidadId = typeof c.entidadId === "string" ? c.entidadId.trim() : "";
+    const versionLocal = c.versionLocal ?? 1;
+    const registradoEn = c.registradoEn ?? 0;
+
+    if (
+      !esUuidValido(cambioId) ||
+      !ENTIDADES_PERMITIDAS.has(entidad) ||
+      !esIdSeguro(entidadId) ||
+      typeof versionLocal !== "number" ||
+      !Number.isSafeInteger(versionLocal) ||
+      versionLocal < 1 ||
+      typeof registradoEn !== "number" ||
+      !Number.isSafeInteger(registradoEn) ||
+      registradoEn < 0 ||
+      (c.eliminado !== undefined && typeof c.eliminado !== "boolean")
+    ) {
+      acuses.push({
+        cambioId: cambioId.slice(0, 64),
+        aceptado: false,
+        codigoConflicto: "FORMATO_INVALIDO",
+      });
+      continue;
+    }
+
+    const validacionDatos = validarYSanitizarDatosEntrada(
+      entidad,
+      c.datos ?? {},
+      dispositivo.caja_id,
+    );
+    if (!validacionDatos.ok) {
+      acuses.push({
+        cambioId,
+        aceptado: false,
+        codigoConflicto: validacionDatos.codigo,
+      });
       continue;
     }
 
@@ -53,26 +103,23 @@ Deno.serve(async (req) => {
       {
         caja_id: dispositivo.caja_id,
         dispositivo_id: dispositivo.id,
-        cambio_id: c.cambioId,
-        entidad: c.entidad,
-        entidad_id: c.entidadId,
-        version_local: c.versionLocal ?? 1,
-        registrado_en: c.registradoEn ?? 0,
-        eliminado: Boolean(c.eliminado),
-        datos: c.datos ?? {},
+        cambio_id: cambioId,
+        entidad,
+        entidad_id: entidadId,
+        version_local: versionLocal,
+        registrado_en: registradoEn,
+        eliminado: c.eliminado === true,
+        datos: validacionDatos.datos,
       },
       { onConflict: "caja_id,dispositivo_id,cambio_id", ignoreDuplicates: true },
     );
 
     acuses.push({
-      cambioId: c.cambioId,
+      cambioId,
       aceptado: !error,
       codigoConflicto: error ? "ERROR_PERSISTENCIA" : null,
     });
   }
 
-  return new Response(JSON.stringify({ acuses }), {
-    status: 200,
-    headers: { "Content-Type": "application/json" },
-  });
+  return responderJson({ acuses }, 200);
 });

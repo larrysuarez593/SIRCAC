@@ -11,8 +11,21 @@ val localProps = Properties().apply {
         file.inputStream().use { load(it) }
     }
 }
-val supabaseUrl = localProps.getProperty("SUPABASE_URL", "")
-val supabasePublishableKey = localProps.getProperty("SUPABASE_PUBLISHABLE_KEY", "")
+val supabaseUrl = localProps.getProperty("SUPABASE_URL", "").trim()
+val supabasePublishableKey = localProps.getProperty("SUPABASE_PUBLISHABLE_KEY", "").trim()
+
+if (supabaseUrl.isNotEmpty() && !supabaseUrl.startsWith("https://")) {
+    throw GradleException("SUPABASE_URL debe usar HTTPS (se recibió una URL no segura).")
+}
+if (supabasePublishableKey.startsWith("sb_secret_")
+    || supabasePublishableKey.contains("service_role", ignoreCase = true)
+    || supabasePublishableKey.startsWith("sbp_")
+) {
+    throw GradleException("PROHIBIDO incluir claves secretas o service_role en el APK. Usa únicamente SUPABASE_PUBLISHABLE_KEY (sb_publishable_...).")
+}
+
+fun escaparBuildConfigString(valor: String): String =
+    valor.replace("\\", "\\\\").replace("\"", "\\\"")
 
 android {
     namespace = "com.larrysuarez.sirca"
@@ -28,8 +41,8 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        buildConfigField("String", "SUPABASE_URL", "\"$supabaseUrl\"")
-        buildConfigField("String", "SUPABASE_PUBLISHABLE_KEY", "\"$supabasePublishableKey\"")
+        buildConfigField("String", "SUPABASE_URL", "\"${escaparBuildConfigString(supabaseUrl)}\"")
+        buildConfigField("String", "SUPABASE_PUBLISHABLE_KEY", "\"${escaparBuildConfigString(supabasePublishableKey)}\"")
 
         javaCompileOptions {
             annotationProcessorOptions {

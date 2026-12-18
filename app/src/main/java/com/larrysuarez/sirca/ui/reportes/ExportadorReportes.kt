@@ -140,7 +140,8 @@ object ExportadorReportes {
             val carpeta = File(context.cacheDir, "reportes").apply {
                 if (!exists() && !mkdirs()) throw IllegalStateException("No se pudo crear la carpeta de reportes")
             }
-            val archivo = File(carpeta, "pagare-${prestamo.id}.pdf")
+            val idSeguro = prestamo.id.replace(Regex("[^a-zA-Z0-9_-]"), "_").take(64).ifEmpty { "documento" }
+            val archivo = File(carpeta, "pagare-$idSeguro.pdf")
             FileOutputStream(archivo).use { documento.writeTo(it) }
             return archivo
         } finally {

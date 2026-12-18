@@ -1,67 +1,84 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import {
+  crearClienteAdmin,
+  exigirHttpsYPost,
+  leerJsonAcotado,
+  obtenerHashIp,
+  responderJson,
+  sha256Hex,
+  verificarAntiBotTurnstile,
+  verificarRateLimit,
+} from "../_shared/security.ts";
+import { esIdSeguro, validarTexto } from "../_shared/validation.ts";
 
-async function sha256Hex(texto: string): Promise<string> {
-  const bytes = new TextEncoder().encode(texto);
-  const hash = await crypto.subtle.digest("SHA-256", bytes);
-  return Array.from(new Uint8Array(hash))
-    .map((b) => b.toString(16).padStart(2, "0"))
-    .join("");
-}
+const MAX_BODY_BYTES = 8 * 1024;
+const LIMITE_IP_15_MIN = 5;
+const LIMITE_INSTALACION_15_MIN = 10;
+const VENTANA_SEGUNDOS = 15 * 60;
 
 Deno.serve(async (req) => {
-  if (req.method !== "POST") {
-    return new Response(JSON.stringify({ error: "Método no permitido" }), { status: 405 });
+  const errReq = exigirHttpsYPost(req);
+  if (errReq) return errReq;
+
+  const cuerpo = await leerJsonAcotado(req, MAX_BODY_BYTES);
+  if (!cuerpo.ok) return cuerpo.response;
+
+  const codigo = validarTexto(cuerpo.data.codigo, 8, 128);
+  const idInstalacion = validarTexto(cuerpo.data.idInstalacion, 8, 128);
+  if (!codigo || !idInstalacion || !esIdSeguro(idInstalacion)) {
+    return responderJson({ error: "codigo e idInstalacion válidos son obligatorios" }, 400);
   }
 
-  const { codigo, idInstalacion } = await req.json().catch(() => ({}));
-  if (!codigo || !idInstalacion) {
-    return new Response(JSON.stringify({ error: "codigo e idInstalacion son obligatorios" }), { status: 400 });
+  const supabase = crearClienteAdmin();
+  if (!supabase) {
+    return responderJson({ error: "Configuración del servidor incompleta" }, 500);
   }
 
-  const supabase = createClient(
-    Deno.env.get("SUPABASE_URL") ?? "",
-    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
+  // Protección antibot opcional (activa si TURNSTILE_SECRET_KEY está definida en Supabase Secrets)
+  const errBot = await verificarAntiBotTurnstile(cuerpo.data.cfTurnstileToken, req);
+  if (errBot) return errBot;
+
+  // Límite de intentos persistente por IP (hasheada) y por instalación
+  const ipHash = await obtenerHashIp(req);
+  const errRlIp = await verificarRateLimit(
+    supabase,
+    `pair:ip:${ipHash}`,
+    LIMITE_IP_15_MIN,
+    VENTANA_SEGUNDOS,
   );
+  if (errRlIp) return errRlIp;
 
-  const codigoHash = await sha256Hex(String(codigo).trim());
-  const { data: registro, error: errCodigo } = await supabase
-    .from("codigos_emparejamiento")
-    .select("id, caja_id, expira_en, usado_en")
-    .eq("codigo_hash", codigoHash)
-    .maybeSingle();
+  const instHash = await sha256Hex(`inst:${idInstalacion}`);
+  const errRlInst = await verificarRateLimit(
+    supabase,
+    `pair:inst:${instHash}`,
+    LIMITE_INSTALACION_15_MIN,
+    VENTANA_SEGUNDOS,
+  );
+  if (errRlInst) return errRlInst;
 
-  if (errCodigo || !registro) {
-    return new Response(JSON.stringify({ error: "Código inválido" }), { status: 401 });
-  }
-  if (registro.usado_en || new Date(registro.expira_en).getTime() < Date.now()) {
-    return new Response(JSON.stringify({ error: "Código usado o vencido" }), { status: 401 });
-  }
-
+  const codigoHash = await sha256Hex(codigo);
   const tokenPlano = crypto.randomUUID() + "-" + crypto.randomUUID();
   const tokenHash = await sha256Hex(tokenPlano);
 
-  const { error: errDisp } = await supabase.from("dispositivos").upsert(
+  // Consumo atómico del código de un solo uso (evita race condition TOCTOU)
+  const { data: resultado, error: errRpc } = await supabase.rpc(
+    "consumir_codigo_emparejamiento",
     {
-      caja_id: registro.caja_id,
-      id_instalacion: String(idInstalacion).trim(),
-      token_hash: tokenHash,
-      activo: true,
-      revocado_en: null,
+      p_codigo_hash: codigoHash,
+      p_id_instalacion: idInstalacion,
+      p_token_hash: tokenHash,
     },
-    { onConflict: "caja_id,id_instalacion" },
   );
 
-  if (errDisp) {
-    return new Response(JSON.stringify({ error: "No se pudo vincular el dispositivo" }), { status: 500 });
+  if (errRpc) {
+    return responderJson({ error: "No se pudo vincular el dispositivo" }, 500);
   }
 
-  await supabase
-    .from("codigos_emparejamiento")
-    .update({ usado_en: new Date().toISOString() })
-    .eq("id", registro.id);
+  const fila = Array.isArray(resultado) ? resultado[0] : null;
+  if (!fila || fila.ok !== true) {
+    // Respuesta uniforme para evitar enumeración de códigos válidos/usados/vencidos
+    return responderJson({ error: "Código inválido o vencido" }, 401);
+  }
 
-  return new Response(JSON.stringify({ token: tokenPlano }), {
-    status: 200,
-    headers: { "Content-Type": "application/json" },
-  });
+  return responderJson({ token: tokenPlano }, 200);
 });

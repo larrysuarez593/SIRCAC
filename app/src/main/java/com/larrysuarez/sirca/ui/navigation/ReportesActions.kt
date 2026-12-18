@@ -38,12 +38,18 @@ internal fun MainActivity.exportarReporteActividades(resumenes: List<ResumenActi
     }
 
 internal fun MainActivity.generarPagarePdf(prestamoId: String) {
+        val cajaActiva = nombreCaja ?: return
+        if (socioIdActivo == null) return
         val activity = this
         lifecycleScope.launch {
             val resultado = withContext(Dispatchers.IO) {
                 val caja = aplicacion.repositorioDatosCaja.obtener().orElse(null)
                 val prest = aplicacion.repositorioPrestamos.obtenerPorId(prestamoId).orElse(null)
-                if (caja != null && prest != null) Pair(caja, prest) else null
+                if (caja != null && prest != null && prest.nombreCaja.equals(cajaActiva, ignoreCase = true)) {
+                    Pair(caja, prest)
+                } else {
+                    null
+                }
             }
             if (resultado == null) return@launch
             val datosCaja = resultado.first

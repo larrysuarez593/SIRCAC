@@ -1,5 +1,6 @@
 package com.larrysuarez.sirca.ui.dashboard.components
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -50,70 +51,93 @@ fun TarjetaGestionSocios(
         else cargosAsignables.firstOrNull() ?: Cargo.SOCIO_COMUN)
     }
     var menuCargo by remember { mutableStateOf(false) }
+    var mostrarFormulario by remember { mutableStateOf(false) }
 
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("Socios y cargos", style = MaterialTheme.typography.titleMedium)
-            OutlinedTextField(dni, { dni = it }, Modifier.fillMaxWidth(), label = { Text("Documento de identidad") }, singleLine = true)
-            OutlinedTextField(nombre, { nombre = it }, Modifier.fillMaxWidth(), label = { Text("Nombre completo") }, singleLine = true)
-            OutlinedTextField(telefono, { telefono = it }, Modifier.fillMaxWidth(), label = { Text("Teléfono (opcional)") }, singleLine = true)
-            Text("Cargo para la nueva cuenta")
-            Button(onClick = { menuCargo = true }, enabled = !procesando) { Text(etiquetaCargo(cargo)) }
-            DropdownMenu(expanded = menuCargo, onDismissRequest = { menuCargo = false }, containerColor = MaterialTheme.colorScheme.surface) {
-                cargosAsignables.forEach { opcion ->
-                    DropdownMenuItem(
-                        text = { Text(etiquetaCargo(opcion)) },
-                        onClick = { cargo = opcion; menuCargo = false }
+    BackHandler(enabled = mostrarFormulario) {
+        mostrarFormulario = false
+    }
+
+    if (mostrarFormulario) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            TextButton(onClick = { mostrarFormulario = false }) {
+                Text("← Volver a gestión de socios")
+            }
+            Card(Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text("Registrar socio", style = MaterialTheme.typography.titleMedium)
+                    OutlinedTextField(dni, { dni = it }, Modifier.fillMaxWidth(), label = { Text("Documento de identidad") }, singleLine = true)
+                    OutlinedTextField(nombre, { nombre = it }, Modifier.fillMaxWidth(), label = { Text("Nombre completo") }, singleLine = true)
+                    OutlinedTextField(telefono, { telefono = it }, Modifier.fillMaxWidth(), label = { Text("Teléfono (opcional)") }, singleLine = true)
+                    Text("Cargo para la nueva cuenta")
+                    Button(onClick = { menuCargo = true }, enabled = !procesando) { Text(etiquetaCargo(cargo)) }
+                    DropdownMenu(expanded = menuCargo, onDismissRequest = { menuCargo = false }, containerColor = MaterialTheme.colorScheme.surface) {
+                        cargosAsignables.forEach { opcion ->
+                            DropdownMenuItem(
+                                text = { Text(etiquetaCargo(opcion)) },
+                                onClick = { cargo = opcion; menuCargo = false }
+                            )
+                        }
+                    }
+                    OutlinedTextField(
+                        value = pin,
+                        onValueChange = {
+                            if (it.length <= 6 && it.all { digito -> digito.isDigit() }) {
+                                pin = it
+                                errorPin = false
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text("PIN inicial (4 a 6 dígitos)") },
+                        singleLine = true,
+                        visualTransformation = PasswordVisualTransformation(),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword)
                     )
+                    OutlinedTextField(
+                        value = confirmarPin,
+                        onValueChange = {
+                            if (it.length <= 6 && it.all { digito -> digito.isDigit() }) {
+                                confirmarPin = it
+                                errorPin = false
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text("Confirmar PIN inicial") },
+                        singleLine = true,
+                        visualTransformation = PasswordVisualTransformation(),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword)
+                    )
+                    if (errorPin) Text("Los PIN no coinciden.", color = MaterialTheme.colorScheme.error)
+                    Button(
+                        onClick = {
+                            if (pin != confirmarPin) {
+                                errorPin = true
+                                return@Button
+                            }
+                            val pinNuevo = pin.toCharArray()
+                            pin = ""
+                            confirmarPin = ""
+                            onRegistrar(dni.trim(), nombre.trim(), telefono.trim(), cargo, pinNuevo)
+                        },
+                        enabled = !procesando && dni.isNotBlank() && nombre.isNotBlank()
+                            && pin.length in 4..6 && confirmarPin.length in 4..6
+                    ) { Text(if (procesando) "Guardando…" else "Registrar socio") }
+                    if (mensaje != null) {
+                        Text(mensaje, color = if (error) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary)
+                    }
                 }
             }
-            OutlinedTextField(
-                value = pin,
-                onValueChange = {
-                    if (it.length <= 6 && it.all { digito -> digito.isDigit() }) {
-                        pin = it
-                        errorPin = false
-                    }
-                },
-                modifier = Modifier.fillMaxWidth(),
-                label = { Text("PIN inicial (4 a 6 dígitos)") },
-                singleLine = true,
-                visualTransformation = PasswordVisualTransformation(),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword)
-            )
-            OutlinedTextField(
-                value = confirmarPin,
-                onValueChange = {
-                    if (it.length <= 6 && it.all { digito -> digito.isDigit() }) {
-                        confirmarPin = it
-                        errorPin = false
-                    }
-                },
-                modifier = Modifier.fillMaxWidth(),
-                label = { Text("Confirmar PIN inicial") },
-                singleLine = true,
-                visualTransformation = PasswordVisualTransformation(),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword)
-            )
-            if (errorPin) Text("Los PIN no coinciden.", color = MaterialTheme.colorScheme.error)
-            Button(
-                onClick = {
-                    if (pin != confirmarPin) {
-                        errorPin = true
-                        return@Button
-                    }
-                    val pinNuevo = pin.toCharArray()
-                    pin = ""
-                    confirmarPin = ""
-                    onRegistrar(dni.trim(), nombre.trim(), telefono.trim(), cargo, pinNuevo)
-                },
-                enabled = !procesando && dni.isNotBlank() && nombre.isNotBlank()
-                    && pin.length in 4..6 && confirmarPin.length in 4..6
-            ) { Text(if (procesando) "Guardando…" else "Registrar socio") }
-            if (mensaje != null) {
-                Text(mensaje, color = if (error) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary)
-            }
-            Text("Miembros de esta caja", style = MaterialTheme.typography.titleSmall)
+        }
+    } else {
+        Card(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("Socios y cargos", style = MaterialTheme.typography.titleMedium)
+                Button(onClick = { mostrarFormulario = true }) {
+                    Text("Registrar socio")
+                }
+                if (mensaje != null && !error) {
+                    Text(mensaje, color = MaterialTheme.colorScheme.primary)
+                }
+                Text("Miembros de esta caja", style = MaterialTheme.typography.titleSmall)
             if (cargando) Text("Cargando socios…")
             else if (socios.isEmpty()) Text("No hay socios registrados.")
             else Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -148,6 +172,7 @@ fun TarjetaGestionSocios(
                 }
             }
         }
+    }
     }
 }
 

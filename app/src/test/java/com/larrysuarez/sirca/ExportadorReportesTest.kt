@@ -67,4 +67,23 @@ class ExportadorReportesTest {
         assertTrue(contenido.contains("\"'+Grupo\""))
         assertTrue(contenido.contains("\"2000.00\""))
     }
+
+    @Test
+    fun neutralizaFormulasConEspacioOSaltoInicialYConservaNegativos() {
+        val actividad = ActividadCaja(
+            "act-2", "Caja Esperanza", " =CMD|' /C calc'!A1", ActividadCaja.Tipo.COMIDA,
+            "", 1767225600000L, "\n=SUM(A1:A2)", ActividadCaja.AsignacionGrupo.MANUAL,
+            ActividadCaja.Estado.ABIERTA, "pres-1", 1767225600000L, "50.00"
+        )
+        val resumen = ResumenActividad(
+            actividad, "100.00", "50.00", "0.00", "50.00", "150.00", "-50.00"
+        )
+        val baseDir = tempFolder.newFolder()
+        val archivo = ExportadorCsv.exportarActividades(baseDir, listOf(resumen))
+
+        val contenido = archivo.readText(Charsets.UTF_8)
+        assertTrue(contenido.contains("\"' =CMD|' /C calc'!A1\""))
+        assertTrue(contenido.contains("\"'\n=SUM(A1:A2)\""))
+        assertTrue(contenido.contains("\"-50.00\""))
+    }
 }

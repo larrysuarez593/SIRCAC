@@ -51,6 +51,8 @@ public final class RespaldoDatosManager {
     private static final int LONGITUD_CLAVE_SQLCIPHER = 32;
     private static final int LONGITUD_CLAVE_HMAC = 32;
     private static final int LONGITUD_MINIMA_CONTRASENA = 12;
+    private static final long TAMANO_MAXIMO_PAQUETE_BYTES = 100L * 1024L * 1024L;
+    private static final long TAMANO_MINIMO_PAQUETE_BYTES = FIRMA.length + 8L + LONGITUD_SALT + LONGITUD_CLAVE_HMAC;
 
     private RespaldoDatosManager() {
     }
@@ -147,8 +149,9 @@ public final class RespaldoDatosManager {
         boolean adjunta = false;
         try {
             String hexClave = bytesAHex(clave);
-            origen.execSQL("ATTACH DATABASE '" + destino.getAbsolutePath() + "' AS " + alias + " KEY '" + hexClave + "'");
-            Arrays.fill(hexClave.toCharArray(), '0');
+            String rutaSegura = destino.getAbsolutePath().replace("'", "''");
+            validarAliasYHexClave(alias, hexClave);
+            origen.execSQL("ATTACH DATABASE '" + rutaSegura + "' AS " + alias + " KEY '" + hexClave + "'");
             adjunta = true;
             try (android.database.Cursor cursor = origen.query("SELECT sqlcipher_export('" + alias + "')")) {
                 if (!cursor.moveToFirst()) throw new IOException("No se pudo preparar la base exportada");
@@ -321,15 +324,26 @@ public final class RespaldoDatosManager {
              OutputStream out = new FileOutputStream(destino)) {
             if (in == null) throw new IOException("No se pudo abrir el archivo de origen");
             byte[] buffer = new byte[32 * 1024];
+            long total = 0L;
             int leidos;
-            while ((leidos = in.read(buffer)) != -1) {
-                out.write(buffer, 0, leidos);
+            try {
+                while ((leidos = in.read(buffer)) != -1) {
+                    total += leidos;
+                    if (total > TAMANO_MAXIMO_PAQUETE_BYTES) {
+                        throw new IOException("El archivo de respaldo excede el tamaño máximo permitido (100 MB)");
+                    }
+                    out.write(buffer, 0, leidos);
+                }
+            } finally {
+                limpiar(buffer);
             }
-            limpiar(buffer);
         }
     }
 
     private static byte[] validarPaquete(File paquete) throws IOException {
+        if (paquete.length() < TAMANO_MINIMO_PAQUETE_BYTES) {
+            throw new IOException("El archivo de respaldo está incompleto o corrupto");
+        }
         try (DataInputStream entrada = new DataInputStream(
                 new BufferedInputStream(new FileInputStream(paquete)))) {
             byte[] firmaLeida = new byte[FIRMA.length];
@@ -452,8 +466,9 @@ public final class RespaldoDatosManager {
         boolean adjunta = false;
         try {
             String hexClave = bytesAHex(clave);
-            origen.execSQL("ATTACH DATABASE '" + destino.getAbsolutePath() + "' AS " + alias + " KEY '" + hexClave + "'");
-            Arrays.fill(hexClave.toCharArray(), '0');
+            String rutaSegura = destino.getAbsolutePath().replace("'", "''");
+            validarAliasYHexClave(alias, hexClave);
+            origen.execSQL("ATTACH DATABASE '" + rutaSegura + "' AS " + alias + " KEY '" + hexClave + "'");
             adjunta = true;
             try (android.database.Cursor cursor = origen.query(
                     "SELECT sqlcipher_export('" + alias + "')"
@@ -549,6 +564,15 @@ public final class RespaldoDatosManager {
             salida[i * 2 + 1] = hex[v & 0x0F];
         }
         return new String(salida);
+    }
+
+    private static void validarAliasYHexClave(String alias, String hexClave) {
+        if (alias == null || !alias.matches("^[a-zA-Z_][a-zA-Z0-9_]{0,63}$")) {
+            throw new IllegalArgumentException("Alias de base de datos inválido");
+        }
+        if (hexClave == null || !hexClave.matches("^[0-9a-f]{64}$")) {
+            throw new IllegalArgumentException("Clave de cifrado inválida");
+        }
     }
 
     private static void limpiar(char[] datos) {

@@ -8,6 +8,7 @@ import android.util.Base64;
 import com.larrysuarez.sirca.domain.security.AlmacenTokenDispositivo;
 import java.nio.charset.StandardCharsets;
 import java.security.KeyStore;
+import java.util.Arrays;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
@@ -43,7 +44,9 @@ public final class AlmacenTokenDispositivoCifrado implements AlmacenTokenDisposi
             return actual;
         }
         String nuevo = UUID.randomUUID().toString();
-        prefs.edit().putString(KEY_ID_INSTALACION, nuevo).apply();
+        if (!prefs.edit().putString(KEY_ID_INSTALACION, nuevo).commit()) {
+            throw new IllegalStateException("No se pudo persistir el ID de instalación");
+        }
         return nuevo;
     }
 
@@ -52,17 +55,36 @@ public final class AlmacenTokenDispositivoCifrado implements AlmacenTokenDisposi
         if (token == null || token.trim().isEmpty()) {
             throw new IllegalArgumentException("token es obligatorio");
         }
+        byte[] plano = token.trim().getBytes(StandardCharsets.UTF_8);
+        byte[] iv = null;
+        byte[] cifrado = null;
+        byte[] combinado = null;
         try {
             Cipher cipher = Cipher.getInstance(TRANSFORMATION);
             cipher.init(Cipher.ENCRYPT_MODE, obtenerOCrearClave());
-            byte[] iv = cipher.getIV();
-            byte[] cifrado = cipher.doFinal(token.trim().getBytes(StandardCharsets.UTF_8));
-            byte[] combinado = new byte[iv.length + cifrado.length];
+            iv = cipher.getIV();
+            if (iv == null || iv.length != IV_BYTES) {
+                throw new IllegalStateException("El proveedor generó una IV AES-GCM inválida");
+            }
+            cifrado = cipher.doFinal(plano);
+            combinado = new byte[iv.length + cifrado.length];
             System.arraycopy(iv, 0, combinado, 0, iv.length);
             System.arraycopy(cifrado, 0, combinado, iv.length, cifrado.length);
-            prefs.edit().putString(KEY_TOKEN_CIFRADO, Base64.encodeToString(combinado, Base64.NO_WRAP)).apply();
+            boolean guardado = prefs.edit()
+                    .putString(KEY_TOKEN_CIFRADO, Base64.encodeToString(combinado, Base64.NO_WRAP))
+                    .commit();
+            if (!guardado) {
+                throw new IllegalStateException("No se pudo guardar el token de dispositivo");
+            }
+        } catch (IllegalStateException e) {
+            throw e;
         } catch (Exception e) {
             throw new IllegalStateException("No se pudo cifrar el token de dispositivo", e);
+        } finally {
+            Arrays.fill(plano, (byte) 0);
+            if (iv != null) Arrays.fill(iv, (byte) 0);
+            if (cifrado != null) Arrays.fill(cifrado, (byte) 0);
+            if (combinado != null) Arrays.fill(combinado, (byte) 0);
         }
     }
 
@@ -72,28 +94,37 @@ public final class AlmacenTokenDispositivoCifrado implements AlmacenTokenDisposi
         if (codificado == null || codificado.isEmpty()) {
             return Optional.empty();
         }
+        byte[] combinado = null;
+        byte[] iv = null;
+        byte[] cifrado = null;
+        byte[] plano = null;
         try {
-            byte[] combinado = Base64.decode(codificado, Base64.NO_WRAP);
+            combinado = Base64.decode(codificado, Base64.NO_WRAP);
             if (combinado.length <= IV_BYTES) {
                 return Optional.empty();
             }
-            byte[] iv = new byte[IV_BYTES];
-            byte[] cifrado = new byte[combinado.length - IV_BYTES];
+            iv = new byte[IV_BYTES];
+            cifrado = new byte[combinado.length - IV_BYTES];
             System.arraycopy(combinado, 0, iv, 0, IV_BYTES);
             System.arraycopy(combinado, IV_BYTES, cifrado, 0, cifrado.length);
 
             Cipher cipher = Cipher.getInstance(TRANSFORMATION);
             cipher.init(Cipher.DECRYPT_MODE, obtenerOCrearClave(), new GCMParameterSpec(GCM_TAG_BITS, iv));
-            byte[] plano = cipher.doFinal(cifrado);
+            plano = cipher.doFinal(cifrado);
             return Optional.of(new String(plano, StandardCharsets.UTF_8));
         } catch (Exception e) {
             return Optional.empty();
+        } finally {
+            if (combinado != null) Arrays.fill(combinado, (byte) 0);
+            if (iv != null) Arrays.fill(iv, (byte) 0);
+            if (cifrado != null) Arrays.fill(cifrado, (byte) 0);
+            if (plano != null) Arrays.fill(plano, (byte) 0);
         }
     }
 
     @Override
     public synchronized void limpiarToken() {
-        prefs.edit().remove(KEY_TOKEN_CIFRADO).apply();
+        prefs.edit().remove(KEY_TOKEN_CIFRADO).commit();
     }
 
     private static SecretKey obtenerOCrearClave() throws Exception {
@@ -109,6 +140,7 @@ public final class AlmacenTokenDispositivoCifrado implements AlmacenTokenDisposi
         )
                 .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
                 .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+                .setRandomizedEncryptionRequired(true)
                 .setKeySize(256)
                 .build());
         return gen.generateKey();

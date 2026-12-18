@@ -9,6 +9,10 @@
         <exclude domain="sharedpref" path="intentos_pin_cifrados.xml" />
         <exclude domain="sharedpref" path="credenciales_pin_cifradas.xml" />
         <exclude domain="sharedpref" path="clave_bd_cifrada.xml" />
+        <exclude domain="sharedpref" path="datos_caja_cifrados.xml" />
+        <exclude domain="sharedpref" path="sirca_sync_dispositivo.xml" />
+        <exclude domain="sharedpref" path="ultimo_acceso_cifrado.xml" />
+        <exclude domain="sharedpref" path="sirca_ultimo_acceso.xml" />
         <exclude domain="database" path="sirca.db" />
         <exclude domain="database" path="sirca.db-wal" />
         <exclude domain="database" path="sirca.db-shm" />
@@ -19,6 +23,10 @@
         <exclude domain="sharedpref" path="intentos_pin_cifrados.xml" />
         <exclude domain="sharedpref" path="credenciales_pin_cifradas.xml" />
         <exclude domain="sharedpref" path="clave_bd_cifrada.xml" />
+        <exclude domain="sharedpref" path="datos_caja_cifrados.xml" />
+        <exclude domain="sharedpref" path="sirca_sync_dispositivo.xml" />
+        <exclude domain="sharedpref" path="ultimo_acceso_cifrado.xml" />
+        <exclude domain="sharedpref" path="sirca_ultimo_acceso.xml" />
         <exclude domain="database" path="sirca.db" />
         <exclude domain="database" path="sirca.db-wal" />
         <exclude domain="database" path="sirca.db-shm" />

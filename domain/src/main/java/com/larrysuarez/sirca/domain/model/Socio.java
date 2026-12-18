@@ -46,12 +46,12 @@ public final class Socio {
             long actualizadoEnMillis,
             boolean eliminado
     ) {
-        this.id = textoObligatorio(id, "id");
-        this.dni = textoObligatorio(dni, "dni");
-        this.nombre = textoObligatorio(nombre, "nombre");
-        this.telefono = telefono == null ? "" : telefono.trim();
+        this.id = textoObligatorio(id, "id", 128);
+        this.dni = textoObligatorio(dni, "dni", 32);
+        this.nombre = textoObligatorio(nombre, "nombre", 150);
+        this.telefono = textoOpcional(telefono, "telefono", 30);
         this.cargo = Objects.requireNonNull(cargo, "cargo no puede ser null");
-        this.nombreCaja = textoObligatorio(nombreCaja, "nombreCaja");
+        this.nombreCaja = textoObligatorio(nombreCaja, "nombreCaja", 120);
         if (creadoEnMillis < 0L || actualizadoEnMillis < 0L) {
             throw new IllegalArgumentException("Las fechas no pueden ser negativas");
         }
@@ -122,11 +122,36 @@ public final class Socio {
         return esActivo() && PoliticaDeAcceso.puede(cargo, permiso);
     }
 
-    /** Normaliza campos de texto obligatorios sin alterar mayúsculas del valor original. */
-    private static String textoObligatorio(String valor, String nombreCampo) {
+    /** Normaliza campos de texto obligatorios y rechaza caracteres de control o exceso de longitud. */
+    private static String textoObligatorio(String valor, String nombreCampo, int maxLongitud) {
         if (valor == null || valor.trim().isEmpty()) {
             throw new IllegalArgumentException(nombreCampo + " no puede estar vacío");
         }
-        return valor.trim();
+        String limpio = valor.trim();
+        validarLongitudYCaracteres(limpio, nombreCampo, maxLongitud);
+        return limpio;
+    }
+
+    private static String textoOpcional(String valor, String nombreCampo, int maxLongitud) {
+        if (valor == null) {
+            return "";
+        }
+        String limpio = valor.trim();
+        if (!limpio.isEmpty()) {
+            validarLongitudYCaracteres(limpio, nombreCampo, maxLongitud);
+        }
+        return limpio;
+    }
+
+    private static void validarLongitudYCaracteres(String valor, String nombreCampo, int maxLongitud) {
+        if (valor.length() > maxLongitud) {
+            throw new IllegalArgumentException(nombreCampo + " excede la longitud máxima permitida");
+        }
+        for (int i = 0; i < valor.length(); i++) {
+            char c = valor.charAt(i);
+            if (c < 0x20 || c == 0x7F) {
+                throw new IllegalArgumentException(nombreCampo + " contiene caracteres no permitidos");
+            }
+        }
     }
 }

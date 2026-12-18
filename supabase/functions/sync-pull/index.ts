@@ -1,42 +1,45 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import {
+  autenticarDispositivo,
+  crearClienteAdmin,
+  exigirHttpsYPost,
+  leerJsonAcotado,
+  responderJson,
+  verificarRateLimit,
+} from "../_shared/security.ts";
+import { sanitizarDatosSalida, validarCursor } from "../_shared/validation.ts";
 
-async function sha256Hex(texto: string): Promise<string> {
-  const bytes = new TextEncoder().encode(texto);
-  const hash = await crypto.subtle.digest("SHA-256", bytes);
-  return Array.from(new Uint8Array(hash))
-    .map((b) => b.toString(16).padStart(2, "0"))
-    .join("");
-}
+const MAX_BODY_BYTES = 4 * 1024;
+const LIMITE_POR_MINUTO = 60;
+const LIMITE_EVENTOS = 100;
 
 Deno.serve(async (req) => {
-  if (req.method !== "POST") {
-    return new Response(JSON.stringify({ error: "Método no permitido" }), { status: 405 });
+  const errReq = exigirHttpsYPost(req);
+  if (errReq) return errReq;
+
+  const supabase = crearClienteAdmin();
+  if (!supabase) {
+    return responderJson({ error: "Configuración del servidor incompleta" }, 500);
   }
 
-  const auth = req.headers.get("Authorization") ?? "";
-  const token = auth.startsWith("Bearer ") ? auth.slice(7).trim() : "";
-  if (!token) {
-    return new Response(JSON.stringify({ error: "Token requerido" }), { status: 401 });
-  }
+  const auth = await autenticarDispositivo(req, supabase);
+  if (!auth.ok) return auth.response;
+  const dispositivo = auth.dispositivo;
 
-  const supabase = createClient(
-    Deno.env.get("SUPABASE_URL") ?? "",
-    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
+  const errRl = await verificarRateLimit(
+    supabase,
+    `pull:dev:${dispositivo.id}`,
+    LIMITE_POR_MINUTO,
+    60,
   );
+  if (errRl) return errRl;
 
-  const tokenHash = await sha256Hex(token);
-  const { data: dispositivo } = await supabase
-    .from("dispositivos")
-    .select("id, caja_id, activo")
-    .eq("token_hash", tokenHash)
-    .maybeSingle();
+  const cuerpo = await leerJsonAcotado(req, MAX_BODY_BYTES);
+  if (!cuerpo.ok) return cuerpo.response;
 
-  if (!dispositivo || !dispositivo.activo) {
-    return new Response(JSON.stringify({ error: "Dispositivo no autorizado" }), { status: 401 });
+  const cursorNum = validarCursor(cuerpo.data.cursor);
+  if (cursorNum === null) {
+    return responderJson({ error: "Cursor inválido" }, 400);
   }
-
-  const { cursor } = await req.json().catch(() => ({ cursor: "0" }));
-  const cursorNum = Number(cursor ?? 0) || 0;
 
   const { data: eventos, error } = await supabase
     .from("eventos_sync")
@@ -44,10 +47,10 @@ Deno.serve(async (req) => {
     .eq("caja_id", dispositivo.caja_id)
     .gt("cursor", cursorNum)
     .order("cursor", { ascending: true })
-    .limit(100);
+    .limit(LIMITE_EVENTOS);
 
   if (error) {
-    return new Response(JSON.stringify({ error: "Error al consultar eventos" }), { status: 500 });
+    return responderJson({ error: "Error al consultar eventos" }, 500);
   }
 
   const lista = (eventos ?? []).map((e) => ({
@@ -57,15 +60,12 @@ Deno.serve(async (req) => {
     versionLocal: e.version_local,
     registradoEn: e.registrado_en,
     eliminado: e.eliminado,
-    datos: e.datos,
+    datos: sanitizarDatosSalida(e.datos),
   }));
 
   const nuevoCursor = eventos && eventos.length > 0
     ? String(eventos[eventos.length - 1].cursor)
     : String(cursorNum);
 
-  return new Response(JSON.stringify({ nuevoCursor, cambios: lista }), {
-    status: 200,
-    headers: { "Content-Type": "application/json" },
-  });
+  return responderJson({ nuevoCursor, cambios: lista }, 200);
 });

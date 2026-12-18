@@ -41,3 +41,15 @@ local.properties
 # Supabase local temp & env files
 supabase/.temp/
 .env*
+
+# Keys, certificates, recovery codes y bases locales
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+*recovery-codes*
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
