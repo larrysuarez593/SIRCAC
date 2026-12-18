@@ -1,10 +1,14 @@
 package com.larrysuarez.sirca.ui.dashboard.activities
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
@@ -59,6 +63,8 @@ fun PantallaActividades(
     var actividadSeleccionadaId by remember { mutableStateOf<String?>(null) }
     var mostrarGrupos by remember { mutableStateOf(false) }
     var mostrarSelectorFecha by remember { mutableStateOf(false) }
+    var mostrarFormulario by remember { mutableStateOf(false) }
+    var mostrarGestionGrupos by remember { mutableStateOf(false) }
     var periodoReporte by remember { mutableStateOf(Calendar.getInstance().get(Calendar.YEAR).toString()) }
     var grupoReporte by remember { mutableStateOf("") }
     val reporte = remember(resumenes, periodoReporte, grupoReporte) {
@@ -66,57 +72,76 @@ fun PantallaActividades(
     }
     val grupoSugerido = obtenerGrupoSugerido(grupos, configuracionRotacion, formulario.fechaMillis)
 
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        ActivityCreationCard(
-            name = formulario.nombre,
-            description = formulario.descripcion,
-            defaultUnitPrice = formulario.precioPredeterminado,
-            group = formulario.grupo,
-            type = formulario.tipo,
-            dateText = DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(formulario.fechaMillis)),
-            groups = grupos,
-            rotationEnabled = configuracionRotacion.activa,
-            suggestedGroup = grupoSugerido,
-            processing = procesando,
-            message = mensaje,
-            hasError = error,
-            automaticAssignment = formulario.asignacionAutomatica,
-            onNameChange = { formulario.nombre = it },
-            onDescriptionChange = { formulario.descripcion = it },
-            onDefaultUnitPriceChange = { formulario.precioPredeterminado = it },
-            onGroupChange = { formulario.grupo = it; formulario.asignacionAutomatica = false },
-            onTypeChange = { formulario.tipo = it },
-            onShowGroups = { mostrarGrupos = true },
-            onSelectDate = { mostrarSelectorFecha = true },
-            onUseSuggestedGroup = {
-                formulario.grupo = grupoSugerido?.nombre.orEmpty()
-                formulario.asignacionAutomatica = true
-            },
-            onCreate = { modo -> formulario.crear(modo, onCrear) }
-        )
-        ActivityGroupManagementSection(
-            groups = grupos, members = socios, rotation = configuracionRotacion, processing = procesando,
-            onCreateGroup = onCrearGrupo, onUpdateGroup = onActualizarGrupo,
-            onMoveGroup = onMoverGrupo, onConfigureRotation = onConfigurarRotacion
-        )
-        DetalleActividadSeleccionada(
-            actividad = actividades.firstOrNull { it.id == actividadSeleccionadaId },
-            resumenes = resumenes, socios = socios, cargos = cargos, pagos = pagos, gastos = gastos,
-            reparto = reparto, cargando = cargandoDetalle, mensaje = mensaje, error = error,
-            onVolver = { actividadSeleccionadaId = null }, onCrearCargo = onCrearCargo,
-            onRegistrarPago = onRegistrarPago, onRegistrarGasto = onRegistrarGasto,
-            onAplicarReparto = onAplicarReparto, onCerrarActividad = onCerrarActividad
-        )
-        ActivityReportSection(
-            year = periodoReporte, group = grupoReporte, report = reporte,
-            onYearChange = { periodoReporte = it.filter(Char::isDigit).take(4) },
-            onGroupChange = { grupoReporte = it }, onExport = onExportarReporte
-        )
-        ActivityHistoryHeading(cargando, reporte.actividades.isNotEmpty())
-        reporte.actividades.forEach { resumen ->
-            ActivityHistoryItem(resumen) {
-                actividadSeleccionadaId = resumen.actividad.id
-                onSeleccionar(resumen.actividad.id)
+    BackHandler(enabled = mostrarFormulario || mostrarGestionGrupos) {
+        mostrarFormulario = false
+        mostrarGestionGrupos = false
+    }
+
+    if (mostrarFormulario) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            TextButton(onClick = { mostrarFormulario = false }) {
+                Text("← Volver a actividades")
+            }
+            ActivityCreationCard(
+                name = formulario.nombre,
+                description = formulario.descripcion,
+                defaultUnitPrice = formulario.precioPredeterminado,
+                group = formulario.grupo,
+                type = formulario.tipo,
+                dateText = DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(formulario.fechaMillis)),
+                groups = grupos,
+                rotationEnabled = configuracionRotacion.activa,
+                suggestedGroup = grupoSugerido,
+                processing = procesando,
+                message = mensaje,
+                hasError = error,
+                automaticAssignment = formulario.asignacionAutomatica,
+                onNameChange = { formulario.nombre = it },
+                onDescriptionChange = { formulario.descripcion = it },
+                onDefaultUnitPriceChange = { formulario.precioPredeterminado = it },
+                onGroupChange = { formulario.grupo = it; formulario.asignacionAutomatica = false },
+                onTypeChange = { formulario.tipo = it },
+                onShowGroups = { mostrarGrupos = true },
+                onSelectDate = { mostrarSelectorFecha = true },
+                onUseSuggestedGroup = {
+                    formulario.grupo = grupoSugerido?.nombre.orEmpty()
+                    formulario.asignacionAutomatica = true
+                },
+                onCreate = { modo -> formulario.crear(modo, onCrear) }
+            )
+        }
+    } else {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Button(onClick = { mostrarFormulario = true }) {
+                Text("Registrar actividad")
+            }
+            if (mensaje != null && !error) {
+                Text(mensaje, color = MaterialTheme.colorScheme.primary)
+            }
+            ActivityGroupManagementSection(
+                groups = grupos, members = socios, rotation = configuracionRotacion, processing = procesando,
+                onCreateGroup = onCrearGrupo, onUpdateGroup = onActualizarGrupo,
+                onMoveGroup = onMoverGrupo, onConfigureRotation = onConfigurarRotacion
+            )
+            DetalleActividadSeleccionada(
+                actividad = actividades.firstOrNull { it.id == actividadSeleccionadaId },
+                resumenes = resumenes, socios = socios, cargos = cargos, pagos = pagos, gastos = gastos,
+                reparto = reparto, cargando = cargandoDetalle, mensaje = mensaje, error = error,
+                onVolver = { actividadSeleccionadaId = null }, onCrearCargo = onCrearCargo,
+                onRegistrarPago = onRegistrarPago, onRegistrarGasto = onRegistrarGasto,
+                onAplicarReparto = onAplicarReparto, onCerrarActividad = onCerrarActividad
+            )
+            ActivityReportSection(
+                year = periodoReporte, group = grupoReporte, report = reporte,
+                onYearChange = { periodoReporte = it.filter(Char::isDigit).take(4) },
+                onGroupChange = { grupoReporte = it }, onExport = onExportarReporte
+            )
+            ActivityHistoryHeading(cargando, reporte.actividades.isNotEmpty())
+            reporte.actividades.forEach { resumen ->
+                ActivityHistoryItem(resumen) {
+                    actividadSeleccionadaId = resumen.actividad.id
+                    onSeleccionar(resumen.actividad.id)
+                }
             }
         }
     }
