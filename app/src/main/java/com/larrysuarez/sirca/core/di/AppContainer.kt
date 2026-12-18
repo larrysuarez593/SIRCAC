@@ -1,6 +1,7 @@
 package com.larrysuarez.sirca.core.di
 
 import android.content.Context
+import com.larrysuarez.sirca.BuildConfig
 import com.larrysuarez.sirca.data.local.AppDatabase
 import com.larrysuarez.sirca.data.local.actividades.RepositorioActividadesRoom
 import com.larrysuarez.sirca.data.local.aportes.RepositorioAportesRoom
@@ -15,6 +16,7 @@ import com.larrysuarez.sirca.data.remote.sync.ClienteSupabaseHttps
 import com.larrysuarez.sirca.data.security.AlmacenTokenDispositivoCifrado
 import com.larrysuarez.sirca.domain.usecase.sync.EncolarCambioSyncUseCase
 import com.larrysuarez.sirca.domain.usecase.sync.ProcesarAcuseSyncUseCase
+import com.larrysuarez.sirca.domain.usecase.sync.SincronizarPendientesUseCase
 import com.larrysuarez.sirca.data.security.AlmacenIntentosPinCifrado
 import com.larrysuarez.sirca.data.security.DatosCajaManager
 import com.larrysuarez.sirca.data.security.RepositorioCredencialesPinCifrado
@@ -128,5 +130,15 @@ class AppContainer(private val context: Context) {
     val encolarCambioSyncUseCase by lazy { EncolarCambioSyncUseCase(repositorioSincronizacion) }
     val procesarAcuseSyncUseCase by lazy { ProcesarAcuseSyncUseCase(repositorioSincronizacion) }
     val almacenTokenDispositivo by lazy { AlmacenTokenDispositivoCifrado(context) }
-    val clienteSincronizacionRemota by lazy { ClienteSupabaseHttps("", "") }
+    val clienteSincronizacionRemota by lazy {
+        ClienteSupabaseHttps(BuildConfig.SUPABASE_URL, BuildConfig.SUPABASE_PUBLISHABLE_KEY)
+    }
+    val sincronizarPendientesUseCase by lazy {
+        SincronizarPendientesUseCase(
+            repositorioSincronizacion,
+            almacenTokenDispositivo,
+            clienteSincronizacionRemota,
+            procesarAcuseSyncUseCase
+        )
+    }
 }
