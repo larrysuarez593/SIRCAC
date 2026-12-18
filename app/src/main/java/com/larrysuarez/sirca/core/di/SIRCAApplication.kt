@@ -17,6 +17,7 @@ class SIRCAApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        container.programadorSincronizacion.programarPeriodica()
         val manejadorAnterior = Thread.getDefaultUncaughtExceptionHandler() ?: return
         Thread.setDefaultUncaughtExceptionHandler { hilo, error ->
             try {

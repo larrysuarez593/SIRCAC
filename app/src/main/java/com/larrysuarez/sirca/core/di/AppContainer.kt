@@ -13,6 +13,7 @@ import com.larrysuarez.sirca.data.local.prestamos.RepositorioPrestamosRoom
 import com.larrysuarez.sirca.data.local.socios.RepositorioSociosRoom
 import com.larrysuarez.sirca.data.local.sync.RepositorioSincronizacionRoom
 import com.larrysuarez.sirca.data.remote.sync.ClienteSupabaseHttps
+import com.larrysuarez.sirca.data.remote.sync.ProgramadorSincronizacion
 import com.larrysuarez.sirca.data.security.AlmacenTokenDispositivoCifrado
 import com.larrysuarez.sirca.domain.usecase.sync.EncolarCambioSyncUseCase
 import com.larrysuarez.sirca.domain.usecase.sync.ProcesarAcuseSyncUseCase
@@ -141,4 +142,5 @@ class AppContainer(private val context: Context) {
             procesarAcuseSyncUseCase
         )
     }
+    val programadorSincronizacion by lazy { ProgramadorSincronizacion(context) }
 }
