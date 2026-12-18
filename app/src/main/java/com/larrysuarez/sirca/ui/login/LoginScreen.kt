@@ -61,8 +61,12 @@ fun LoginScreen(
         Spacer(Modifier.height(8.dp))
         Text("Ingresa a tu Caja Rural", style = MaterialTheme.typography.titleMedium)
         Spacer(Modifier.height(28.dp))
-        OutlinedTextField(state.dni, viewModel::cambiarDni, label = { Text("Documento de identidad") },
-            singleLine = true, enabled = !ocupado, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(state.dni, { valor -> viewModel.cambiarDni(valor.filter(Char::isDigit).take(13)) },
+            label = { Text("Documento de identidad") },
+            singleLine = true, enabled = !ocupado,
+            visualTransformation = com.larrysuarez.sirca.core.util.DniVisualTransformation(),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(12.dp))
         OutlinedTextField(state.caja, viewModel::cambiarCaja, label = { Text("Nombre de la caja") },
             singleLine = true, enabled = !ocupado, modifier = Modifier.fillMaxWidth())
