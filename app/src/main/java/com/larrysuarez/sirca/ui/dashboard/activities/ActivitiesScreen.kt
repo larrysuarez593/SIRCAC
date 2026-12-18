@@ -110,19 +110,30 @@ fun PantallaActividades(
                 onCreate = { modo -> formulario.crear(modo, onCrear) }
             )
         }
-    } else {
+    } else if (mostrarGestionGrupos) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Button(onClick = { mostrarFormulario = true }) {
-                Text("Registrar actividad")
-            }
-            if (mensaje != null && !error) {
-                Text(mensaje, color = MaterialTheme.colorScheme.primary)
+            TextButton(onClick = { mostrarGestionGrupos = false }) {
+                Text("← Volver a actividades")
             }
             ActivityGroupManagementSection(
                 groups = grupos, members = socios, rotation = configuracionRotacion, processing = procesando,
                 onCreateGroup = onCrearGrupo, onUpdateGroup = onActualizarGrupo,
                 onMoveGroup = onMoverGrupo, onConfigureRotation = onConfigurarRotacion
             )
+        }
+    } else {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = { mostrarFormulario = true }) {
+                    Text("Registrar actividad")
+                }
+                Button(onClick = { mostrarGestionGrupos = true }) {
+                    Text("Crear grupo")
+                }
+            }
+            if (mensaje != null && !error) {
+                Text(mensaje, color = MaterialTheme.colorScheme.primary)
+            }
             DetalleActividadSeleccionada(
                 actividad = actividades.firstOrNull { it.id == actividadSeleccionadaId },
                 resumenes = resumenes, socios = socios, cargos = cargos, pagos = pagos, gastos = gastos,
