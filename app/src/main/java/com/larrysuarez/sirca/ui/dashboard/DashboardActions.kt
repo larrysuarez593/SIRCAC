@@ -39,5 +39,6 @@ data class DashboardActions(
     val onConfigurarRotacion: (Long, Boolean) -> Unit,
     val onExportarRespaldo: (Uri, CharArray) -> Unit,
     val onExportarLogs: () -> Unit,
+    val onSincronizarAhora: () -> Unit = {},
     val onCerrarSesion: () -> Unit
 )

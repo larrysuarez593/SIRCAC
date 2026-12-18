@@ -112,5 +112,7 @@ data class DashboardUiState(
     val procesandoRespaldo: Boolean,
     val mensajeRespaldo: String?,
     val errorRespaldo: Boolean,
+    val sincronizando: Boolean = false,
+    val mensajeSincronizacion: String? = null,
     val error: String?
 )

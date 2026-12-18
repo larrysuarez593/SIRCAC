@@ -15,6 +15,7 @@ import com.larrysuarez.sirca.ui.dashboard.components.MovimientoFila
 import com.larrysuarez.sirca.ui.dashboard.components.TarjetaAhorros
 import com.larrysuarez.sirca.ui.dashboard.components.TarjetaRespaldoDatos
 import com.larrysuarez.sirca.ui.dashboard.components.TarjetaLogsDiagnostico
+import com.larrysuarez.sirca.ui.dashboard.components.TarjetaSincronizacion
 
 internal fun LazyListScope.dashboardSupportItems(
     state: DashboardUiState,
@@ -31,6 +32,13 @@ internal fun LazyListScope.dashboardSupportItems(
             }
             item {
                 TarjetaLogsDiagnostico(onExportar = actions.onExportarLogs)
+            }
+            item {
+                TarjetaSincronizacion(
+                    sincronizando = state.sincronizando,
+                    mensaje = state.mensajeSincronizacion,
+                    onSincronizarAhora = actions.onSincronizarAhora
+                )
             }
         }
 

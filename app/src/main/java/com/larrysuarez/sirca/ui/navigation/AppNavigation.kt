@@ -124,6 +124,7 @@ private fun MainActivity.buildDashboardActions(): DashboardActions = DashboardAc
     onConfigurarRotacion = this::configurarRotacion,
     onExportarRespaldo = this::exportarRespaldo,
     onExportarLogs = this::exportarLogsDiagnostico,
+    onSincronizarAhora = { aplicacion.programadorSincronizacion.sincronizarAhora() },
     onCerrarSesion = this::cerrarSesion
 )
 
