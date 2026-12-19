@@ -136,6 +136,7 @@ abstract class MainActivityState : ComponentActivity() {
     internal var ultimoReciboGenerado by mutableStateOf<ReciboPago?>(null)
     internal var ultimoPdfReciboGenerado by mutableStateOf<File?>(null)
     internal var socioIdActivo: String? = null
+    internal var dniActivo: String? = null
     internal var errorCaja by mutableStateOf<String?>(null)
     internal var errorLiquidez by mutableStateOf(false)
     internal var vigilanciaSesion: Job? = null

@@ -82,6 +82,7 @@ private fun MainActivity.procesarResultadoAutenticacion(
                 .obtenerSesionActiva(SystemClock.elapsedRealtime())
                 .orElseThrow { IllegalStateException("La sesión no está disponible") }
                 .socioId
+            dniActivo = dni
             socioIdActivo = socioId
             observarCajaActiva(resultado.nombreCaja, socioId)
             vigilarVencimientoSesion()

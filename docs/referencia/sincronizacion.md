@@ -30,3 +30,14 @@ Consulta [configuración del entorno](../desarrollo/configuracion.md). Usa únic
 El cliente envía hasta 50 cambios por lote. La función admite hasta 100 y valida campos por entidad. La unicidad de caja, dispositivo y cambio evita insertar duplicados al repetir un envío. Consulta `supabase/functions/_shared/validation.ts` para los campos permitidos y las restricciones vigentes.
 
 `sync-pair` recibe `codigo` e `idInstalacion` y devuelve un token. `sync-pull` acepta un cursor y devuelve cambios y un cursor nuevo. Prueba estos endpoints en un proyecto aislado antes de habilitar una instalación real.
+
+
+## Autorización prevista para descargas por socio
+
+Cada solicitud de descarga debe identificar al usuario mediante un JWT de Supabase Auth válido. El servidor consulta la membresía activa y los permisos vigentes de su cargo. La caja solicitada y el DNI enviados por el cliente sirven como filtros adicionales y requieren validación contra esa identidad.
+
+Las políticas RLS deben limitar cada fila al alcance autorizado. Si una Edge Function consulta con `service_role`, debe comprobar explícitamente la identidad, la caja y los permisos antes de leer o devolver datos, ya que ese rol puede eludir RLS. También deben limitarse los eventos de sincronización y los datos de una descarga inicial.
+
+El token de dispositivo identifica la instalación y permite revocarla. La descarga individual requiere además la autorización del socio. Sin conexión, los cambios de permisos se conocen al reconectar. Al sincronizar se deben retirar los datos locales cuyo acceso se haya revocado.
+
+La implementación actual de `sync-pull` utiliza el token del dispositivo y filtra por caja. Las restricciones por socio y cargo descritas aquí siguen pendientes de implementación y validación.
