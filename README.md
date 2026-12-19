@@ -1,6 +1,6 @@
 # SIRCAC
 
-Sistema de Información y Registro para Cajas Rurales. Aplicación Android para administrar socios, ahorros, créditos, efectivo y actividades de recaudación con operación local sin conexión.
+Sistema de Información y Registros para Cajas de Ahorro y Crédito (SIRCAC). Aplicación Android para administrar socios, ahorros, créditos, efectivo y actividades de recaudación con operación local sin conexión.
 
 ## Empezar
 

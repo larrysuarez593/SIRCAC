@@ -14,7 +14,7 @@ fun PantallaAccesoSupabase(cargando: Boolean, mensaje: String?, ingresar: (Strin
     var correo by remember { mutableStateOf("") }
     var contrasena by remember { mutableStateOf("") }
     Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center) {
-        Text("Acceso a SIRCA", style = MaterialTheme.typography.headlineMedium)
+        Text("Acceso a SIRCAC", style = MaterialTheme.typography.headlineMedium)
         Spacer(Modifier.height(16.dp))
         OutlinedTextField(correo, { correo = it }, label = { Text("Correo de Supabase") },
             singleLine = true, enabled = !cargando, modifier = Modifier.fillMaxWidth(),

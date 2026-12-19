@@ -22,5 +22,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "SIRCA"
+rootProject.name = "SIRCAC"
 include(":app", ":domain")

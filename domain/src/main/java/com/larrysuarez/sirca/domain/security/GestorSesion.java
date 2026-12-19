@@ -5,7 +5,7 @@ import java.util.Optional;
 /** Mantiene una sesión en memoria y la cierra al vencer el periodo de inactividad. */
 public final class GestorSesion {
 
-    /** Tiempo máximo sin actividad permitido por la especificación de SIRCA. */
+    /** Tiempo máximo sin actividad permitido por la especificación de SIRCAC. */
     public static final long INACTIVIDAD_MAXIMA_MILLIS = 300_000L;
 
     private SesionAutenticada sesionActiva;

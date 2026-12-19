@@ -3,7 +3,7 @@
 ## Registrar una caja
 
 1. Instala y abre SIRCAC en el dispositivo de la persona administradora.
-2. En la pantalla de acceso, mantén presionado el título **SIRCA** durante cinco segundos.
+2. En la pantalla de acceso, mantén presionado el título **SIRCAC** durante cinco segundos.
 3. Completa el registro de la caja y de su administrador fundador.
 4. Define el PIN de 4 a 6 dígitos solicitado.
 

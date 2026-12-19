@@ -126,7 +126,7 @@ internal fun TarjetaRespaldoDatos(
                             else -> {
                                 contrasenaPendiente = contrasena.toCharArray()
                                 mostrarDialogo = false
-                                selectorDestino.launch("SIRCA-respaldo.sirca")
+                                selectorDestino.launch("SIRCAC-respaldo.sirca")
                                 contrasena = ""
                                 confirmacion = ""
                             }

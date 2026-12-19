@@ -58,7 +58,7 @@ fun LoginScreen(
     var verPin by remember { mutableStateOf(false) }
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
         verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-        Text("SIRCA", modifier = Modifier.pointerInput(onMostrarRegistro) {
+        Text("SIRCAC", modifier = Modifier.pointerInput(onMostrarRegistro) {
             awaitEachGesture {
                 val down = awaitFirstDown(requireUnconsumed = false)
                 withTimeoutOrNull(5_000L) { waitForUpOrCancellation() }

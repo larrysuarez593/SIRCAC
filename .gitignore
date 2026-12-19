@@ -29,7 +29,7 @@ local.properties
 .idea/workspace.xml
 .idea/navEditor.xml
 .idea/assetWizardSettings.xml
-.kotlin
+.kotlin/
 
 # Captures
 /captures

@@ -1,6 +1,6 @@
 # Documentación de SIRCAC
 
-SIRCAC administra las operaciones de cajas rurales de ahorro y crédito desde Android. Elige una ruta según lo que necesites hacer.
+El Sistema de Información y Registros para Cajas de Ahorro y Crédito (SIRCAC) administra las operaciones de cajas rurales de ahorro y crédito desde Android. Elige una ruta según lo que necesites hacer.
 
 ## Para usuarios
 
