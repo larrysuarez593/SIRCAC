@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -30,6 +29,7 @@ import com.larrysuarez.sirca.domain.model.PagoActividad
 import com.larrysuarez.sirca.domain.model.RepartoActividad
 import com.larrysuarez.sirca.domain.model.ResumenActividad
 import com.larrysuarez.sirca.domain.model.Socio
+import com.larrysuarez.sirca.ui.components.Tarjeta
 
 @Composable
 internal fun DetalleActividadCaja(
@@ -56,7 +56,7 @@ internal fun DetalleActividadCaja(
     val abierta = actividad.estado == ActividadCaja.Estado.ABIERTA
     val sinReparto = reparto == null
 
-    Card(Modifier.fillMaxWidth()) {
+    Tarjeta(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(actividad.nombre, style = MaterialTheme.typography.titleMedium)

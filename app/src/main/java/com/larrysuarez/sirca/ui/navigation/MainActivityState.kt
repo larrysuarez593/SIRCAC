@@ -7,6 +7,8 @@ import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.larrysuarez.sirca.core.di.AppContainer
+import com.larrysuarez.sirca.core.di.SIRCAApplication
 import com.larrysuarez.sirca.domain.model.ActividadCaja
 import com.larrysuarez.sirca.domain.model.Aporte
 import com.larrysuarez.sirca.domain.model.ArqueoCaja
@@ -22,8 +24,6 @@ import com.larrysuarez.sirca.domain.model.ResumenActividad
 import com.larrysuarez.sirca.domain.model.Socio
 import com.larrysuarez.sirca.domain.model.TransferenciaEfectivo
 import com.larrysuarez.sirca.domain.security.Cargo
-import com.larrysuarez.sirca.core.di.AppContainer
-import com.larrysuarez.sirca.core.di.SIRCAApplication
 import com.larrysuarez.sirca.ui.login.LoginViewModel
 import com.larrysuarez.sirca.ui.reportes.ReciboPago
 import kotlinx.coroutines.Job

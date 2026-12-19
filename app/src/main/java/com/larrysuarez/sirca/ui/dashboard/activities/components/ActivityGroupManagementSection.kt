@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -21,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import com.larrysuarez.sirca.domain.model.ConfiguracionRotacion
 import com.larrysuarez.sirca.domain.model.GrupoTurno
 import com.larrysuarez.sirca.domain.model.Socio
+import com.larrysuarez.sirca.ui.components.Tarjeta
 
 @Composable
 internal fun ActivityGroupManagementSection(
@@ -42,9 +42,9 @@ internal fun ActivityGroupManagementSection(
     }
     val memberNames = remember(members) { members.associate { it.id to it.nombre } }
 
-    Card(Modifier.fillMaxWidth()) {
+    Tarjeta(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Grupos y turnos", style = MaterialTheme.typography.titleMedium)
+            Text("Grupos y turnos", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
             NewGroupFields(
                 name = newGroupName,
                 selectedCount = selectedMemberIds.size,

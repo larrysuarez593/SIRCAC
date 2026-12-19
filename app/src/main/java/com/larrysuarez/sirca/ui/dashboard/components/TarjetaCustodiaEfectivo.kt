@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -21,6 +20,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.larrysuarez.sirca.domain.model.TransferenciaEfectivo
+import com.larrysuarez.sirca.ui.components.EtiquetaEstado
+import com.larrysuarez.sirca.ui.components.FilaDato
+import com.larrysuarez.sirca.ui.components.Tarjeta
+import com.larrysuarez.sirca.ui.components.TonoEstado
+import com.larrysuarez.sirca.ui.components.formatoLempiras
 
 @Composable
 internal fun TarjetaCustodiaEfectivo(
@@ -52,9 +56,9 @@ internal fun TarjetaCustodiaEfectivo(
             TextButton(onClick = { mostrarFormulario = false }) {
                 Text("← Volver a custodia de efectivo")
             }
-            Card(modifier = Modifier.fillMaxWidth()) {
+            Tarjeta(modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Registrar movimiento de custodia", style = MaterialTheme.typography.titleMedium)
+                    Text("Registrar movimiento de custodia", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
                     if (!tieneSaldoApertura) {
                         Text("Registra una sola vez el efectivo que ya tienes al iniciar el control.")
                         OutlinedTextField(
@@ -91,11 +95,14 @@ internal fun TarjetaCustodiaEfectivo(
             }
         }
     } else {
-        Card(modifier = Modifier.fillMaxWidth()) {
+        Tarjeta(modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Efectivo bajo tu custodia", style = MaterialTheme.typography.titleMedium)
-                Text(if (saldo == null) "Saldo no disponible" else "Disponible: L $saldo")
-                Text(if (enTransito == null) "En tránsito: no disponible" else "En tránsito en la caja: L $enTransito")
+                Text("Efectivo bajo tu custodia", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+                FilaDato("Disponible", if (saldo == null) "No disponible" else formatoLempiras(saldo))
+                FilaDato(
+                    "En tránsito en la caja",
+                    if (enTransito == null) "No disponible" else formatoLempiras(enTransito)
+                )
                 if (!tieneSaldoApertura || custodios.isNotEmpty()) {
                     Button(onClick = { mostrarFormulario = true }) {
                         Text("Registrar movimiento")
@@ -124,8 +131,8 @@ internal fun TarjetaCustodiaEfectivo(
                                 }
                             }
                         }
-                        TransferenciaEfectivo.Estado.RECIBIDA -> Text("Recibida")
-                        TransferenciaEfectivo.Estado.CANCELADA -> Text("Cancelada")
+                            TransferenciaEfectivo.Estado.RECIBIDA -> EtiquetaEstado("Recibida", TonoEstado.EXITO)
+                            TransferenciaEfectivo.Estado.CANCELADA -> EtiquetaEstado("Cancelada", TonoEstado.NEUTRO)
                     }
                 }
             }

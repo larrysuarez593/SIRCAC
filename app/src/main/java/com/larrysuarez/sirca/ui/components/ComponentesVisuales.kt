@@ -59,7 +59,7 @@ fun TarjetaHeroMonto(
             }
             when {
                 cargando -> CircularProgressIndicator(Modifier.size(28.dp), strokeWidth = 3.dp)
-                noDisponible -> Text("No disponible", style = MaterialTheme.typography.titleMedium)
+                noDisponible -> Text("No disponible", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
                 oculto -> Text("L ••••••", style = MaterialTheme.typography.headlineMedium)
                 else -> Text(formatoLempiras(monto), style = MaterialTheme.typography.headlineMedium)
             }

@@ -2,8 +2,8 @@ package com.larrysuarez.sirca.ui.navigation
 
 import android.os.SystemClock
 import androidx.lifecycle.lifecycleScope
-import com.larrysuarez.sirca.domain.model.ArqueoCaja
 import com.larrysuarez.sirca.core.util.Dinero
+import com.larrysuarez.sirca.domain.model.ArqueoCaja
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext

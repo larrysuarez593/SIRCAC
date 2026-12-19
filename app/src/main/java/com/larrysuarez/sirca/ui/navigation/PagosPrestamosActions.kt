@@ -2,11 +2,11 @@ package com.larrysuarez.sirca.ui.navigation
 
 import android.os.SystemClock
 import androidx.lifecycle.lifecycleScope
+import com.larrysuarez.sirca.core.util.Dinero
+import com.larrysuarez.sirca.domain.finanzas.ResultadoPago
+import com.larrysuarez.sirca.domain.model.DatosCaja
 import com.larrysuarez.sirca.ui.reportes.GeneradorReciboPagoPdf
 import com.larrysuarez.sirca.ui.reportes.ReciboPago
-import com.larrysuarez.sirca.domain.model.DatosCaja
-import com.larrysuarez.sirca.domain.finanzas.ResultadoPago
-import com.larrysuarez.sirca.core.util.Dinero
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext

@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -22,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.larrysuarez.sirca.domain.model.Prestamo
 import com.larrysuarez.sirca.ui.components.SelectorFechaDialog
+import com.larrysuarez.sirca.ui.components.Tarjeta
 import java.text.DateFormat
 import java.util.Date
 
@@ -42,7 +42,7 @@ internal fun TarjetaPrestamoEnPapeleo(
     val fechaVisible = DateFormat.getDateInstance(DateFormat.MEDIUM)
         .format(Date(primerVencimiento))
 
-    Card(modifier = Modifier.fillMaxWidth()) {
+    Tarjeta(modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)

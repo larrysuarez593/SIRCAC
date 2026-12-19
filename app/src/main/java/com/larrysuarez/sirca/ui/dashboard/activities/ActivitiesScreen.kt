@@ -4,8 +4,8 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -228,7 +228,7 @@ private fun DetalleActividadSeleccionada(
 @Composable
 private fun ActivityHistoryHeading(cargando: Boolean, hasActivities: Boolean) {
     Column {
-        Text("Actividades registradas", style = MaterialTheme.typography.titleMedium)
+        Text("Actividades registradas", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
         when {
             cargando -> CircularProgressIndicator()
             !hasActivities -> Text("No hay actividades para esos filtros.")

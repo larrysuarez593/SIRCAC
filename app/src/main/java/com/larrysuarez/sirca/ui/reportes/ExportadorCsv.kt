@@ -45,7 +45,7 @@ object ExportadorCsv {
         val filas = movimientos.map { movimiento ->
             listOf(movimiento.id, fecha.format(Date(movimiento.fechaMillis)), movimiento.tipo,
                 nombresSocios[movimiento.socioId] ?: movimiento.socioId,
-                movimiento.monto.toString(), movimiento.prestamoId, movimiento.registradoPor)
+                movimiento.monto.toString(), movimiento.prestamoId.orEmpty(), movimiento.registradoPor)
         }
         return escribir(carpetaBase, "libro_diario.csv",
             listOf("ID Movimiento", "Fecha", "Tipo", "Socio", "Monto (L)", "Préstamo", "Registrado Por"),
@@ -53,7 +53,7 @@ object ExportadorCsv {
     }
 
     private fun escribir(carpetaBase: File, nombre: String, encabezados: List<String>,
-                         filas: List<List<String>>): File {
+                         filas: List<List<String?>>): File {
         val carpeta = File(carpetaBase, "exportaciones")
         if (!carpeta.exists() && !carpeta.mkdirs()) {
             throw IllegalStateException("No se pudo crear la carpeta de exportaciones")

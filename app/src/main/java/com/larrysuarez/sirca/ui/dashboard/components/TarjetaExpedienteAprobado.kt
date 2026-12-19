@@ -4,9 +4,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -19,6 +18,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.larrysuarez.sirca.domain.model.Prestamo
+import com.larrysuarez.sirca.ui.components.Tarjeta
 
 @Composable
 internal fun TarjetaExpedienteAprobado(
@@ -29,7 +29,7 @@ internal fun TarjetaExpedienteAprobado(
     onPasarAPapeleo: (String) -> Unit
 ) {
     var confirmarPaso by remember(prestamo.id) { mutableStateOf(false) }
-    Card(modifier = Modifier.fillMaxWidth()) {
+    Tarjeta(modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)

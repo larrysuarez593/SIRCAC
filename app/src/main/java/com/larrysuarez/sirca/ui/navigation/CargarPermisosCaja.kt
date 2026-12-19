@@ -1,8 +1,8 @@
 package com.larrysuarez.sirca.ui.navigation
 
+import com.larrysuarez.sirca.domain.security.Cargo
 import com.larrysuarez.sirca.domain.security.Permiso
 import com.larrysuarez.sirca.domain.security.PoliticaDeAcceso
-import com.larrysuarez.sirca.domain.security.Cargo
 
 internal fun MainActivity.cargarPermisosCaja(socioId: String, datos: DatosCajaEnCarga) {
     try {

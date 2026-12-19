@@ -71,7 +71,7 @@ fun PantallaRegistroCaja(
         CampoRegistro(ubicacion, { ubicacion = it }, "Ubicación", cargando)
         CampoRegistro(telefonoCaja, { telefonoCaja = it }, "Teléfono de la caja", cargando)
         Spacer(Modifier.height(6.dp))
-        Text("Cuenta de presidencia", style = MaterialTheme.typography.titleMedium)
+        Text("Cuenta de presidencia", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
         CampoRegistro(dni, { dni = it }, "Documento de identidad", cargando)
         CampoRegistro(nombrePresidente, { nombrePresidente = it }, "Nombre completo", cargando)
         CampoRegistro(telefonoPresidente, { telefonoPresidente = it }, "Teléfono", cargando)

@@ -14,8 +14,8 @@ import com.larrysuarez.sirca.ui.components.EstadoVacio
 import com.larrysuarez.sirca.ui.dashboard.activities.PantallaActividades
 import com.larrysuarez.sirca.ui.dashboard.components.MovimientoFila
 import com.larrysuarez.sirca.ui.dashboard.components.TarjetaAhorros
-import com.larrysuarez.sirca.ui.dashboard.components.TarjetaRespaldoDatos
 import com.larrysuarez.sirca.ui.dashboard.components.TarjetaLogsDiagnostico
+import com.larrysuarez.sirca.ui.dashboard.components.TarjetaRespaldoDatos
 import com.larrysuarez.sirca.ui.dashboard.components.TarjetaSincronizacion
 
 internal fun LazyListScope.dashboardSupportItems(
@@ -97,7 +97,7 @@ internal fun LazyListScope.dashboardSupportItems(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("Movimientos recientes", style = MaterialTheme.typography.titleMedium)
+                Text("Movimientos recientes", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
                 if (state.movimientos.isNotEmpty()) {
                     OutlinedButton(onClick = actions.onExportarLibroDiarioCsv) {
                         Text("Exportar CSV")

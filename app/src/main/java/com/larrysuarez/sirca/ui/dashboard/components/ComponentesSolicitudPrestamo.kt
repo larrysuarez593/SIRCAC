@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -21,6 +20,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.larrysuarez.sirca.domain.model.Prestamo
 import com.larrysuarez.sirca.domain.model.VotoAprobacionPrestamo
+import com.larrysuarez.sirca.ui.components.Tarjeta
 
 @Composable
 internal fun TarjetaSolicitudPendiente(
@@ -35,7 +35,7 @@ internal fun TarjetaSolicitudPendiente(
         mutableStateOf(prestamo.montoSolicitado.toString())
     }
     val yaVoto = socioId != null && prestamo.aprobaciones.any { it.miembroId == socioId }
-    Card(modifier = Modifier.fillMaxWidth()) {
+    Tarjeta(modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -80,12 +80,12 @@ internal fun FormularioSolicitudPrestamo(
 ) {
     var monto by remember { mutableStateOf("") }
     var plazo by remember { mutableStateOf("") }
-    Card(modifier = Modifier.fillMaxWidth()) {
+    Tarjeta(modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Text("Solicitar crédito", style = MaterialTheme.typography.titleMedium)
+            Text("Solicitar crédito", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
             Text(
                 "La solicitud se registrará a nombre de tu usuario actual.",
                 style = MaterialTheme.typography.bodyMedium

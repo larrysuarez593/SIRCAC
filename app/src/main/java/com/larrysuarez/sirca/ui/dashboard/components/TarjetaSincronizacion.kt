@@ -5,12 +5,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.larrysuarez.sirca.ui.components.Tarjeta
 
 @Composable
 internal fun TarjetaSincronizacion(
@@ -18,12 +18,12 @@ internal fun TarjetaSincronizacion(
     mensaje: String?,
     onSincronizarAhora: () -> Unit
 ) {
-    Card(modifier = Modifier.fillMaxWidth()) {
+    Tarjeta(modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier.padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Text("Sincronización en la nube", style = MaterialTheme.typography.titleMedium)
+            Text("Sincronización en la nube", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
             Text(
                 "Los cambios locales se sincronizan automáticamente cada 15 minutos cuando hay conexión.",
                 style = MaterialTheme.typography.bodyMedium

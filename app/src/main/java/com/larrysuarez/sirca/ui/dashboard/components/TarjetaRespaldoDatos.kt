@@ -8,9 +8,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Button
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -25,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import com.larrysuarez.sirca.ui.components.Tarjeta
 
 @Composable
 internal fun TarjetaRespaldoDatos(
@@ -51,12 +51,12 @@ internal fun TarjetaRespaldoDatos(
         }
     }
 
-    Card(modifier = Modifier.fillMaxWidth()) {
+    Tarjeta(modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier.padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Text("Copia de seguridad", style = MaterialTheme.typography.titleMedium)
+            Text("Copia de seguridad", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
             Text(
                 "Exporta una copia cifrada de la base local. Conserva el archivo y su contraseña en lugares seguros.",
                 style = MaterialTheme.typography.bodyMedium

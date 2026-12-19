@@ -7,12 +7,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Button
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -21,11 +20,18 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.larrysuarez.sirca.domain.model.Aporte
 import com.larrysuarez.sirca.domain.model.Socio
+import com.larrysuarez.sirca.ui.components.EstadoVacio
+import com.larrysuarez.sirca.ui.components.EtiquetaEstado
+import com.larrysuarez.sirca.ui.components.FilaDato
+import com.larrysuarez.sirca.ui.components.Tarjeta
+import com.larrysuarez.sirca.ui.components.TonoEstado
+import com.larrysuarez.sirca.ui.components.formatoLempiras
 import java.text.DateFormat
 import java.util.Date
 
@@ -57,9 +63,9 @@ internal fun TarjetaAhorros(
             TextButton(onClick = { mostrarFormulario = false }) {
                 Text("← Volver a ahorros y aportaciones")
             }
-            Card(modifier = Modifier.fillMaxWidth()) {
+            Tarjeta(modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("Registrar ahorro o aportación", style = MaterialTheme.typography.titleLarge)
+                    Text("Registrar ahorro o aportación", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
                     OutlinedButton(onClick = { elegirSocio = true }, enabled = !procesando) {
                         Text(socioSeleccionado?.let { "Socio: ${it.nombre}" } ?: "Seleccionar socio")
                     }
@@ -111,11 +117,17 @@ internal fun TarjetaAhorros(
         }
     } else {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Card(modifier = Modifier.fillMaxWidth()) {
+            Tarjeta(modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("Ahorros y aportaciones", style = MaterialTheme.typography.titleLarge)
-                    Text("Total recibido: L ${totalAportes ?: "0.00"}",
-                        style = MaterialTheme.typography.titleMedium)
+                    Text("Ahorros y aportaciones", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
+                    Text(
+                        "Total recibido", style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Text(
+                        formatoLempiras(totalAportes ?: "0.00"),
+                        style = MaterialTheme.typography.headlineMedium
+                    )
                     Button(onClick = { mostrarFormulario = true }) {
                         Text("Registrar ahorro")
                     }
@@ -125,19 +137,35 @@ internal fun TarjetaAhorros(
                 }
             }
 
-            Text("Movimientos recientes", style = MaterialTheme.typography.titleMedium)
+            Text("Movimientos recientes", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
             if (cargando) CircularProgressIndicator()
-            else if (aportes.isEmpty()) Text("Todavía no hay depósitos ni aportaciones.")
+            else if (aportes.isEmpty()) EstadoVacio("Todavía no hay depósitos ni aportaciones.")
             else aportes.forEach { aporte ->
-                Card(modifier = Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Tarjeta(modifier = Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         val nombre = socios.firstOrNull { it.id == aporte.socioId }?.nombre ?: "Socio"
-                        Text(nombre, style = MaterialTheme.typography.titleSmall)
-                        Text(if (aporte.tipo == Aporte.AHORRO) "Ahorro" else "Aportación ordinaria")
-                        Text("L ${aporte.monto}")
-                        Text(DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT)
-                            .format(Date(aporte.fechaMillis)), style = MaterialTheme.typography.bodySmall)
-                        if (aporte.observaciones.isNotBlank()) Text(aporte.observaciones)
+                        val esAhorro = aporte.tipo == Aporte.AHORRO
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(nombre, style = MaterialTheme.typography.titleSmall)
+                            EtiquetaEstado(
+                                if (esAhorro) "Ahorro" else "Aportación",
+                                if (esAhorro) TonoEstado.EXITO else TonoEstado.INFO
+                            )
+                        }
+                        FilaDato("Monto", formatoLempiras(aporte.monto))
+                        FilaDato(
+                            "Fecha",
+                            DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT)
+                                .format(Date(aporte.fechaMillis))
+                        )
+                        if (aporte.observaciones.isNotBlank()) Text(
+                            aporte.observaciones, style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
                 }
             }

@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -13,13 +12,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.larrysuarez.sirca.domain.model.ActividadCaja
 import com.larrysuarez.sirca.domain.model.ResumenActividad
+import com.larrysuarez.sirca.ui.components.Tarjeta
 import java.text.DateFormat
 import java.util.Date
 
 @Composable
 internal fun ActivityHistoryItem(resumen: ResumenActividad, onSelect: () -> Unit) {
     val actividad = resumen.actividad
-    Card(Modifier.fillMaxWidth()) {
+    Tarjeta(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(actividad.nombre, style = MaterialTheme.typography.titleSmall)
             Text("${actividad.tipo.etiqueta()} · ${DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(actividad.fechaMillis))}")

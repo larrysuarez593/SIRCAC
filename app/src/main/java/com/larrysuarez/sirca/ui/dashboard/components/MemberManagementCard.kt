@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
@@ -20,12 +19,16 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.larrysuarez.sirca.domain.model.Socio
 import com.larrysuarez.sirca.domain.security.Cargo
+import com.larrysuarez.sirca.ui.components.EtiquetaEstado
+import com.larrysuarez.sirca.ui.components.Tarjeta
+import com.larrysuarez.sirca.ui.components.TonoEstado
 
 @Composable
 fun TarjetaGestionSocios(
@@ -62,9 +65,9 @@ fun TarjetaGestionSocios(
             TextButton(onClick = { mostrarFormulario = false }) {
                 Text("← Volver a gestión de socios")
             }
-            Card(Modifier.fillMaxWidth()) {
+            Tarjeta(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("Registrar socio", style = MaterialTheme.typography.titleMedium)
+                    Text("Registrar socio", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
                     OutlinedTextField(dni, { dni = it }, Modifier.fillMaxWidth(), label = { Text("Documento de identidad") }, singleLine = true)
                     OutlinedTextField(nombre, { nombre = it }, Modifier.fillMaxWidth(), label = { Text("Nombre completo") }, singleLine = true)
                     OutlinedTextField(telefono, { telefono = it }, Modifier.fillMaxWidth(), label = { Text("Teléfono (opcional)") }, singleLine = true)
@@ -128,9 +131,9 @@ fun TarjetaGestionSocios(
             }
         }
     } else {
-        Card(Modifier.fillMaxWidth()) {
+        Tarjeta(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("Socios y cargos", style = MaterialTheme.typography.titleMedium)
+                Text("Socios y cargos", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
                 Button(onClick = { mostrarFormulario = true }) {
                     Text("Registrar socio")
                 }
@@ -144,8 +147,22 @@ fun TarjetaGestionSocios(
                 socios.forEach { socio ->
                     var desplegado by remember(socio.id) { mutableStateOf(false) }
                     Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
-                        Text(socio.nombre, style = MaterialTheme.typography.titleSmall)
-                        Text("${com.larrysuarez.sirca.core.util.formatearDni(socio.dni)} · ${etiquetaCargo(socio.cargo)} · ${if (socio.esActivo()) "Activo" else "Inactivo"}")
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(socio.nombre, style = MaterialTheme.typography.titleSmall)
+                            EtiquetaEstado(
+                                if (socio.esActivo()) "Activo" else "Inactivo",
+                                if (socio.esActivo()) TonoEstado.EXITO else TonoEstado.NEUTRO
+                            )
+                        }
+                        Text(
+                            "${com.larrysuarez.sirca.core.util.formatearDni(socio.dni)} · ${etiquetaCargo(socio.cargo)}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                         if (socio.id != socioIdActual) {
                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 TextButton(onClick = { desplegado = true }, enabled = !procesando) {

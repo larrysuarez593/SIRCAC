@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -17,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.larrysuarez.sirca.domain.model.ActividadCaja
 import com.larrysuarez.sirca.domain.model.GrupoTurno
+import com.larrysuarez.sirca.ui.components.Tarjeta
 
 @Composable
 fun ActivityCreationCard(
@@ -43,9 +43,9 @@ fun ActivityCreationCard(
     onUseSuggestedGroup: () -> Unit,
     onCreate: (ActividadCaja.AsignacionGrupo) -> Unit
 ) {
-    Card(Modifier.fillMaxWidth()) {
+    Tarjeta(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Nueva actividad", style = MaterialTheme.typography.titleMedium)
+            Text("Nueva actividad", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
             OutlinedTextField(name, onNameChange, label = { Text("Nombre") }, singleLine = true,
                 modifier = Modifier.fillMaxWidth())
             OutlinedButton(onClick = onShowGroups, enabled = groups.isNotEmpty()) {

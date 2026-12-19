@@ -7,8 +7,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -22,6 +22,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.larrysuarez.sirca.domain.model.ArqueoCaja
+import com.larrysuarez.sirca.ui.components.FilaDato
+import com.larrysuarez.sirca.ui.components.Tarjeta
+import com.larrysuarez.sirca.ui.components.formatoLempiras
 import java.text.DateFormat
 import java.util.Date
 
@@ -48,9 +51,9 @@ internal fun TarjetaArqueoCaja(
             TextButton(onClick = { mostrarFormulario = false }) {
                 Text("← Volver a arqueo de caja")
             }
-            Card(modifier = Modifier.fillMaxWidth()) {
+            Tarjeta(modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Registrar arqueo de caja", style = MaterialTheme.typography.titleMedium)
+                    Text("Registrar arqueo de caja", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
                     Text("Compara el efectivo contado con la liquidez digital actual.")
                     OutlinedTextField(
                         value = efectivoContado,
@@ -83,9 +86,9 @@ internal fun TarjetaArqueoCaja(
             }
         }
     } else {
-        Card(modifier = Modifier.fillMaxWidth()) {
+        Tarjeta(modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Arqueo de caja", style = MaterialTheme.typography.titleMedium)
+                Text("Arqueo de caja", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
                 Text("Compara el efectivo contado con la liquidez digital actual.")
                 Button(onClick = { mostrarFormulario = true }) {
                     Text("Registrar arqueo")
@@ -99,9 +102,18 @@ internal fun TarjetaArqueoCaja(
                 else arqueos.forEach { arqueo ->
                     val fecha = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT)
                         .format(Date(arqueo.fechaMillis))
-                    Text("$fecha · ${nombresOperadores[arqueo.realizadoPor] ?: "Directivo"}")
-                    Text("Esperado L ${arqueo.saldoEsperado} · contado L ${arqueo.efectivoContado} · diferencia L ${arqueo.diferencia}")
-                    if (arqueo.observaciones.isNotBlank()) Text("Observación: ${arqueo.observaciones}")
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    Text(
+                        "$fecha · ${nombresOperadores[arqueo.realizadoPor] ?: "Directivo"}",
+                        style = MaterialTheme.typography.titleSmall
+                    )
+                    FilaDato("Esperado", formatoLempiras(arqueo.saldoEsperado))
+                    FilaDato("Contado", formatoLempiras(arqueo.efectivoContado))
+                    FilaDato("Diferencia", formatoLempiras(arqueo.diferencia))
+                    if (arqueo.observaciones.isNotBlank()) Text(
+                        arqueo.observaciones, style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
             }
         }

@@ -134,7 +134,7 @@ private fun EncabezadoMovimientos(onVerTodos: () -> Unit) {
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text("Últimos movimientos", style = MaterialTheme.typography.titleMedium)
+        Text("Últimos movimientos", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
         TextButton(onClick = onVerTodos) { Text("Ver todos") }
     }
 }

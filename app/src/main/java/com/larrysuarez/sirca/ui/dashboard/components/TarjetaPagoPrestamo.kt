@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -20,8 +19,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
-import com.larrysuarez.sirca.domain.model.Prestamo
 import com.larrysuarez.sirca.core.util.Dinero
+import com.larrysuarez.sirca.domain.model.Prestamo
+import com.larrysuarez.sirca.ui.components.Tarjeta
 import java.text.DateFormat
 import java.util.Calendar
 import java.util.Date
@@ -49,7 +49,7 @@ internal fun TarjetaPagoPrestamo(
     } catch (_: IllegalArgumentException) {
         false
     }
-    Card(modifier = Modifier.fillMaxWidth()) {
+    Tarjeta(modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
