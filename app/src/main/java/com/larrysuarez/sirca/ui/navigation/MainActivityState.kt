@@ -32,6 +32,8 @@ import java.util.concurrent.Executor
 import java.util.concurrent.Executors
 
 abstract class MainActivityState : ComponentActivity() {
+    internal val authSupabase = com.larrysuarez.sirca.data.remote.auth.AutenticacionSupabase()
+    internal var accesoRemoto by mutableStateOf(false)
     internal val loginViewModel: LoginViewModel by viewModels()
 
     internal var nombreSocio by mutableStateOf<String?>(null)

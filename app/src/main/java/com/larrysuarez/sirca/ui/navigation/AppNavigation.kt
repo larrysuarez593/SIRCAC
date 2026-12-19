@@ -1,5 +1,6 @@
 package com.larrysuarez.sirca.ui.navigation
 
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -20,6 +21,19 @@ import com.larrysuarez.sirca.ui.theme.SIRCATheme
 
 @Composable
 internal fun MainActivity.AppNavigation() {
+    LaunchedEffect(accesoRemoto) {
+        if (accesoRemoto) {
+            while (true) {
+                kotlinx.coroutines.delay(1000L)
+                if (!authSupabase.activa()) {
+                    cerrarSesion()
+                    modoRegistro = false
+                    mensaje = "La sesión remota venció. Ingresa de nuevo."
+                    break
+                }
+            }
+        }
+    }
     SIRCATheme {
         Box(
             modifier = Modifier
@@ -41,8 +55,12 @@ private fun MainActivity.RenderContenidoNavegacion(innerPadding: PaddingValues) 
     val socio = nombreSocio
     val caja = nombreCaja
     when {
+        !accesoRemoto -> com.larrysuarez.sirca.ui.login.PantallaAccesoSupabase(
+            cargando, mensaje, ::ingresarSupabase
+        )
         modoRegistro -> RenderRegistroCaja(innerPadding)
-        socio != null && caja != null -> RenderPrincipal(socio, caja, innerPadding)
+        socio != null && caja != null && authSupabase.activa() -> RenderPrincipal(socio, caja, innerPadding)
+        socio != null -> LaunchedEffect(Unit) { cerrarSesion() }
         else -> RenderLogin(innerPadding)
     }
 }

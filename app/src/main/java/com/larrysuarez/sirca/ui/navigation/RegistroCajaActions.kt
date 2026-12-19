@@ -23,6 +23,9 @@ internal fun MainActivity.registrarCajaInicial(
         lifecycleScope.launch {
             val error = try {
                 withContext(Dispatchers.IO) {
+                    check(authSupabase.autoriza(dni, datos.nombre)) {
+                        "La cuenta remota no tiene permiso para registrar esta caja."
+                    }
                     aplicacion.registrarCajaInicialUseCase.ejecutar(
                         datos,
                         dni,
@@ -33,7 +36,7 @@ internal fun MainActivity.registrarCajaInicial(
                     )
                 }
                 null
-            } catch (exception: RuntimeException) {
+            } catch (exception: Exception) {
                 pin.fill('\u0000')
                 exception
             }

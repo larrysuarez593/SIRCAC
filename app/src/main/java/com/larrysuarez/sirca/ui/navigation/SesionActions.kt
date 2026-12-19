@@ -12,6 +12,8 @@ internal fun MainActivity.cerrarSesion() {
     vigilanciaSesion?.cancel()
     vigilanciaSesion = null
     aplicacion.gestorSesion.cerrar()
+    authSupabase.cerrar()
+    accesoRemoto = false
     limpiarEstadoGeneral()
     limpiarEstadoPrestamos()
     limpiarEstadoCustodiaYArqueo()
@@ -133,7 +135,7 @@ internal fun MainActivity.vigilarVencimientoSesion() {
     vigilanciaSesion = lifecycleScope.launch {
         while (true) {
             delay(10_000L.milliseconds)
-            if (aplicacion.gestorSesion.obtenerSesionActiva(SystemClock.elapsedRealtime()).isEmpty) {
+            if (!authSupabase.activa() || aplicacion.gestorSesion.obtenerSesionActiva(SystemClock.elapsedRealtime()).isEmpty) {
                 cerrarSesion()
                 mensaje = "La sesión se cerró por inactividad. Ingresa de nuevo."
                 break

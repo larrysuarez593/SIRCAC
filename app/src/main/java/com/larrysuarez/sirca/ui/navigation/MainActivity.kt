@@ -27,6 +27,11 @@ class MainActivity : MainActivityState() {
 
     override fun onResume() {
         super.onResume()
+        if (accesoRemoto && !authSupabase.activa()) {
+            cerrarSesion()
+            modoRegistro = false
+            mensaje = "La sesión remota venció. Ingresa de nuevo."
+        }
         if (nombreSocio != null
             && aplicacion.gestorSesion.obtenerSesionActiva(SystemClock.elapsedRealtime()).isEmpty
         ) {

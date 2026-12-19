@@ -8,6 +8,21 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+internal fun MainActivity.ingresarSupabase(correo: String, contrasena: String) {
+    if (cargando) return
+    cargando = true
+    mensaje = null
+    lifecycleScope.launch {
+        val correcto = try {
+            withContext(Dispatchers.IO) { authSupabase.ingresar(correo, contrasena) }
+            true
+        } catch (_: Exception) { false }
+        cargando = false
+        accesoRemoto = correcto
+        if (!correcto) mensaje = "No se pudo validar el acceso. Revisa tus credenciales y conexión."
+    }
+}
+
 internal fun MainActivity.iniciarSesion(dni: String, caja: String, pin: CharArray) {
     if (cargando) {
         pin.fill('\u0000')
@@ -20,7 +35,11 @@ internal fun MainActivity.iniciarSesion(dni: String, caja: String, pin: CharArra
         val resultado = ejecutarAutenticacion(dni, caja, pin)
         cargando = false
         if (resultado == null) {
-            mensaje = "No se pudo completar el acceso. Intenta de nuevo."
+            if (!authSupabase.activa()) {
+            accesoRemoto = false
+            authSupabase.cerrar()
+        }
+        mensaje = "No se pudo validar el acceso a esta caja. Revisa los permisos y la conexión."
         } else {
             procesarResultadoAutenticacion(dni.trim(), resultado)
         }
@@ -33,6 +52,10 @@ private suspend fun MainActivity.ejecutarAutenticacion(
     pin: CharArray
 ): AutenticarSocioUseCase.Resultado? = try {
     withContext(Dispatchers.IO) {
+        if (!authSupabase.autoriza(dni, caja)) {
+            pin.fill('\u0000')
+            throw IllegalStateException("Acceso no autorizado")
+        }
         aplicacion.autenticarSocioUseCase.ejecutar(
             dni,
             caja,
@@ -41,7 +64,7 @@ private suspend fun MainActivity.ejecutarAutenticacion(
             SystemClock.elapsedRealtime()
         )
     }
-} catch (_: RuntimeException) {
+} catch (_: Exception) {
     pin.fill('\u0000')
     null
 }
