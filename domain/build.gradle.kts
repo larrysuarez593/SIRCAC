@@ -14,3 +14,7 @@ sourceSets {
         java.srcDir("src/main/java")
     }
 }
+
+dependencies {
+    testImplementation("junit:junit:4.13.2")
+}

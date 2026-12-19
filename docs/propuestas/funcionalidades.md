@@ -1,14 +1,14 @@
-# 11. Propuestas de ampliación funcional
+# Propuestas funcionales
 
 > **Estado:** propuestas para evaluación. Este capítulo describe posibles ampliaciones; no implica que estén implementadas ni modifica las reglas financieras vigentes.
 
-## 11.1 Alcance actual
+## Alcance actual
 
 La documentación y los módulos actuales de SIRCAC cubren el registro de socios, aportes, solicitudes y pagos de préstamos, caja y custodia de efectivo, arqueos, actividades de recaudación, recibos, exportaciones y respaldos. La aplicación está diseñada para operar offline-first.
 
 Las propuestas siguientes buscan facilitar el seguimiento individual, la evaluación de créditos y la rendición de cuentas de la caja. Los registros financieros nuevos deben conservar trazabilidad, permisos por cargo, respaldo y operación local sin conexión.
 
-## 11.2 Propuestas
+## Propuestas
 
 ### A. Estado de cuenta y libreta digital del socio
 
@@ -67,7 +67,7 @@ Agregar al expediente del socio información opcional sobre actividad económica
 
 La FAO describe la relación de las cajas rurales hondureñas con el ahorro local, el financiamiento productivo y las economías comunitarias. ([FAO Honduras: buenas prácticas para la seguridad alimentaria y nutricional](https://www.fao.org/fileadmin/user_upload/faoweb/honduras/docs/buenas_practicas_para_la_SAN.pdf))
 
-## 11.3 Priorización sugerida
+## Priorización sugerida
 
 1. **Estado de cuenta del socio:** reutiliza los movimientos existentes y aporta transparencia inmediata.
 2. **Agenda de cuotas y mora:** ayuda a organizar el seguimiento sin cambiar las reglas de cálculo de préstamos.
@@ -75,7 +75,7 @@ La FAO describe la relación de las cajas rurales hondureñas con el ahorro loca
 4. **Cierre contable:** requiere acordar formatos y criterios de conciliación antes de implementarse.
 5. **Evaluación de crédito, ahorro configurable y perfil productivo:** definir primero políticas y campos con las cajas usuarias.
 
-## 11.4 Criterios para evaluar e implementar
+## Criterios para evaluar e implementar
 
 - Confirmar el problema y las reglas con directiva, socios y órganos de fiscalización de las cajas usuarias.
 - Mantener operación offline-first; las funciones no deben requerir conectividad para registrar operaciones locales.
@@ -91,6 +91,3 @@ La FAO describe la relación de las cajas rurales hondureñas con el ahorro loca
 - [Guía para adquirir o desarrollar un sistema para cooperativas de ahorro y crédito](https://www.ushirika.go.tz/uploads/ACQUIRING_OR_DEVELOPING_A_CORE_BANKING_SYSTEM_FOR_SACCOS_GUIDELINES.pdf)
 - [FAO Honduras, buenas prácticas para la seguridad alimentaria y nutricional](https://www.fao.org/fileadmin/user_upload/faoweb/honduras/docs/buenas_practicas_para_la_SAN.pdf)
 
----
-
-[Índice de documentación](README.md) | [Capítulo anterior: sincronización](10-contrato-sincronizacion-supabase.md)

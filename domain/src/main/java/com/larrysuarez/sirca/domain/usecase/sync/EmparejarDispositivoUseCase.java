@@ -27,7 +27,11 @@ public class EmparejarDispositivoUseCase {
         if (idInstalacion == null || idInstalacion.isBlank()) {
             throw new IllegalArgumentException("idInstalacion es obligatorio");
         }
-        String token = clienteRemoto.emparejarDispositivo(codigoEmparejamiento.trim(), idInstalacion.trim());
+        String codigo = codigoEmparejamiento.replaceAll("[\\s-]", "").toUpperCase(java.util.Locale.ROOT);
+        if (!codigo.matches("[A-Z0-9]{8}")) {
+            throw new IllegalArgumentException("El código debe tener 8 letras o números");
+        }
+        String token = clienteRemoto.emparejarDispositivo(codigo, idInstalacion.trim());
         if (token == null || token.isBlank()) {
             throw new IllegalStateException("El servidor no devolvió un token válido");
         }

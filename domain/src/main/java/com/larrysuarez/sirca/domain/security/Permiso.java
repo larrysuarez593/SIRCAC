@@ -34,5 +34,11 @@ public enum Permiso {
     CUSTODIAR_EFECTIVO,
 
     /** Consultar reportes financieros y arqueos. */
-    VER_REPORTES
+    VER_REPORTES,
+
+    /** Vincular este dispositivo a la caja con un código emitido por el Administrador. */
+    VINCULAR_DISPOSITIVO,
+
+    /** Consultar el estado de sincronización de este dispositivo. */
+    VER_SINCRONIZACION
 }

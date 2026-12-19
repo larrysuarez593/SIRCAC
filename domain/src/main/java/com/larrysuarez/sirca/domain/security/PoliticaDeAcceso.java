@@ -19,7 +19,8 @@ public final class PoliticaDeAcceso {
             Permiso.RESPALDAR_DATOS,
             Permiso.CONFIGURAR_CAJA,
             Permiso.VER_REPORTES,
-            Permiso.CUSTODIAR_EFECTIVO
+            Permiso.CUSTODIAR_EFECTIVO,
+            Permiso.VER_SINCRONIZACION
     ));
 
     /** No se instancia: la política solo ofrece decisiones estáticas. */
@@ -40,10 +41,11 @@ public final class PoliticaDeAcceso {
 
         switch (cargo) {
             case PRESIDENTE:
+                return conPermisos(Permiso.VALIDAR_EXPEDIENTE, Permiso.VINCULAR_DISPOSITIVO);
             case VICEPRESIDENTE:
                 return conPermisos(Permiso.VALIDAR_EXPEDIENTE);
             case TESORERO:
-                return conPermisos(Permiso.DESEMBOLSAR);
+                return conPermisos(Permiso.DESEMBOLSAR, Permiso.VINCULAR_DISPOSITIVO);
             case COMITE_CREDITO:
                 return Collections.singleton(Permiso.APROBAR_CREDITO);
             case COMITE_FISCALIZACION:
@@ -96,9 +98,11 @@ public final class PoliticaDeAcceso {
     }
 
     /** Crea una copia inmutable del conjunto operativo con un permiso adicional. */
-    private static Set<Permiso> conPermisos(Permiso adicional) {
+    private static Set<Permiso> conPermisos(Permiso... adicionales) {
         EnumSet<Permiso> permisos = EnumSet.copyOf(PoliticaDeAcceso.PERMISOS_OPERATIVOS);
-        permisos.add(adicional);
+        for (Permiso adicional : adicionales) {
+            permisos.add(adicional);
+        }
         return conjuntoInmutable(permisos);
     }
 
