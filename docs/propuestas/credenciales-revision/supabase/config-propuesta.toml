@@ -1,0 +1,14 @@
+# Fusionar con config.toml existente.
+[auth]
+enable_signup = false
+
+[functions.credencial-activar]
+# Token opaco del dispositivo, validado dentro del handler.
+verify_jwt = false
+
+[functions.credencial-admin]
+# JWT de Supabase Auth y AAL2 verificados también en el handler.
+verify_jwt = true
+
+[functions.credencial-descargar]
+verify_jwt = false
