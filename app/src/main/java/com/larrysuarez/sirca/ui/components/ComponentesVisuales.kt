@@ -13,6 +13,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -33,7 +34,9 @@ fun TarjetaHeroMonto(
     monto: Any?,
     cargando: Boolean,
     noDisponible: Boolean,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    oculto: Boolean = false,
+    onAlternarOculto: (() -> Unit)? = null
 ) {
     Card(
         modifier = modifier.fillMaxWidth(),
@@ -44,10 +47,20 @@ fun TarjetaHeroMonto(
         )
     ) {
         Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(titulo, style = MaterialTheme.typography.titleSmall)
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(titulo, style = MaterialTheme.typography.titleSmall)
+                if (onAlternarOculto != null && !cargando && !noDisponible) {
+                    TextButton(onClick = onAlternarOculto) { Text(if (oculto) "Mostrar" else "Ocultar") }
+                }
+            }
             when {
                 cargando -> CircularProgressIndicator(Modifier.size(28.dp), strokeWidth = 3.dp)
                 noDisponible -> Text("No disponible", style = MaterialTheme.typography.titleMedium)
+                oculto -> Text("L ••••••", style = MaterialTheme.typography.headlineMedium)
                 else -> Text(formatoLempiras(monto), style = MaterialTheme.typography.headlineMedium)
             }
         }

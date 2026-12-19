@@ -10,6 +10,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.larrysuarez.sirca.ui.components.EstadoVacio
 import com.larrysuarez.sirca.ui.dashboard.activities.PantallaActividades
 import com.larrysuarez.sirca.ui.dashboard.components.MovimientoFila
 import com.larrysuarez.sirca.ui.dashboard.components.TarjetaAhorros
@@ -109,7 +110,7 @@ internal fun LazyListScope.dashboardSupportItems(
         }
         if (destinoSeleccionado == DestinoPrincipal.CAJA && state.movimientos.isEmpty()) {
             item {
-                Text("Todavía no hay movimientos registrados.", style = MaterialTheme.typography.bodyMedium)
+                EstadoVacio("Todavía no hay movimientos registrados.")
             }
         } else if (destinoSeleccionado == DestinoPrincipal.CAJA) {
             items(state.movimientos, key = { "movimiento-${it.id}" }) { movimiento ->

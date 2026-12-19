@@ -18,9 +18,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.larrysuarez.sirca.domain.model.EstadoPrestamo
 import com.larrysuarez.sirca.domain.model.Prestamo
 import com.larrysuarez.sirca.domain.model.VotoAprobacionPrestamo
 
@@ -135,28 +133,4 @@ internal fun FormularioSolicitudPrestamo(
     }
 }
 
-@Composable
-internal fun TarjetaPrestamo(prestamo: Prestamo) {
-    val estado = when (prestamo.estado) {
-        EstadoPrestamo.SOLICITADO -> "En revisión"
-        EstadoPrestamo.APROBADO -> "Aprobado"
-        EstadoPrestamo.EN_PAPELEO -> "En papeleo"
-        EstadoPrestamo.DESEMBOLSADO -> "Desembolsado"
-        EstadoPrestamo.RECHAZADO -> "Rechazado"
-        EstadoPrestamo.CANCELADO -> "Pagado"
-    }
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
-            Text(estado, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-            Text("Solicitado: L ${prestamo.montoSolicitado}")
-            if (prestamo.estado == EstadoPrestamo.DESEMBOLSADO
-                || prestamo.estado == EstadoPrestamo.CANCELADO
-            ) {
-                Text("Saldo pendiente: L ${prestamo.saldoPendiente}")
-            }
-        }
-    }
-}
+

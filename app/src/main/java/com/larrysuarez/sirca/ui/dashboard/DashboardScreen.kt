@@ -20,10 +20,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.larrysuarez.sirca.ui.dashboard.components.AvatarMenu
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -46,9 +48,14 @@ fun PantallaPrincipal(
         add(DestinoPrincipal.CAJA)
         if (state.puedeGestionarSocios || state.puedeRespaldarDatos) add(DestinoPrincipal.GESTION)
     }
-    var subpantallaCreditos by remember(destinoSeleccionado) {
-        mutableStateOf<SubpantallaCreditos?>(null)
-    }
+    var subpantallaCreditos by remember { mutableStateOf<SubpantallaCreditos?>(null) }
+    var saldoOculto by rememberSaveable { mutableStateOf(false) }
+    val inicio = AccionesInicio(
+        saldoOculto = saldoOculto,
+        onAlternarSaldo = { saldoOculto = !saldoOculto },
+        onIrADestino = { subpantallaCreditos = null; destinoSeleccionado = it },
+        onIrASubpantalla = { destinoSeleccionado = DestinoPrincipal.CREDITOS; subpantallaCreditos = it }
+    )
     Column(modifier = modifier.fillMaxSize()) {
     TopAppBar(
         navigationIcon = {
@@ -83,13 +90,11 @@ fun PantallaPrincipal(
             }
         },
         actions = {
-            TextButton(onClick = actions.onCerrarSesion) {
-                Text(
-                    text = "Salir",
-                    color = MaterialTheme.colorScheme.primary,
-                    fontWeight = FontWeight.SemiBold
-                )
-            }
+            AvatarMenu(
+                nombre = state.nombreSocio,
+                caja = state.nombreCaja,
+                onCerrarSesion = actions.onCerrarSesion
+            )
         },
         colors = TopAppBarDefaults.topAppBarColors(
             containerColor = MaterialTheme.colorScheme.surface,
@@ -101,7 +106,7 @@ fun PantallaPrincipal(
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        dashboardSummaryItems(state, actions, destinoSeleccionado)
+        dashboardSummaryItems(state, actions, destinoSeleccionado, inicio)
         dashboardCreditItems(
             state = state,
             actions = actions,
@@ -115,7 +120,7 @@ fun PantallaPrincipal(
         destinos.forEach { destino ->
             NavigationBarItem(
                 selected = destinoSeleccionado == destino,
-                onClick = { destinoSeleccionado = destino },
+                onClick = { subpantallaCreditos = null; destinoSeleccionado = destino },
                 icon = { Icon(imageVector = destino.icono, contentDescription = destino.etiqueta) },
                 label = { Text(destino.etiqueta) },
                 colors = NavigationBarItemDefaults.colors(

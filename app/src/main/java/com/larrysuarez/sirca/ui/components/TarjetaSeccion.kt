@@ -10,6 +10,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -32,7 +33,11 @@ fun TarjetaSeccion(
             modifier = Modifier.padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Text(titulo, style = MaterialTheme.typography.titleMedium)
+            Text(
+                titulo, style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.primary
+            )
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             contenido()
         }
     }
@@ -44,16 +49,18 @@ fun TarjetaEstadoSeccion(
     cargando: Boolean,
     error: String?,
     mensajeVacio: String?,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    textoAccion: String? = null,
+    onAccion: (() -> Unit)? = null
 ) {
     TarjetaSeccion(titulo = titulo, modifier = modifier) {
         when {
             cargando -> CircularProgressIndicator()
             error != null -> Text(error, color = MaterialTheme.colorScheme.error)
-            mensajeVacio != null -> Text(
-                mensajeVacio,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+            mensajeVacio != null -> EstadoVacio(
+                mensaje = mensajeVacio,
+                textoAccion = textoAccion,
+                onAccion = onAccion
             )
         }
     }

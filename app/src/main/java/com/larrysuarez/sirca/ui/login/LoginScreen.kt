@@ -25,11 +25,16 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.larrysuarez.sirca.ui.login.components.RestoreBackupDialog
 
@@ -50,6 +55,7 @@ fun LoginScreen(
         viewModel.seleccionarRespaldo(it)
     }
     val ocupado = cargando || restaurando
+    var verPin by remember { mutableStateOf(false) }
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
         verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
         Text("SIRCA", modifier = Modifier.pointerInput(onMostrarRegistro) {
@@ -74,7 +80,9 @@ fun LoginScreen(
             singleLine = true, enabled = !ocupado, modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(12.dp))
         OutlinedTextField(state.pin, viewModel::cambiarPin, label = { Text("PIN") }, singleLine = true,
-            enabled = !ocupado, visualTransformation = PasswordVisualTransformation(),
+            enabled = !ocupado,
+            visualTransformation = if (verPin) VisualTransformation.None else PasswordVisualTransformation(),
+            trailingIcon = { TextButton(onClick = { verPin = !verPin }) { Text(if (verPin) "Ocultar" else "Ver") } },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
             modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(20.dp))

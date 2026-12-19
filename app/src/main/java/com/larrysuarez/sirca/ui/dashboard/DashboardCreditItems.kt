@@ -198,7 +198,9 @@ internal fun LazyListScope.dashboardCreditItems(
                     titulo = "Mis préstamos",
                     cargando = state.cargandoPrestamos,
                     error = if (state.errorPrestamos) "No se pudieron consultar tus préstamos." else null,
-                    mensajeVacio = if (state.prestamos.isEmpty()) "Aún no tienes préstamos solicitados." else null
+                    mensajeVacio = if (state.prestamos.isEmpty()) "Aún no tienes préstamos solicitados." else null,
+                    textoAccion = if (state.puedeSolicitarPrestamo) "Solicitar un crédito" else null,
+                    onAccion = { onSeleccionarSubpantalla(SubpantallaCreditos.SOLICITAR_CREDITO) }
                 )
             }
             else -> items(state.prestamos, key = { "prestamo-${it.id}" }) { prestamo ->
