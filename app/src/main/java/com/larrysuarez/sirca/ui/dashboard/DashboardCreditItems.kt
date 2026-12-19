@@ -1,22 +1,15 @@
 package com.larrysuarez.sirca.ui.dashboard
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.larrysuarez.sirca.ui.components.FilaMenu
 import com.larrysuarez.sirca.ui.components.TarjetaEstadoSeccion
 import com.larrysuarez.sirca.ui.components.TarjetaSeccion
 import com.larrysuarez.sirca.ui.dashboard.components.FormularioSolicitudPrestamo
@@ -45,28 +38,11 @@ internal fun LazyListScope.dashboardCreditItems(
             add(SubpantallaCreditos.SOLICITAR_CREDITO)
         }
         items(opciones, key = { "menu-credito-${it.name}" }) { opcion ->
-            Card(
-                onClick = { onSeleccionarSubpantalla(opcion) },
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-            ) {
-                Column(
-                    modifier = Modifier.fillMaxWidth().padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    Text(
-                        text = opcion.titulo,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                    Text(
-                        text = opcion.descripcion,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
+            FilaMenu(
+                titulo = opcion.titulo,
+                descripcion = opcion.descripcion,
+                onClick = { onSeleccionarSubpantalla(opcion) }
+            )
         }
         return
     }

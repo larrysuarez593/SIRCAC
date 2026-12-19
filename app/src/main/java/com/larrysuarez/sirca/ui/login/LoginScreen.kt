@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
@@ -57,9 +58,10 @@ fun LoginScreen(
                 withTimeoutOrNull(5_000L) { waitForUpOrCancellation() }
                 if (SystemClock.uptimeMillis() - down.uptimeMillis >= 5_000L) onMostrarRegistro()
             }
-        }, style = MaterialTheme.typography.headlineLarge)
+        }, style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.primary)
         Spacer(Modifier.height(8.dp))
-        Text("Ingresa a tu Caja Rural", style = MaterialTheme.typography.titleMedium)
+        Text("Ingresa a tu Caja Rural", style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(28.dp))
         OutlinedTextField(state.dni, { valor -> viewModel.cambiarDni(valor.filter(Char::isDigit).take(13)) },
             label = { Text("Documento de identidad") },
@@ -77,8 +79,9 @@ fun LoginScreen(
             modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(20.dp))
         Button(onClick = { viewModel.ingresar(onIngresar) },
-            enabled = !ocupado && viewModel.puedeIngresar(), modifier = Modifier.fillMaxWidth()) {
-            if (ocupado) CircularProgressIndicator() else Text("Ingresar")
+            enabled = !ocupado && viewModel.puedeIngresar(), modifier = Modifier.fillMaxWidth().height(52.dp)) {
+            if (ocupado) CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp,
+                color = MaterialTheme.colorScheme.onPrimary) else Text("Ingresar")
         }
         LoginNotice(mensaje, mensajeEsExito)
         Spacer(Modifier.height(20.dp))

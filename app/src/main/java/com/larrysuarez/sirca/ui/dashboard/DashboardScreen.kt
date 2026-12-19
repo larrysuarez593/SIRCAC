@@ -56,7 +56,7 @@ fun PantallaPrincipal(
                 TextButton(onClick = { subpantallaCreditos = null }) {
                     Text(
                         text = "← Volver",
-                        color = MaterialTheme.colorScheme.onPrimary,
+                        color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.SemiBold
                     )
                 }
@@ -77,7 +77,7 @@ fun PantallaPrincipal(
                 Text(
                     text = state.nombreCaja,
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.85f),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1
                 )
             }
@@ -86,14 +86,14 @@ fun PantallaPrincipal(
             TextButton(onClick = actions.onCerrarSesion) {
                 Text(
                     text = "Salir",
-                    color = MaterialTheme.colorScheme.onPrimary,
+                    color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.SemiBold
                 )
             }
         },
         colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = MaterialTheme.colorScheme.primary,
-            titleContentColor = MaterialTheme.colorScheme.onPrimary
+            containerColor = MaterialTheme.colorScheme.surface,
+            titleContentColor = MaterialTheme.colorScheme.onSurface
         )
     )
     LazyColumn(

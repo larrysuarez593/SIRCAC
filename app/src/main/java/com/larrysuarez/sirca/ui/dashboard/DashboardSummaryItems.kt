@@ -1,17 +1,14 @@
 package com.larrysuarez.sirca.ui.dashboard
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.material3.Card
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.larrysuarez.sirca.ui.components.TarjetaHeroMonto
+import com.larrysuarez.sirca.ui.components.TarjetaMetrica
+import com.larrysuarez.sirca.ui.components.formatoLempiras
 import com.larrysuarez.sirca.ui.dashboard.components.TarjetaArqueoCaja
 import com.larrysuarez.sirca.ui.dashboard.components.TarjetaCustodiaEfectivo
 import com.larrysuarez.sirca.ui.dashboard.components.TarjetaGestionSocios
@@ -23,26 +20,14 @@ internal fun LazyListScope.dashboardSummaryItems(
     actions: DashboardActions,
     destinoSeleccionado: DestinoPrincipal
 ) {
-        item {
-            Card(modifier = Modifier.fillMaxWidth()) {
-                Column(
-                    modifier = Modifier.padding(20.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Text("Liquidez de caja", style = MaterialTheme.typography.titleMedium)
-                    if (state.saldoCaja == null) {
-                        if (state.error == null) CircularProgressIndicator()
-                        else Text("No disponible", style = MaterialTheme.typography.bodyLarge)
-                    } else {
-                        Text(
-                            "L ${state.saldoCaja}",
-                            style = MaterialTheme.typography.headlineMedium,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                    }
-                }
-            }
-        }
+    item {
+        TarjetaHeroMonto(
+            titulo = "Liquidez de caja",
+            monto = state.saldoCaja,
+            cargando = state.saldoCaja == null && state.error == null,
+            noDisponible = state.saldoCaja == null && state.error != null
+        )
+    }
 
         if (destinoSeleccionado == DestinoPrincipal.CAJA && state.puedeCustodiar) {
             item {
@@ -96,52 +81,22 @@ internal fun LazyListScope.dashboardSummaryItems(
             }
         }
 
-        if (destinoSeleccionado == DestinoPrincipal.INICIO) item {
-            Card(modifier = Modifier.fillMaxWidth()) {
-                Column(
-                    modifier = Modifier.padding(20.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Text("Próximo vencimiento", style = MaterialTheme.typography.titleMedium)
-                    if (state.cargandoProximoVencimiento) {
-                        CircularProgressIndicator()
-                    } else if (state.errorProximoVencimiento) {
-                        Text("No disponible", style = MaterialTheme.typography.bodyLarge)
-                    } else if (state.proximoVencimiento == null) {
-                        Text("No hay cuotas pendientes.", style = MaterialTheme.typography.bodyLarge)
-                    } else {
-                        val fecha = DateFormat.getDateInstance(DateFormat.MEDIUM)
-                            .format(Date(state.proximoVencimiento))
-                        Text(
-                            "Vence el $fecha",
-                            style = MaterialTheme.typography.bodyLarge,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                    }
-                }
-            }
+    if (destinoSeleccionado == DestinoPrincipal.INICIO) item {
+        val vencimiento = when {
+            state.cargandoProximoVencimiento -> "…"
+            state.errorProximoVencimiento -> "No disponible"
+            state.proximoVencimiento == null -> "Sin cuotas pendientes"
+            else -> DateFormat.getDateInstance(DateFormat.MEDIUM)
+                .format(Date(state.proximoVencimiento))
         }
-
-        if (destinoSeleccionado == DestinoPrincipal.INICIO) item {
-            Card(modifier = Modifier.fillMaxWidth()) {
-                Column(
-                    modifier = Modifier.padding(20.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Text("Cartera activa", style = MaterialTheme.typography.titleMedium)
-                    if (state.carteraActiva == null) {
-                        if (state.error == null) CircularProgressIndicator()
-                        else Text("No disponible", style = MaterialTheme.typography.bodyLarge)
-                    } else {
-                        Text(
-                            "L ${state.carteraActiva}",
-                            style = MaterialTheme.typography.headlineSmall,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                    }
-                }
-            }
+        val cartera = when {
+            state.carteraActiva != null -> formatoLempiras(state.carteraActiva)
+            state.error == null -> "…"
+            else -> "No disponible"
         }
-
-
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            TarjetaMetrica("Cartera activa", cartera, Modifier.weight(1f))
+            TarjetaMetrica("Próximo vencimiento", vencimiento, Modifier.weight(1f))
+        }
+    }
 }
