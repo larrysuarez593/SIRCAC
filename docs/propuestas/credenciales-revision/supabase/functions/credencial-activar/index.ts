@@ -2,7 +2,7 @@ import {
   autenticarDispositivo, crearClienteAdmin, exigirHttpsYPost, leerJsonAcotado,
   obtenerHashIp, responderJson, sha256Hex, verificarRateLimit,
 } from "../_shared/security.ts";
-import { cargarBloqueadas, derivar, normalizar, validarNueva } from "../_shared/contrasena.ts";
+import { derivar, normalizar, validarNueva } from "../_shared/contrasena.ts";
 
 Deno.serve(async (req) => {
   const errorReq = exigirHttpsYPost(req);
@@ -47,9 +47,8 @@ Deno.serve(async (req) => {
     if (errCodigo) return responderJson({ error: "Servicio no disponible" }, 503);
     if (valido !== true) return responderJson({ error: "Activación no válida" }, 403);
 
-    const bloqueadas = cargarBloqueadas(Deno.env.get("PASSWORD_BLOCKLIST_JSON"));
     const nueva = normalizar(contrasena);
-    if (nueva === null || !validarNueva(nueva, bloqueadas)) {
+    if (nueva === null || !(await validarNueva(nueva))) {
       return responderJson({ error: "La contraseña no cumple la política" }, 400);
     }
 

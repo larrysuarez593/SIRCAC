@@ -79,15 +79,38 @@ export async function leerJsonAcotado(
     }
   }
 
-  let texto = "";
+  if (!req.body) {
+    return { ok: false, response: responderJson({ error: "Cuerpo requerido" }, 400) };
+  }
+
+  let texto: string;
+  const reader = req.body.getReader();
+  const partes: Uint8Array[] = [];
+  let total = 0;
   try {
-    const bytes = new Uint8Array(await req.arrayBuffer());
-    if (bytes.byteLength > maxBytes) {
-      return { ok: false, response: responderJson({ error: "Cuerpo demasiado grande" }, 413) };
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel().catch(() => {});
+        return { ok: false, response: responderJson({ error: "Cuerpo demasiado grande" }, 413) };
+      }
+      partes.push(value);
+    }
+    const bytes = new Uint8Array(total);
+    let posicion = 0;
+    for (const parte of partes) {
+      bytes.set(parte, posicion);
+      posicion += parte.byteLength;
     }
     texto = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+    bytes.fill(0);
   } catch {
     return { ok: false, response: responderJson({ error: "Codificación inválida" }, 400) };
+  } finally {
+    reader.releaseLock();
+    for (const parte of partes) parte.fill(0);
   }
 
   try {

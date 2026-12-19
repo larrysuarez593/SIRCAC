@@ -1,3 +1,5 @@
+import { BLOQUEADAS_SHA256 } from "./bloqueadas_nfc_v1.ts";
+
 export const VERSION_POLITICA = "nfc-v1";
 export const ITERACIONES = 600_000;
 
@@ -7,24 +9,32 @@ export function normalizar(valor: unknown): string | null {
   return valor.normalize("NFC");
 }
 
-// El catálogo se provisiona como secreto del backend y como recurso local
-// de Android desde el mismo origen versionado. Sin catálogo, se rechaza el alta.
-export function cargarBloqueadas(json: string | undefined): Set<string> {
-  if (!json) throw new Error("Catálogo no configurado");
-  const datos = JSON.parse(json);
-  if (datos.version !== VERSION_POLITICA || !Array.isArray(datos.entradas) ||
-      !datos.entradas.every((v: unknown) => typeof v === "string")) {
-    throw new Error("Catálogo inválido");
+// Se construye la lista una vez por instancia Edge, al primer uso.
+let bloqueadasEnMemoria: ReadonlySet<string> | undefined;
+
+function cargarBloqueadas(): ReadonlySet<string> {
+  if (!bloqueadasEnMemoria) {
+    const entradas = BLOQUEADAS_SHA256.trim().split("\n");
+    const lista = new Set(entradas);
+    if (lista.size !== 10001 || entradas.some(v => !/^[0-9a-f]{64}$/.test(v))) {
+      throw new Error("Catálogo inválido");
+    }
+    bloqueadasEnMemoria = lista;
   }
-  const lista = new Set<string>(datos.entradas.map((v: string) => v.normalize("NFC")));
-  if (lista.size < 10_000) throw new Error("Catálogo incompleto");
-  return lista;
+  return bloqueadasEnMemoria;
 }
 
-export function validarNueva(valor: string, bloqueadas: Set<string>): boolean {
+export async function validarNueva(valor: string): Promise<boolean> {
   const cantidad = Array.from(valor).length;
-  return cantidad >= 15 && cantidad <= 256 &&
-    !/^\s*$/u.test(valor) && !bloqueadas.has(valor);
+  if (cantidad < 15 || cantidad > 256 || /^\s*$/u.test(valor)) return false;
+  const bloqueadas = cargarBloqueadas();
+  const bytes = new TextEncoder().encode(valor);
+  try {
+    const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+    return !bloqueadas.has(hex(digest));
+  } finally {
+    bytes.fill(0);
+  }
 }
 
 function hex(bytes: Uint8Array): string {

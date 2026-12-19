@@ -92,11 +92,13 @@ CREATE TABLE public.auditoria_credenciales (
 CREATE TABLE public.auditoria_administracion (
     id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     caja_id text NOT NULL REFERENCES public.cajas(id),
-    administrador_id uuid NOT NULL REFERENCES auth.users(id),
+    administrador_id uuid REFERENCES auth.users(id),
     dispositivo_id uuid,
     socio_id text,
     accion text NOT NULL CHECK (accion IN
-        ('APROBAR', 'REVOCAR', 'ASIGNAR', 'DESASIGNAR', 'EMITIR', 'BAJA_SOCIO')),
+        ('APROBAR', 'REVOCAR', 'ASIGNAR', 'DESASIGNAR', 'EMITIR', 'BAJA_SOCIO', 'EMPAREJAR')),
+    CHECK ((accion = 'EMPAREJAR' AND administrador_id IS NULL) OR
+           (accion <> 'EMPAREJAR' AND administrador_id IS NOT NULL)),
     registrado_en timestamptz NOT NULL DEFAULT now(),
     FOREIGN KEY (caja_id, dispositivo_id) REFERENCES public.dispositivos(caja_id, id),
     FOREIGN KEY (caja_id, socio_id) REFERENCES public.socios(caja_id, id)
@@ -362,6 +364,54 @@ AS $$
      WHERE d.id = p_dispositivo AND d.activo AND d.revocado_en IS NULL
        AND d.aprobado_en IS NOT NULL AND s.activo;
 $$;
+
+-- Una nueva vinculación invalida la aprobación y las asignaciones previas.
+-- El token anterior deja de funcionar en la misma transacción.
+CREATE OR REPLACE FUNCTION public.consumir_codigo_emparejamiento(
+    p_codigo_hash text, p_id_instalacion text, p_token_hash text
+) RETURNS TABLE (ok boolean, caja_id text)
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = ''
+AS $$
+DECLARE
+    v_caja text;
+    v_dispositivo uuid;
+BEGIN
+    UPDATE public.codigos_emparejamiento c
+       SET usado_en = clock_timestamp()
+     WHERE c.codigo_hash = p_codigo_hash AND c.usado_en IS NULL
+       AND c.expira_en > clock_timestamp()
+    RETURNING c.caja_id INTO v_caja;
+    IF NOT FOUND THEN
+        RETURN QUERY SELECT false, NULL::text;
+        RETURN;
+    END IF;
+
+    INSERT INTO public.dispositivos AS d
+        (caja_id, id_instalacion, token_hash, activo, revocado_en)
+    VALUES (v_caja, p_id_instalacion, p_token_hash, true, NULL)
+    ON CONFLICT ON CONSTRAINT dispositivos_caja_id_id_instalacion_key DO UPDATE
+       SET token_hash = excluded.token_hash, activo = true, revocado_en = NULL,
+           aprobado_en = NULL, aprobado_por = NULL
+    RETURNING d.id INTO v_dispositivo;
+
+    UPDATE public.codigos_activacion AS c SET anulado_en = clock_timestamp()
+     WHERE c.caja_id = v_caja AND c.dispositivo_id = v_dispositivo
+       AND c.usado_en IS NULL AND c.anulado_en IS NULL;
+    DELETE FROM public.dispositivo_socios AS ds
+     WHERE ds.caja_id = v_caja AND ds.dispositivo_id = v_dispositivo;
+
+    INSERT INTO public.auditoria_administracion
+        (caja_id, dispositivo_id, accion)
+    VALUES (v_caja, v_dispositivo, 'EMPAREJAR');
+
+    RETURN QUERY SELECT true, v_caja;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.consumir_codigo_emparejamiento(text, text, text)
+    FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.consumir_codigo_emparejamiento(text, text, text)
+    TO service_role;
 
 REVOKE ALL ON FUNCTION public.aprobar_dispositivo(uuid, uuid)
     FROM PUBLIC, anon, authenticated;
