@@ -28,13 +28,22 @@ CREATE FUNCTION pg_temp.exigir(ok boolean, mensaje text) RETURNS void LANGUAGE p
 SELECT pg_temp.exigir((SELECT estado='REQUIERE_REENROLAR' FROM public.dispositivos WHERE id_instalacion='legacy-null'),'sin hash');
 SELECT pg_temp.exigir(public.dispositivo_para_sync(repeat('1',64),'caja-1') IS NOT NULL,'legacy válido');
 SELECT pg_temp.exigir(public.dispositivo_para_sync(NULL,'caja-1') IS NULL,'hash nulo');
-INSERT INTO auth.users VALUES ('00000000-0000-0000-0000-000000000001'),('00000000-0000-0000-0000-000000000002');
+INSERT INTO auth.users VALUES ('00000000-0000-0000-0000-000000000001'),('00000000-0000-0000-0000-000000000002'),('00000000-0000-0000-0000-000000000003');
 INSERT INTO public.administradores_sistema VALUES ('00000000-0000-0000-0000-000000000001',true);
 INSERT INTO public.membresias_auth(user_id,dni,caja,cargo) VALUES
- ('00000000-0000-0000-0000-000000000002','dni-1','caja-1','PRESIDENTE');
+ ('00000000-0000-0000-0000-000000000002','dni-1','caja-1','PRESIDENTE'),
+ ('00000000-0000-0000-0000-000000000003','dni-2','caja-2','TESORERO');
 SET ROLE authenticated;
 SELECT set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-000000000002","role":"authenticated"}',false);
 DO $$ BEGIN IF (SELECT count(*) FROM public.membresias_auth)<>1 THEN RAISE EXCEPTION 'RLS'; END IF; END $$;
+SELECT set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-000000000099","role":"authenticated"}',false);
+DO $$ BEGIN
+ IF EXISTS(SELECT 1 FROM public.membresias_auth) THEN RAISE EXCEPTION 'Sin membresía visible'; END IF;
+END $$;
+SELECT set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-000000000002","role":"authenticated"}',false);
+DO $$ BEGIN
+ IF EXISTS(SELECT 1 FROM public.membresias_auth WHERE caja='caja-2') THEN RAISE EXCEPTION 'Otra caja visible'; END IF;
+END $$;
 RESET ROLE;
 SET ROLE anon;
 DO $$ DECLARE t text; BEGIN
