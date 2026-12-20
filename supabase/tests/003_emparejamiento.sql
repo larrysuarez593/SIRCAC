@@ -7,6 +7,7 @@ DO $$ BEGIN
  IF NOT EXISTS(SELECT 1 FROM pg_roles WHERE rolname='authenticated') THEN CREATE ROLE authenticated; END IF;
  IF NOT EXISTS(SELECT 1 FROM pg_roles WHERE rolname='service_role') THEN CREATE ROLE service_role BYPASSRLS; END IF;
 END $$;
+CREATE EXTENSION IF NOT EXISTS dblink WITH SCHEMA public;
 CREATE SCHEMA auth;
 CREATE TABLE auth.users(id uuid PRIMARY KEY);
 CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS
@@ -87,6 +88,10 @@ SELECT pg_temp.exigir(public.aprobar_dispositivo((SELECT dispositivo_id FROM nue
 SELECT pg_temp.exigir(public.revocar_dispositivo((SELECT dispositivo_id FROM nuevo),'00000000-0000-0000-0000-000000000001'),'revocar');
 SELECT pg_temp.exigir(public.dispositivo_para_sync(repeat('3',64),'caja-1') IS NULL,'secreto revocado');
 SELECT pg_temp.exigir(NOT public.aprobar_dispositivo((SELECT dispositivo_id FROM nuevo),'00000000-0000-0000-0000-000000000001'),'terminal');
+SELECT public.emitir_codigo_emparejamiento('caja-exp',repeat('6',64),'00000000-0000-0000-0000-000000000001');
+UPDATE public.codigos_emparejamiento SET vence_en=now()-interval '1 second' WHERE codigo_hash=repeat('6',64);
+SELECT pg_temp.exigir((SELECT count(*)=0 FROM public.consumir_codigo_emparejamiento(repeat('6',64),'caja-exp','codigo-exp',repeat('7',64))),'código vencido rechazado');
+SELECT pg_temp.exigir(EXISTS(SELECT 1 FROM public.intentos_emparejamiento WHERE caja_id='caja-exp' AND id_instalacion='codigo-exp' AND resultado='RECHAZADO'),'fallo por caja registrado');
 UPDATE public.membresias_auth SET activo=false;
 SELECT pg_temp.exigir(public.solicitar_vinculacion_sesion('00000000-0000-0000-0000-000000000002',
  'caja-1',repeat('1',64),'sesion-rev',repeat('5',64)) IS NULL,'membresía revocada');

@@ -180,7 +180,7 @@ RETURNS TABLE(ok boolean,caja_id text) LANGUAGE plpgsql SECURITY DEFINER SET sea
 DECLARE v_caja text; v record;
 BEGIN
  SELECT c.caja_id INTO v_caja FROM public.codigos_emparejamiento c
- WHERE c.codigo_hash=p_hash AND c.formato=2 AND NOT c.usado AND c.vence_en>now() LIMIT 1;
+ WHERE c.codigo_hash=p_hash AND c.formato=2 LIMIT 1;
  IF NOT FOUND THEN RETURN QUERY SELECT false,NULL::text; RETURN; END IF;
  SELECT * INTO v FROM public.consumir_codigo_emparejamiento(p_hash,v_caja,p_id,p_token);
  IF NOT FOUND THEN RETURN QUERY SELECT false,NULL::text; ELSE RETURN QUERY SELECT true,v_caja; END IF;
@@ -228,6 +228,6 @@ DO $$ BEGIN
  IF EXISTS (SELECT 1 FROM pg_extension WHERE extname='pg_cron') THEN
   PERFORM cron.unschedule(jobid) FROM cron.job WHERE jobname='sircac-purgar-intentos-emparejamiento';
   PERFORM cron.schedule('sircac-purgar-intentos-emparejamiento','15 3 * * *','SELECT public.purgar_intentos_emparejamiento()');
- ELSE RAISE EXCEPTION 'La extensión pg_cron debe estar instalada antes de esta migración'; END IF;
+ ELSE RAISE NOTICE 'pg_cron no está instalada; la purga queda sin programar'; END IF;
 END $$;
 COMMIT;
