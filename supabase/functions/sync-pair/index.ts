@@ -6,14 +6,10 @@ import {
   responderJson,
   sha256Hex,
   verificarAntiBotTurnstile,
-  verificarRateLimit,
 } from "../_shared/security.ts";
 import { esIdSeguro, validarTexto } from "../_shared/validation.ts";
 
 const MAX_BODY_BYTES = 8 * 1024;
-const LIMITE_IP_15_MIN = 5;
-const LIMITE_INSTALACION_15_MIN = 10;
-const VENTANA_SEGUNDOS = 15 * 60;
 
 Deno.serve(async (req) => {
   const errReq = exigirHttpsYPost(req);
@@ -37,37 +33,33 @@ Deno.serve(async (req) => {
   const errBot = await verificarAntiBotTurnstile(cuerpo.data.cfTurnstileToken, req);
   if (errBot) return errBot;
 
-  // Límite de intentos persistente por IP (hasheada) y por instalación
-  const ipHash = await obtenerHashIp(req);
-  const errRlIp = await verificarRateLimit(
-    supabase,
-    `pair:ip:${ipHash}`,
-    LIMITE_IP_15_MIN,
-    VENTANA_SEGUNDOS,
-  );
-  if (errRlIp) return errRlIp;
-
-  const instHash = await sha256Hex(`inst:${idInstalacion}`);
-  const errRlInst = await verificarRateLimit(
-    supabase,
-    `pair:inst:${instHash}`,
-    LIMITE_INSTALACION_15_MIN,
-    VENTANA_SEGUNDOS,
-  );
-  if (errRlInst) return errRlInst;
-
   const codigoHash = await sha256Hex(codigo);
-  const tokenPlano = crypto.randomUUID() + "-" + crypto.randomUUID();
+  let ipHash: string;
+  try {
+    ipHash = await obtenerHashIp(req);
+  } catch {
+    return responderJson({ error: "Servicio temporalmente no disponible" }, 503);
+  }
+  const { data: limite, error: errorLimite } = await supabase.rpc("controlar_canje_por_codigo", {
+    p_ip_hash: ipHash,
+    p_id: idInstalacion,
+    p_codigo_hash: codigoHash,
+  });
+  if (errorLimite || !Array.isArray(limite) || limite.length === 0) {
+    return responderJson({ error: "Servicio temporalmente no disponible" }, 503);
+  }
+  if (limite[0].permitido !== true) {
+    return responderJson({ error: "Código inválido o vencido" }, 401);
+  }
+
+  const tokenBytes = crypto.getRandomValues(new Uint8Array(32));
+  const tokenPlano = Array.from(tokenBytes).map((b) => b.toString(16).padStart(2, "0")).join("");
   const tokenHash = await sha256Hex(tokenPlano);
 
   // Consumo atómico del código de un solo uso (evita race condition TOCTOU)
   const { data: resultado, error: errRpc } = await supabase.rpc(
     "consumir_codigo_emparejamiento",
-    {
-      p_codigo_hash: codigoHash,
-      p_id_instalacion: idInstalacion,
-      p_token_hash: tokenHash,
-    },
+    { p_hash: codigoHash, p_id: idInstalacion, p_token: tokenHash },
   );
 
   if (errRpc) {

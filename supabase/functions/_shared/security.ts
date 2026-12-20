@@ -102,10 +102,13 @@ export async function leerJsonAcotado(
 }
 
 export async function obtenerHashIp(req: Request): Promise<string> {
+  const secreto = Deno.env.get("PAIR_IP_HMAC_SECRET") ?? "";
+  if (secreto.length < 32) throw new Error("PAIR_IP_HMAC_SECRET debe tener al menos 32 caracteres");
   const forwarded = req.headers.get("x-forwarded-for") ?? "";
   const ipRaw = forwarded.split(",")[0]?.trim() || req.headers.get("cf-connecting-ip")?.trim() || "desconocida";
-  // Hash de la IP para no persistir direcciones IP en claro.
-  return await sha256Hex("ip:" + ipRaw);
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secreto), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const mac = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode("ip:" + ipRaw));
+  return Array.from(new Uint8Array(mac)).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
 export async function verificarRateLimit(

@@ -154,6 +154,17 @@ BEGIN
  END IF;
  RETURN QUERY SELECT d.permitido,d.reintentar_en_segundos;
 END $$;
+CREATE OR REPLACE FUNCTION public.controlar_canje_por_codigo(p_ip_hash text,p_id text,p_codigo_hash text)
+RETURNS TABLE(permitido boolean,reintentar_en_segundos integer)
+LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$
+DECLARE v_caja text;
+BEGIN
+ IF p_ip_hash IS NULL OR p_ip_hash !~ '^[0-9a-f]{64}$' OR p_id IS NULL OR char_length(p_id) NOT BETWEEN 8 AND 128
+ OR p_codigo_hash IS NULL OR p_codigo_hash !~ '^[0-9a-f]{64}$' THEN RETURN QUERY SELECT false,1; RETURN; END IF;
+ SELECT c.caja_id INTO v_caja FROM public.codigos_emparejamiento c WHERE c.codigo_hash=p_codigo_hash AND c.formato=2 LIMIT 1;
+ IF NOT FOUND THEN RETURN QUERY SELECT true,0; RETURN; END IF;
+ RETURN QUERY SELECT * FROM public.controlar_intento_emparejamiento(p_ip_hash,p_id,v_caja,'CANJE',p_codigo_hash);
+END $$;
 CREATE OR REPLACE FUNCTION public.purgar_intentos_emparejamiento() RETURNS void
 LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$ BEGIN
  DELETE FROM public.intentos_emparejamiento WHERE hora<now()-interval '90 days';
