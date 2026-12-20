@@ -136,6 +136,12 @@ BEGIN
  IF NOT d.permitido AND NOT EXISTS (SELECT 1 FROM public.intentos_emparejamiento WHERE caja_id=p_caja AND resultado='LIMITADO' AND hora>now()-interval '15 minutes') THEN
   INSERT INTO public.intentos_emparejamiento(id_instalacion,caja_id,resultado) VALUES(p_id,p_caja,'LIMITADO');
  END IF;
+ IF random()<0.01 THEN
+  DELETE FROM public.intentos_emparejamiento WHERE id IN (
+   SELECT id FROM public.intentos_emparejamiento WHERE hora<now()-interval '90 days' ORDER BY hora LIMIT 25);
+  DELETE FROM public.rate_limits WHERE clave IN (
+   SELECT clave FROM public.rate_limits WHERE ventana_inicio<now()-interval '1 day' ORDER BY ventana_inicio LIMIT 25);
+ END IF;
  RETURN QUERY SELECT d.permitido,d.reintentar_en_segundos;
 END $$;
 CREATE OR REPLACE FUNCTION public.purgar_intentos_emparejamiento() RETURNS void

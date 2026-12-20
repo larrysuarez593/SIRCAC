@@ -1,5 +1,18 @@
 # Guía de contribución para agentes
 
+## Estado del proyecto
+
+SIRCAC sigue en desarrollo. No hay producción, dispositivos ni datos reales, ni versión 1.0.0. Antes de 1.0 se aplanarán las migraciones en un esquema inicial limpio; por tanto, no hace falta mantener compatibilidad con datos previos. Trabaja solo en ramas y PR, nunca en `main`. Usa únicamente el proyecto Supabase de desarrollo y datos ficticios. No incluyas claves `service_role` en código, diffs, logs ni mensajes.
+
+## Antes de 1.0
+
+- Aplanar las migraciones en un esquema inicial limpio.
+- Activar `pg_cron` en el proyecto Supabase de desarrollo.
+- Añadir secret scanning.
+- Rotar claves antes de 1.0.
+- Configurar CI.
+- Preparar la aplicación de escritorio del Administrador.
+
 ## Estructura
 
 - `domain/` contiene modelos, reglas, contratos y casos de uso Java independientes de Android.
