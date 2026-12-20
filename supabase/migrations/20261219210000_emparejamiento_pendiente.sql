@@ -5,8 +5,10 @@ ALTER TABLE public.dispositivos ADD COLUMN IF NOT EXISTS reemplaza_a uuid REFERE
 ALTER TABLE public.dispositivos ADD COLUMN IF NOT EXISTS aprobado_en timestamptz;
 ALTER TABLE public.dispositivos ADD COLUMN IF NOT EXISTS aprobado_por uuid REFERENCES auth.users(id);
 ALTER TABLE public.dispositivos ADD COLUMN IF NOT EXISTS revocado_por uuid REFERENCES auth.users(id);
+-- El formato histórico eran dos UUID (244 bits aleatorios), no 256 bits.
+-- No hay evidencia persistida para certificar un secreto de 256 bits: reenrolar todos los activos.
 UPDATE public.dispositivos SET estado = CASE WHEN NOT activo OR revocado_en IS NOT NULL THEN 'REVOCADO'
- WHEN token_hash IS NULL THEN 'REQUIERE_REENROLAR' ELSE 'APROBADO' END WHERE estado IS NULL;
+ ELSE 'REQUIERE_REENROLAR' END WHERE estado IS NULL;
 UPDATE public.dispositivos SET activo = false WHERE estado <> 'APROBADO' AND activo;
 UPDATE public.dispositivos SET revocado_en = creado_en WHERE estado = 'REVOCADO' AND revocado_en IS NULL;
 ALTER TABLE public.dispositivos ALTER COLUMN estado SET NOT NULL;
@@ -29,13 +31,18 @@ ALTER TABLE public.codigos_emparejamiento ADD COLUMN IF NOT EXISTS formato small
 UPDATE public.codigos_emparejamiento SET usado=true WHERE formato=1 AND NOT usado;
 ALTER TABLE public.codigos_emparejamiento ALTER COLUMN formato SET DEFAULT 2;
 ALTER TABLE public.membresias_auth ADD COLUMN IF NOT EXISTS cargo text;
+ALTER TABLE public.membresias_auth DROP CONSTRAINT IF EXISTS membresias_auth_cargo_valido;
+ALTER TABLE public.membresias_auth ADD CONSTRAINT membresias_auth_cargo_valido CHECK (cargo IN ('PRESIDENTE','VICEPRESIDENTE','TESORERO','COMITE_CREDITO','COMITE_FISCALIZACION','SECRETARIO','SOCIO_COMUN'));
 CREATE TABLE IF NOT EXISTS public.administradores_sistema(user_id uuid PRIMARY KEY REFERENCES auth.users(id), activo boolean NOT NULL DEFAULT true);
 CREATE TABLE IF NOT EXISTS public.intentos_emparejamiento(
  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
  id_instalacion text NOT NULL CHECK (char_length(id_instalacion) BETWEEN 8 AND 128),
+ caja_id text,
  hora timestamptz NOT NULL DEFAULT now(),
  resultado text NOT NULL CHECK (resultado IN ('LIMITADO','RECHAZADO','SOLICITADO')));
 CREATE INDEX IF NOT EXISTS intentos_hora ON public.intentos_emparejamiento(hora);
+CREATE UNIQUE INDEX IF NOT EXISTS dispositivos_token_hash_nn_uq ON public.dispositivos(token_hash) WHERE token_hash IS NOT NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS codigos_caja_codigo_hash_uq ON public.codigos_emparejamiento(caja_id,codigo_hash);
 ALTER TABLE public.codigos_emparejamiento ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.dispositivos ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.intentos_emparejamiento ENABLE ROW LEVEL SECURITY;
@@ -97,10 +104,16 @@ BEGIN
  RETURNING * INTO v;
  RETURN QUERY SELECT v.conteo<=p_limite,CASE WHEN v.conteo<=p_limite THEN 0 ELSE greatest(1,ceil(extract(epoch FROM v.ventana_inicio+w-t))::integer) END;
 END $$;
-CREATE OR REPLACE FUNCTION public.registrar_resultado_emparejamiento(p_id text,p_resultado text)
-RETURNS void LANGUAGE sql SECURITY DEFINER SET search_path='' AS $$
- INSERT INTO public.intentos_emparejamiento(id_instalacion,resultado) VALUES(p_id,p_resultado)
-$$;
+CREATE OR REPLACE FUNCTION public.registrar_resultado_emparejamiento(p_id text,p_resultado text,p_caja text DEFAULT NULL)
+RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$
+DECLARE v_caja text; v_lim record; BEGIN
+ INSERT INTO public.intentos_emparejamiento(id_instalacion,caja_id,resultado) VALUES(p_id,p_caja,p_resultado);
+ IF p_resultado='RECHAZADO' THEN
+  SELECT reintentar_en_segundos, permitido INTO v_lim FROM public.verificar_rate_limit('pair:CANJE:caja:'||encode(sha256(convert_to(coalesce(p_caja,'desconocida'),'UTF8')),'hex'),10,900);
+  IF NOT v_lim.permitido AND NOT EXISTS (SELECT 1 FROM public.intentos_emparejamiento WHERE caja_id=p_caja AND resultado='LIMITADO' AND hora>now()-interval '15 minutes') THEN
+   INSERT INTO public.intentos_emparejamiento(id_instalacion,caja_id,resultado) VALUES(p_id,p_caja,'LIMITADO'); END IF;
+ END IF;
+END $$;
 CREATE OR REPLACE FUNCTION public.controlar_intento_emparejamiento(
  p_ip_hash text,p_id text,p_caja text,p_operacion text,p_codigo_hash text DEFAULT NULL)
 RETURNS TABLE(permitido boolean,reintentar_en_segundos integer)
@@ -112,17 +125,18 @@ BEGIN
  OR (p_operacion='CANJE' AND (p_codigo_hash IS NULL OR p_codigo_hash !~ '^[0-9a-f]{64}$'))
  THEN RETURN QUERY SELECT false,1; RETURN; END IF;
  pref := 'pair:'||p_operacion||':';
- SELECT * INTO a FROM public.verificar_rate_limit(pref||'global',300,60);
- SELECT * INTO b FROM public.verificar_rate_limit(pref||'ip:'||p_ip_hash,20,60);
- SELECT * INTO c FROM public.verificar_rate_limit(pref||'inst:'||encode(sha256(convert_to(p_id,'UTF8')),'hex'),8,300);
- SELECT * INTO d FROM public.verificar_rate_limit(pref||'caja:'||encode(sha256(convert_to(p_caja,'UTF8')),'hex'),60,300);
- IF p_operacion='CANJE' THEN
- SELECT * INTO e FROM public.verificar_rate_limit(pref||'codigo:'||encode(sha256(convert_to(p_codigo_hash,'UTF8')),'hex'),5,300);
- ELSE SELECT true AS permitido,0 AS reintentar_en_segundos INTO e; END IF;
- IF NOT(a.permitido AND b.permitido AND c.permitido AND d.permitido AND e.permitido) THEN
- PERFORM public.registrar_resultado_emparejamiento(p_id,'LIMITADO'); END IF;
- RETURN QUERY SELECT a.permitido AND b.permitido AND c.permitido AND d.permitido AND e.permitido,
- greatest(a.reintentar_en_segundos,b.reintentar_en_segundos,c.reintentar_en_segundos,d.reintentar_en_segundos,e.reintentar_en_segundos);
+ SELECT true AS permitido,0 AS reintentar_en_segundos INTO a;
+ SELECT true AS permitido,0 AS reintentar_en_segundos INTO b;
+ SELECT true AS permitido,0 AS reintentar_en_segundos INTO c;
+ SELECT true AS permitido,0 AS reintentar_en_segundos INTO e;
+ SELECT coalesce(r.conteo,0)<10 AS permitido,
+   CASE WHEN coalesce(r.conteo,0)<10 THEN 0 ELSE greatest(1,ceil(extract(epoch FROM r.ventana_inicio+interval '15 minutes'-now()))::integer) END AS reintentar_en_segundos
+ INTO d FROM (SELECT 1) x LEFT JOIN public.rate_limits r
+ ON r.clave='pair:CANJE:caja:'||encode(sha256(convert_to(p_caja,'UTF8')),'hex');
+ IF NOT d.permitido AND NOT EXISTS (SELECT 1 FROM public.intentos_emparejamiento WHERE caja_id=p_caja AND resultado='LIMITADO' AND hora>now()-interval '15 minutes') THEN
+  INSERT INTO public.intentos_emparejamiento(id_instalacion,caja_id,resultado) VALUES(p_id,p_caja,'LIMITADO');
+ END IF;
+ RETURN QUERY SELECT d.permitido,d.reintentar_en_segundos;
 END $$;
 CREATE OR REPLACE FUNCTION public.purgar_intentos_emparejamiento() RETURNS void
 LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$ BEGIN
@@ -155,18 +169,30 @@ RETURNS TABLE(dispositivo_id uuid,estado text) LANGUAGE plpgsql SECURITY DEFINER
 DECLARE v_caja text; v uuid; BEGIN
  UPDATE public.codigos_emparejamiento SET usado=true,usado_en=now()
  WHERE codigo_hash=p_hash AND caja_id=p_caja AND formato=2 AND usado=false AND vence_en>now() RETURNING caja_id INTO v_caja;
- IF NOT FOUND THEN PERFORM public.registrar_resultado_emparejamiento(p_id,'RECHAZADO'); RETURN; END IF;
- v := public.crear_solicitud_dispositivo(v_caja,p_id,p_token);
- PERFORM public.registrar_resultado_emparejamiento(p_id,'SOLICITADO'); RETURN QUERY SELECT v,'PENDIENTE'::text;
+ IF NOT FOUND THEN PERFORM public.registrar_resultado_emparejamiento(p_id,'RECHAZADO',p_caja); RETURN; END IF;
+ BEGIN v := public.crear_solicitud_dispositivo(v_caja,p_id,p_token);
+ EXCEPTION WHEN OTHERS THEN PERFORM public.registrar_resultado_emparejamiento(p_id,'RECHAZADO',p_caja); RETURN; END;
+ PERFORM public.registrar_resultado_emparejamiento(p_id,'SOLICITADO',p_caja); RETURN QUERY SELECT v,'PENDIENTE'::text;
+END $$;
+-- Compatibilidad del endpoint: la caja se resuelve desde el código, nunca desde el cliente.
+CREATE OR REPLACE FUNCTION public.consumir_codigo_emparejamiento(p_hash text,p_id text,p_token text)
+RETURNS TABLE(ok boolean,caja_id text) LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$
+DECLARE v_caja text; v record;
+BEGIN
+ SELECT c.caja_id INTO v_caja FROM public.codigos_emparejamiento c
+ WHERE c.codigo_hash=p_hash AND c.formato=2 AND NOT c.usado AND c.vence_en>now() LIMIT 1;
+ IF NOT FOUND THEN RETURN QUERY SELECT false,NULL::text; RETURN; END IF;
+ SELECT * INTO v FROM public.consumir_codigo_emparejamiento(p_hash,v_caja,p_id,p_token);
+ IF NOT FOUND THEN RETURN QUERY SELECT false,NULL::text; ELSE RETURN QUERY SELECT true,v_caja; END IF;
 END $$;
 -- El backend aporta únicamente el uid obtenido del JWT verificado.
 CREATE OR REPLACE FUNCTION public.solicitar_vinculacion_sesion(p_uid uuid,p_caja text,p_autorizante text,p_id text,p_token text)
 RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$ DECLARE v uuid; BEGIN
  IF NOT EXISTS(SELECT 1 FROM public.membresias_auth WHERE user_id=p_uid AND caja=p_caja AND activo AND cargo IN ('PRESIDENTE','TESORERO'))
  OR NOT EXISTS(SELECT 1 FROM public.dispositivos WHERE caja_id=p_caja AND token_hash=p_autorizante AND estado='APROBADO')
- THEN PERFORM public.registrar_resultado_emparejamiento(p_id,'RECHAZADO'); RETURN NULL; END IF;
+ THEN PERFORM public.registrar_resultado_emparejamiento(p_id,'RECHAZADO',p_caja); RETURN NULL; END IF;
  v := public.crear_solicitud_dispositivo(p_caja,p_id,p_token);
- PERFORM public.registrar_resultado_emparejamiento(p_id,'SOLICITADO'); RETURN v;
+ PERFORM public.registrar_resultado_emparejamiento(p_id,'SOLICITADO',p_caja); RETURN v;
 END $$;
 CREATE OR REPLACE FUNCTION public.aprobar_dispositivo(p_id uuid,p_admin uuid) RETURNS boolean
 LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$ BEGIN
@@ -193,13 +219,15 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path='' AS $$
  SELECT id FROM public.dispositivos WHERE token_hash=p_hash AND caja_id=p_caja AND estado='APROBADO' AND token_hash IS NOT NULL
 $$;
 DO $$ DECLARE f regprocedure; BEGIN
- FOR f IN SELECT p.oid::regprocedure FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
- WHERE n.nspname='public' AND p.proname IN ('controlar_estado_dispositivo','verificar_rate_limit',
- 'registrar_resultado_emparejamiento','controlar_intento_emparejamiento','purgar_intentos_emparejamiento',
- 'emitir_codigo_emparejamiento','crear_solicitud_dispositivo','consumir_codigo_emparejamiento',
- 'solicitar_vinculacion_sesion','aprobar_dispositivo','revocar_dispositivo','estado_dispositivo','dispositivo_para_sync') LOOP
- EXECUTE format('REVOKE ALL ON FUNCTION %s FROM PUBLIC, anon, authenticated',f);
- EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO service_role',f);
+ FOR f IN SELECT p.oid::regprocedure FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' LOOP
+  EXECUTE format('REVOKE ALL ON FUNCTION %s FROM PUBLIC, anon, authenticated',f);
+  EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO service_role',f);
  END LOOP;
+END $$;
+DO $$ BEGIN
+ IF EXISTS (SELECT 1 FROM pg_extension WHERE extname='pg_cron') THEN
+  PERFORM cron.unschedule(jobid) FROM cron.job WHERE jobname='sircac-purgar-intentos-emparejamiento';
+  PERFORM cron.schedule('sircac-purgar-intentos-emparejamiento','15 3 * * *','SELECT public.purgar_intentos_emparejamiento()');
+ ELSE RAISE EXCEPTION 'La extensión pg_cron debe estar instalada antes de esta migración'; END IF;
 END $$;
 COMMIT;

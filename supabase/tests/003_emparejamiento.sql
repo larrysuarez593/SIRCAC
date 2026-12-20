@@ -21,12 +21,11 @@ ALTER TABLE public.dispositivos ALTER COLUMN token_hash DROP NOT NULL;
 INSERT INTO public.dispositivos(caja_id,id_instalacion,token_hash,activo) VALUES
  ('caja-1','legacy-valid',repeat('1',64),true),('caja-1','legacy-null',NULL,true),
  ('caja-1','legacy-revoked',repeat('2',64),false);
-\ir ../migrations/003_emparejamiento_pendiente.sql
-\ir ../migrations/003_emparejamiento_pendiente.sql
+\ir ../migrations/20261219210000_emparejamiento_pendiente.sql
 CREATE FUNCTION pg_temp.exigir(ok boolean, mensaje text) RETURNS void LANGUAGE plpgsql AS $$ BEGIN
  IF ok IS DISTINCT FROM true THEN RAISE EXCEPTION 'Fallo: %',mensaje; END IF; END $$;
 SELECT pg_temp.exigir((SELECT estado='REQUIERE_REENROLAR' FROM public.dispositivos WHERE id_instalacion='legacy-null'),'sin hash');
-SELECT pg_temp.exigir(public.dispositivo_para_sync(repeat('1',64),'caja-1') IS NOT NULL,'legacy válido');
+SELECT pg_temp.exigir((SELECT estado='REQUIERE_REENROLAR' FROM public.dispositivos WHERE id_instalacion='legacy-valid'),'token histórico inferior a 256 bits requiere reenrolamiento');
 SELECT pg_temp.exigir(public.dispositivo_para_sync(NULL,'caja-1') IS NULL,'hash nulo');
 INSERT INTO auth.users VALUES ('00000000-0000-0000-0000-000000000001'),('00000000-0000-0000-0000-000000000002'),('00000000-0000-0000-0000-000000000003');
 INSERT INTO public.administradores_sistema VALUES ('00000000-0000-0000-0000-000000000001',true);
@@ -94,10 +93,14 @@ SELECT pg_temp.exigir(public.solicitar_vinculacion_sesion('00000000-0000-0000-00
 UPDATE public.membresias_auth SET activo=true;
 SELECT pg_temp.exigir(public.solicitar_vinculacion_sesion('00000000-0000-0000-0000-000000000002',
  'caja-2',repeat('1',64),'sesion-otra',repeat('5',64)) IS NULL,'otra caja');
-DO $$ DECLARE i integer; ok boolean; BEGIN FOR i IN 1..5 LOOP
- SELECT permitido INTO ok FROM public.controlar_intento_emparejamiento(repeat('c',64),'limite-01','caja-1','CANJE',repeat('d',64));
- PERFORM pg_temp.exigir(ok,'límite inicial'); END LOOP; END $$;
-SELECT pg_temp.exigir((SELECT NOT permitido FROM public.controlar_intento_emparejamiento(repeat('c',64),'limite-01','caja-1','CANJE',repeat('d',64))),'límite');
+DO $$ DECLARE i integer; ok boolean; BEGIN
+ FOR i IN 1..12 LOOP
+  SELECT permitido INTO ok FROM public.controlar_intento_emparejamiento(repeat('c',64),'limite-01','caja-limit','CANJE',repeat('d',64));
+  IF i<=10 THEN PERFORM pg_temp.exigir(ok,'diez consultas permitidas'); ELSE PERFORM pg_temp.exigir(NOT ok,'bloqueo por fallos'); END IF;
+  IF i<=11 THEN PERFORM public.registrar_resultado_emparejamiento('limite-01','RECHAZADO','caja-limit'); END IF;
+ END LOOP;
+ PERFORM pg_temp.exigir((SELECT count(*)=1 FROM public.intentos_emparejamiento WHERE caja_id='caja-limit' AND resultado='LIMITADO'),'LIMITADO una vez por caja/ventana');
+END $$;
 CREATE EXTENSION IF NOT EXISTS dblink WITH SCHEMA public;
 \if :{?conexion}
 \else
@@ -121,3 +124,44 @@ CREATE TEMP TABLE resultado_b AS SELECT * FROM dblink_get_result('b') AS t(id uu
 SELECT pg_temp.exigir((SELECT count(*)=1 FROM resultado_a) AND (SELECT count(*)=0 FROM resultado_b),'canje único');
 SELECT dblink_disconnect('a'); SELECT dblink_disconnect('b');
 SELECT 'Pruebas 003 correctas' AS resultado;
+
+-- UNIQUE: token_hash ya es UNIQUE en 001 (permite múltiples NULL); 003 agrega la unicidad de (caja_id,codigo_hash).
+SELECT pg_temp.exigir(EXISTS(SELECT 1 FROM pg_constraint WHERE conrelid='public.dispositivos'::regclass AND contype='u' AND pg_get_constraintdef(oid) LIKE '%token_hash%'),'UNIQUE token_hash de 001');
+SELECT pg_temp.exigir(EXISTS(SELECT 1 FROM pg_indexes WHERE schemaname='public' AND indexname='codigos_caja_codigo_hash_uq'),'UNIQUE caja_id,codigo_hash');
+DO $$ BEGIN
+ BEGIN INSERT INTO public.codigos_emparejamiento(caja_id,codigo_hash,vence_en) VALUES('caja-1',repeat('f',64),now()+interval '1 minute'),('caja-1',repeat('f',64),now()+interval '1 minute'); RAISE EXCEPTION 'UNIQUE caja/código omitido'; EXCEPTION WHEN unique_violation THEN NULL; END;
+ BEGIN INSERT INTO public.dispositivos(caja_id,id_instalacion,token_hash) VALUES('caja-1','uniq-legacy-1',repeat('9',64)),('caja-1','uniq-legacy-2',repeat('9',64)); RAISE EXCEPTION 'UNIQUE token omitido'; EXCEPTION WHEN unique_violation THEN NULL; END;
+END $$;
+
+-- Transiciones, vencimiento, cargo y shape de permisos.
+DO $$ DECLARE d uuid; BEGIN
+ SELECT dispositivo_id INTO d FROM nuevo;
+ BEGIN UPDATE public.dispositivos SET estado='APROBADO',activo=true,aprobado_por='00000000-0000-0000-0000-000000000001',aprobado_en=now() WHERE id=d;
+ RAISE EXCEPTION 'REVOCADO -> APROBADO permitido'; EXCEPTION WHEN raise_exception THEN
+  IF SQLERRM='REVOCADO -> APROBADO permitido' THEN RAISE; END IF;
+ END;
+END $$;
+INSERT INTO public.dispositivos(caja_id,id_instalacion,token_hash,estado,activo) VALUES ('caja-exp','expirado-01',repeat('8',64),'PENDIENTE',false);
+ALTER TABLE public.dispositivos DISABLE TRIGGER trg_controlar_estado_dispositivo;
+UPDATE public.dispositivos SET creado_en=now()-interval '8 days' WHERE id_instalacion='expirado-01';
+ALTER TABLE public.dispositivos ENABLE TRIGGER trg_controlar_estado_dispositivo;
+SELECT pg_temp.exigir(NOT public.aprobar_dispositivo((SELECT id FROM public.dispositivos WHERE id_instalacion='expirado-01'),'00000000-0000-0000-0000-000000000001'),'pendiente vencido no aprobable');
+DO $$ BEGIN
+ BEGIN INSERT INTO public.membresias_auth(user_id,dni,caja,cargo) VALUES('00000000-0000-0000-0000-000000000002','dni-bad','caja-1','CARGO_INVALIDO'); RAISE EXCEPTION 'Cargo inválido permitido'; EXCEPTION WHEN check_violation THEN NULL; END;
+END $$;
+SELECT pg_temp.exigir((SELECT cargo='PRESIDENTE' FROM public.membresias_auth WHERE dni='dni-1'),'Cargo.java vinculado');
+DO $$ DECLARE r text; BEGIN
+ FOREACH r IN ARRAY ARRAY['anon','authenticated'] LOOP
+  IF EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND has_function_privilege(r,p.oid,'EXECUTE')) THEN
+   RAISE EXCEPTION '% puede ejecutar una función public',r;
+  END IF;
+ END LOOP;
+ IF EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND NOT has_function_privilege('service_role',p.oid,'EXECUTE')) THEN
+  RAISE EXCEPTION 'service_role no ejecuta todas las funciones public';
+ END IF;
+END $$;
+SET ROLE service_role;
+DO $$ BEGIN
+ BEGIN INSERT INTO public.administradores_sistema(user_id) VALUES('00000000-0000-0000-0000-000000000003'); RAISE EXCEPTION 'service_role insertó administrador'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+END $$;
+RESET ROLE;

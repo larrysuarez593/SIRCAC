@@ -44,12 +44,12 @@ La implementación actual de `sync-pull` utiliza el token del dispositivo y filt
 
 ## Emparejamiento y revocación
 
-La migración 003 conserva dispositivos aprobados con hash válido. Los activos sin hash requieren reenrolamiento. Una solicitud nueva queda PENDIENTE y vence a los siete días. El reenrolamiento revoca la fila anterior y registra `reemplaza_a`. REVOCADO es terminal.
+La migración `20261219193000_emparejamiento_pendiente.sql` pasa a `REQUIERE_REENROLAR` todos los dispositivos heredados que aún estaban activos: el token anterior se generaba como dos UUID y no acredita 256 bits aleatorios. Los inactivos quedan `REVOCADO`. Una solicitud nueva queda PENDIENTE y vence a los siete días. El reenrolamiento revoca la fila anterior y registra `reemplaza_a`. REVOCADO es terminal.
 
 El administrador provisiona las cuentas de Supabase Auth mediante invitación desde el panel y asigna la membresía y el cargo desde acceso SQL privilegiado. El usuario acepta la invitación y establece su contraseña. El diseño usa la misma contraseña para el acceso en línea y local, con verificadores independientes. La derivación local y su migración corresponden a la etapa de credenciales. Nunca se copia el verificador interno de Supabase Auth.
 
 La solicitud con sesión requiere JWT validado y secreto de un dispositivo aprobado de la misma caja. El servidor consulta la membresía activa y el cargo en cada petición. Presidente y Tesorero pueden solicitar vinculación. La aprobación corresponde al Administrador.
 
-La revocación se conoce al reconectar. La interfaz deberá bloquear nuevas operaciones y ofrecer exportar los cambios pendientes cifrados para el Administrador. No se borran datos ni se envían automáticamente esos cambios. El Administrador los revisará como conflictos manuales. La recuperación y la interfaz siguen pendientes de las subetapas correspondientes.
+La aplicación detecta `REQUIERE_REENROLAR` consultando el estado del token al conectar. Debe detener la sincronización con ese token y mostrar “Este dispositivo debe volver a vincularse”; el usuario inicia el flujo de emparejamiento con un nuevo código. No se borran datos ni cambios pendientes; se conservan para su revisión administrativa.
 
-Las funciones SQL privilegiadas se invocan mediante el backend. El secreto HMAC del código permanece en el servidor. La purga de intentos a 90 días requiere ejecutar periódicamente `purgar_intentos_emparejamiento()`. Las Edge Functions nuevas aún deben validar JWT, secretos y límites antes del despliegue.
+Las funciones SQL privilegiadas se invocan mediante el backend. `PAIR_IP_HMAC_SECRET` debe configurarse como secreto de Edge Functions y tener al menos 32 caracteres; la IP se registra como HMAC-SHA-256. La migración exige que `pg_cron` esté instalada y programa diariamente la purga de intentos a 90 días. La migración y las Edge Functions de emparejamiento se despliegan juntas: no desplegar una sin la otra ni aplicarlas al proyecto remoto antes de completar la revisión 1B.
