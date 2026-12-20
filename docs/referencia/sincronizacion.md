@@ -38,6 +38,18 @@ Cada solicitud de descarga debe identificar al usuario mediante un JWT de Supaba
 
 Las políticas RLS deben limitar cada fila al alcance autorizado. Si una Edge Function consulta con `service_role`, debe comprobar explícitamente la identidad, la caja y los permisos antes de leer o devolver datos, ya que ese rol puede eludir RLS. También deben limitarse los eventos de sincronización y los datos de una descarga inicial.
 
-El token de dispositivo identifica la instalación y permite revocarla. La descarga individual requiere además la autorización del socio. Sin conexión, los cambios de permisos se conocen al reconectar. Al sincronizar se deben retirar los datos locales cuyo acceso se haya revocado.
+El token de dispositivo identifica la instalación y permite revocarla. La descarga individual requiere además la autorización del socio. Sin conexión, los cambios de permisos se conocen al reconectar. La revocación conserva los datos locales y los cambios pendientes para revisión administrativa.
 
 La implementación actual de `sync-pull` utiliza el token del dispositivo y filtra por caja. Las restricciones por socio y cargo descritas aquí siguen pendientes de implementación y validación.
+
+## Emparejamiento y revocación
+
+La migración 003 conserva dispositivos aprobados con hash válido. Los activos sin hash requieren reenrolamiento. Una solicitud nueva queda PENDIENTE y vence a los siete días. El reenrolamiento revoca la fila anterior y registra `reemplaza_a`. REVOCADO es terminal.
+
+El administrador provisiona las cuentas de Supabase Auth mediante invitación desde el panel y asigna la membresía y el cargo desde acceso SQL privilegiado. El usuario acepta la invitación y establece su contraseña. El diseño usa la misma contraseña para el acceso en línea y local, con verificadores independientes. La derivación local y su migración corresponden a la etapa de credenciales. Nunca se copia el verificador interno de Supabase Auth.
+
+La solicitud con sesión requiere JWT validado y secreto de un dispositivo aprobado de la misma caja. El servidor consulta la membresía activa y el cargo en cada petición. Presidente y Tesorero pueden solicitar vinculación. La aprobación corresponde al Administrador.
+
+La revocación se conoce al reconectar. La interfaz deberá bloquear nuevas operaciones y ofrecer exportar los cambios pendientes cifrados para el Administrador. No se borran datos ni se envían automáticamente esos cambios. El Administrador los revisará como conflictos manuales. La recuperación y la interfaz siguen pendientes de las subetapas correspondientes.
+
+Las funciones SQL privilegiadas se invocan mediante el backend. El secreto HMAC del código permanece en el servidor. La purga de intentos a 90 días requiere ejecutar periódicamente `purgar_intentos_emparejamiento()`. Las Edge Functions nuevas aún deben validar JWT, secretos y límites antes del despliegue.

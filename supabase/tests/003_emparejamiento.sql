@@ -1,0 +1,114 @@
+-- Solo PostgreSQL 16 vacío y desechable, como superusuario. Requiere dblink.
+\set ON_ERROR_STOP on
+DO $$ BEGIN
+ IF to_regnamespace('auth') IS NOT NULL OR to_regclass('public.dispositivos') IS NOT NULL THEN
+ RAISE EXCEPTION 'Use una base vacía'; END IF;
+ IF NOT EXISTS(SELECT 1 FROM pg_roles WHERE rolname='anon') THEN CREATE ROLE anon; END IF;
+ IF NOT EXISTS(SELECT 1 FROM pg_roles WHERE rolname='authenticated') THEN CREATE ROLE authenticated; END IF;
+ IF NOT EXISTS(SELECT 1 FROM pg_roles WHERE rolname='service_role') THEN CREATE ROLE service_role BYPASSRLS; END IF;
+END $$;
+CREATE SCHEMA auth;
+CREATE TABLE auth.users(id uuid PRIMARY KEY);
+CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS
+ $$ SELECT (nullif(current_setting('request.jwt.claims',true),'')::jsonb->>'sub')::uuid $$;
+GRANT USAGE ON SCHEMA auth TO authenticated,anon;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT EXECUTE ON FUNCTIONS TO anon,authenticated;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO anon,authenticated;
+\ir ../migrations/001_sync_inicial.sql
+\ir ../migrations/002_hardening_seguridad.sql
+\ir ../migrations/20261219191949_auth_route_memberships.sql
+ALTER TABLE public.dispositivos ALTER COLUMN token_hash DROP NOT NULL;
+INSERT INTO public.dispositivos(caja_id,id_instalacion,token_hash,activo) VALUES
+ ('caja-1','legacy-valid',repeat('1',64),true),('caja-1','legacy-null',NULL,true),
+ ('caja-1','legacy-revoked',repeat('2',64),false);
+\ir ../migrations/003_emparejamiento_pendiente.sql
+\ir ../migrations/003_emparejamiento_pendiente.sql
+CREATE FUNCTION pg_temp.exigir(ok boolean, mensaje text) RETURNS void LANGUAGE plpgsql AS $$ BEGIN
+ IF ok IS DISTINCT FROM true THEN RAISE EXCEPTION 'Fallo: %',mensaje; END IF; END $$;
+SELECT pg_temp.exigir((SELECT estado='REQUIERE_REENROLAR' FROM public.dispositivos WHERE id_instalacion='legacy-null'),'sin hash');
+SELECT pg_temp.exigir(public.dispositivo_para_sync(repeat('1',64),'caja-1') IS NOT NULL,'legacy válido');
+SELECT pg_temp.exigir(public.dispositivo_para_sync(NULL,'caja-1') IS NULL,'hash nulo');
+INSERT INTO auth.users VALUES ('00000000-0000-0000-0000-000000000001'),('00000000-0000-0000-0000-000000000002');
+INSERT INTO public.administradores_sistema VALUES ('00000000-0000-0000-0000-000000000001',true);
+INSERT INTO public.membresias_auth(user_id,dni,caja,cargo) VALUES
+ ('00000000-0000-0000-0000-000000000002','dni-1','caja-1','PRESIDENTE');
+SET ROLE authenticated;
+SELECT set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-000000000002","role":"authenticated"}',false);
+DO $$ BEGIN IF (SELECT count(*) FROM public.membresias_auth)<>1 THEN RAISE EXCEPTION 'RLS'; END IF; END $$;
+RESET ROLE;
+SET ROLE anon;
+DO $$ DECLARE t text; BEGIN
+ FOREACH t IN ARRAY ARRAY['codigos_emparejamiento','dispositivos','intentos_emparejamiento','rate_limits','membresias_auth'] LOOP
+ BEGIN EXECUTE format('SELECT * FROM public.%I LIMIT 1',t); RAISE EXCEPTION 'SELECT permitido'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+ BEGIN EXECUTE format('INSERT INTO public.%I DEFAULT VALUES',t); RAISE EXCEPTION 'INSERT permitido'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+ END LOOP;
+ BEGIN PERFORM public.aprobar_dispositivo(NULL,NULL); RAISE EXCEPTION 'RPC permitida'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+END $$;
+RESET ROLE;
+-- Comprobar todos los permisos DML y RPC para ambos roles.
+DO $$ DECLARE r text; t text; f text; op text; BEGIN
+ FOREACH r IN ARRAY ARRAY['anon','authenticated'] LOOP
+  FOREACH t IN ARRAY ARRAY['codigos_emparejamiento','dispositivos','intentos_emparejamiento','rate_limits'] LOOP
+   FOREACH op IN ARRAY ARRAY['SELECT','INSERT','UPDATE','DELETE'] LOOP
+    IF has_table_privilege(r,'public.'||t,op) THEN RAISE EXCEPTION '% tiene % en %',r,op,t; END IF;
+   END LOOP;
+  END LOOP;
+  FOREACH f IN ARRAY ARRAY['public.consumir_codigo_emparejamiento(text,text,text,text)',
+   'public.aprobar_dispositivo(uuid,uuid)','public.revocar_dispositivo(uuid,uuid)',
+   'public.solicitar_vinculacion_sesion(uuid,text,text,text,text)'] LOOP
+   IF has_function_privilege(r,f,'EXECUTE') THEN RAISE EXCEPTION '% ejecuta %',r,f; END IF;
+  END LOOP;
+ END LOOP;
+END $$;
+SET ROLE authenticated;
+DO $$ BEGIN
+ BEGIN PERFORM public.consumir_codigo_emparejamiento(NULL,NULL,NULL,NULL);
+ RAISE EXCEPTION 'Canje permitido'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+ BEGIN PERFORM public.revocar_dispositivo(NULL,NULL);
+ RAISE EXCEPTION 'Revocación permitida'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+END $$;
+RESET ROLE;
+SELECT pg_temp.exigir(NOT has_function_privilege('authenticated','public.aprobar_dispositivo(uuid,uuid)','EXECUTE'),'RPC authenticated');
+SELECT public.emitir_codigo_emparejamiento('caja-1',repeat('a',64),'00000000-0000-0000-0000-000000000001');
+CREATE TEMP TABLE nuevo AS SELECT * FROM public.consumir_codigo_emparejamiento(repeat('a',64),'caja-1','legacy-null',repeat('3',64));
+SELECT pg_temp.exigir((SELECT n.estado='PENDIENTE' AND o.estado='REVOCADO' FROM public.dispositivos n
+ JOIN public.dispositivos o ON o.id=n.reemplaza_a WHERE n.id=(SELECT dispositivo_id FROM nuevo)),'reenrolamiento');
+SELECT pg_temp.exigir((SELECT count(*)=0 FROM public.consumir_codigo_emparejamiento(repeat('a',64),'caja-1','otro-id-1',repeat('4',64))),'reuso');
+SELECT pg_temp.exigir(public.dispositivo_para_sync(repeat('3',64),'caja-1') IS NULL,'pendiente');
+SELECT pg_temp.exigir(public.aprobar_dispositivo((SELECT dispositivo_id FROM nuevo),'00000000-0000-0000-0000-000000000001'),'aprobar');
+SELECT pg_temp.exigir(public.revocar_dispositivo((SELECT dispositivo_id FROM nuevo),'00000000-0000-0000-0000-000000000001'),'revocar');
+SELECT pg_temp.exigir(public.dispositivo_para_sync(repeat('3',64),'caja-1') IS NULL,'secreto revocado');
+SELECT pg_temp.exigir(NOT public.aprobar_dispositivo((SELECT dispositivo_id FROM nuevo),'00000000-0000-0000-0000-000000000001'),'terminal');
+UPDATE public.membresias_auth SET activo=false;
+SELECT pg_temp.exigir(public.solicitar_vinculacion_sesion('00000000-0000-0000-0000-000000000002',
+ 'caja-1',repeat('1',64),'sesion-rev',repeat('5',64)) IS NULL,'membresía revocada');
+UPDATE public.membresias_auth SET activo=true;
+SELECT pg_temp.exigir(public.solicitar_vinculacion_sesion('00000000-0000-0000-0000-000000000002',
+ 'caja-2',repeat('1',64),'sesion-otra',repeat('5',64)) IS NULL,'otra caja');
+DO $$ DECLARE i integer; ok boolean; BEGIN FOR i IN 1..5 LOOP
+ SELECT permitido INTO ok FROM public.controlar_intento_emparejamiento(repeat('c',64),'limite-01','caja-1','CANJE',repeat('d',64));
+ PERFORM pg_temp.exigir(ok,'límite inicial'); END LOOP; END $$;
+SELECT pg_temp.exigir((SELECT NOT permitido FROM public.controlar_intento_emparejamiento(repeat('c',64),'limite-01','caja-1','CANJE',repeat('d',64))),'límite');
+CREATE EXTENSION IF NOT EXISTS dblink WITH SCHEMA public;
+\if :{?conexion}
+\else
+SELECT format('dbname=%L host=%L port=%L user=%L',current_database(),split_part(current_setting('unix_socket_directories'),',',1),current_setting('port'),current_user) AS conexion \gset
+\endif
+SELECT public.emitir_codigo_emparejamiento('caja-1',repeat('e',64),'00000000-0000-0000-0000-000000000001');
+SELECT dblink_connect('a', :'conexion');
+SELECT dblink_connect('b', :'conexion'||' application_name=sircac_canjes_b');
+SELECT dblink_exec('a','BEGIN');
+CREATE TEMP TABLE resultado_a AS SELECT * FROM dblink('a',
+ $$ SELECT * FROM public.consumir_codigo_emparejamiento(repeat('e',64),'caja-1','concurrente-a',repeat('a',64)) $$) AS t(id uuid,estado text);
+SELECT dblink_send_query('b',
+ $$ SELECT * FROM public.consumir_codigo_emparejamiento(repeat('e',64),'caja-1','concurrente-b',repeat('b',64)) $$);
+DO $$ DECLARE i integer; bloqueado boolean:=false; BEGIN FOR i IN 1..100 LOOP
+ PERFORM pg_stat_clear_snapshot();
+ SELECT EXISTS(SELECT 1 FROM pg_stat_activity WHERE application_name='sircac_canjes_b' AND wait_event_type='Lock') INTO bloqueado;
+ EXIT WHEN bloqueado; PERFORM pg_sleep(0.05); END LOOP;
+ PERFORM pg_temp.exigir(bloqueado,'B espera a A'); END $$;
+SELECT dblink_exec('a','COMMIT');
+CREATE TEMP TABLE resultado_b AS SELECT * FROM dblink_get_result('b') AS t(id uuid,estado text);
+SELECT pg_temp.exigir((SELECT count(*)=1 FROM resultado_a) AND (SELECT count(*)=0 FROM resultado_b),'canje único');
+SELECT dblink_disconnect('a'); SELECT dblink_disconnect('b');
+SELECT 'Pruebas 003 correctas' AS resultado;
