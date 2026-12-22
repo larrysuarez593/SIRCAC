@@ -6,12 +6,14 @@ SIRCAC sigue en desarrollo. No hay producción, dispositivos ni datos reales, ni
 
 ## Antes de 1.0
 
-- Aplanar las migraciones en un esquema inicial limpio.
-- Activar `pg_cron` en el proyecto Supabase de desarrollo.
-- Añadir secret scanning.
+- Aplanar las migraciones en un esquema inicial limpio (Supabase y Room).
+- Activar `pg_cron` en el proyecto Supabase de desarrollo (y producción).
+- Añadir secret scanning y push protection en GitHub.
 - Rotar claves antes de 1.0.
-- Configurar CI.
+- Configurar CI (Gradle, lint, pgTAP y Deno).
 - Preparar la aplicación de escritorio del Administrador.
+
+Lista detallada en [checklist-1.0.md](docs/referencia/checklist-1.0.md) y proceso de entrega en [12-distribucion-y-actualizaciones.md](docs/12-distribucion-y-actualizaciones.md).
 
 ## Estructura
 

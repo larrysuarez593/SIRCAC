@@ -37,14 +37,19 @@ INSERT INTO public.membresias_auth(user_id,dni,caja,cargo) VALUES
  ('00000000-0000-0000-0000-000000000003','dni-2','caja-2','TESORERO');
 SET ROLE authenticated;
 SELECT set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-000000000002","role":"authenticated"}',false);
-DO $$ BEGIN IF (SELECT count(*) FROM public.membresias_auth)<>1 THEN RAISE EXCEPTION 'RLS'; END IF; END $$;
+DO $$ BEGIN
+ IF (SELECT count(*) FROM public.membresias_auth)<>1 THEN RAISE EXCEPTION 'RLS'; END IF;
+ RAISE NOTICE 'OK: RLS membresias_auth muestra solo la propia';
+END $$;
 SELECT set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-000000000099","role":"authenticated"}',false);
 DO $$ BEGIN
  IF EXISTS(SELECT 1 FROM public.membresias_auth) THEN RAISE EXCEPTION 'Sin membresía visible'; END IF;
+ RAISE NOTICE 'OK: usuario sin membresía no ve filas';
 END $$;
 SELECT set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-000000000002","role":"authenticated"}',false);
 DO $$ BEGIN
  IF EXISTS(SELECT 1 FROM public.membresias_auth WHERE caja='caja-2') THEN RAISE EXCEPTION 'Otra caja visible'; END IF;
+ RAISE NOTICE 'OK: usuario no ve membresías de otra caja';
 END $$;
 RESET ROLE;
 SET ROLE anon;
@@ -54,6 +59,7 @@ DO $$ DECLARE t text; BEGIN
  BEGIN EXECUTE format('INSERT INTO public.%I DEFAULT VALUES',t); RAISE EXCEPTION 'INSERT permitido'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
  END LOOP;
  BEGIN PERFORM public.aprobar_dispositivo(NULL,NULL); RAISE EXCEPTION 'RPC permitida'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+ RAISE NOTICE 'OK: anon sin SELECT, INSERT ni RPC privilegiadas';
 END $$;
 RESET ROLE;
 -- Comprobar todos los permisos DML y RPC para ambos roles.
@@ -70,6 +76,7 @@ DO $$ DECLARE r text; t text; f text; op text; BEGIN
    IF has_function_privilege(r,f,'EXECUTE') THEN RAISE EXCEPTION '% ejecuta %',r,f; END IF;
   END LOOP;
  END LOOP;
+ RAISE NOTICE 'OK: anon y authenticated sin DML ni EXECUTE en tablas/RPC internas';
 END $$;
 SET ROLE authenticated;
 DO $$ BEGIN
@@ -77,6 +84,7 @@ DO $$ BEGIN
  RAISE EXCEPTION 'Canje permitido'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
  BEGIN PERFORM public.revocar_dispositivo(NULL,NULL);
  RAISE EXCEPTION 'Revocación permitida'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+ RAISE NOTICE 'OK: authenticated sin canje ni revocación directa';
 END $$;
 RESET ROLE;
 SELECT pg_temp.exigir(NOT has_function_privilege('authenticated','public.aprobar_dispositivo(uuid,uuid)','EXECUTE'),'RPC authenticated');
@@ -156,9 +164,17 @@ DO $$ DECLARE d uuid; rechazado boolean:=false; BEGIN
  PERFORM pg_temp.exigir(rechazado,'trigger bloquea UPDATE directo REVOCADO -> APROBADO');
 END $$;
 INSERT INTO public.dispositivos(caja_id,id_instalacion,token_hash,estado,activo) VALUES ('caja-exp','expirado-01',repeat('8',64),'PENDIENTE',false);
-ALTER TABLE public.dispositivos DISABLE TRIGGER trg_controlar_estado_dispositivo;
-UPDATE public.dispositivos SET creado_en=now()-interval '8 days' WHERE id_instalacion='expirado-01';
-ALTER TABLE public.dispositivos ENABLE TRIGGER trg_controlar_estado_dispositivo;
+DO $$ BEGIN
+ ALTER TABLE public.dispositivos DISABLE TRIGGER trg_controlar_estado_dispositivo;
+ BEGIN
+  UPDATE public.dispositivos SET creado_en=now()-interval '8 days' WHERE id_instalacion='expirado-01';
+ EXCEPTION WHEN OTHERS THEN
+  ALTER TABLE public.dispositivos ENABLE TRIGGER trg_controlar_estado_dispositivo;
+  RAISE;
+ END;
+ ALTER TABLE public.dispositivos ENABLE TRIGGER trg_controlar_estado_dispositivo;
+ RAISE NOTICE 'OK: trigger desactivado solo durante UPDATE y reactivado';
+END $$;
 SELECT pg_temp.exigir((SELECT tgenabled='O' FROM pg_trigger WHERE tgrelid='public.dispositivos'::regclass AND tgname='trg_controlar_estado_dispositivo' AND NOT tgisinternal),'trigger reactivado tras envejecer PENDIENTE');
 SELECT pg_temp.exigir(NOT public.aprobar_dispositivo((SELECT id FROM public.dispositivos WHERE id_instalacion='expirado-01'),'00000000-0000-0000-0000-000000000001'),'pendiente vencido no aprobable');
 DO $$ DECLARE rechazado boolean:=false; BEGIN
@@ -177,6 +193,7 @@ END $$;
 SET ROLE service_role;
 DO $$ BEGIN
  BEGIN INSERT INTO public.administradores_sistema(user_id) VALUES('00000000-0000-0000-0000-000000000003'); RAISE EXCEPTION 'service_role insertó administrador'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+ RAISE NOTICE 'OK: service_role bloqueado al insertar en administradores_sistema';
 END $$;
 RESET ROLE;
 SELECT pg_temp.exigir(NOT EXISTS(SELECT 1 FROM public.administradores_sistema WHERE user_id='00000000-0000-0000-0000-000000000003'),'service_role no inserta en administradores_sistema');

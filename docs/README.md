@@ -19,6 +19,8 @@ El Sistema de Información y Registros para Cajas de Ahorro y Crédito (SIRCAC) 
 - [Actividades](referencia/actividades.md) — cargos, pagos y reparto.
 - [Interfaz y exportaciones](referencia/interfaz-y-exportaciones.md) — componentes Compose, PDF y CSV.
 - [Diagnóstico](referencia/diagnostico.md) — registro local de eventos.
+- [Checklist antes de 1.0](referencia/checklist-1.0.md) — pendientes bloqueantes, importantes y deseables.
+- [Distribución y actualizaciones](12-distribucion-y-actualizaciones.md) — canales, `version.json`, verificación y proceso de release.
 
 ## Decisiones y trabajo futuro
 
