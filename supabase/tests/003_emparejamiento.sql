@@ -197,5 +197,26 @@ DO $$ BEGIN
 END $$;
 RESET ROLE;
 SELECT pg_temp.exigir(NOT EXISTS(SELECT 1 FROM public.administradores_sistema WHERE user_id='00000000-0000-0000-0000-000000000003'),'service_role no inserta en administradores_sistema');
+SELECT pg_temp.exigir(to_regprocedure('public.consumir_codigo_emparejamiento(text,text,text)') IS NULL,'sobrecarga de 3 argumentos eliminada');
+SELECT pg_temp.exigir(to_regprocedure('public.controlar_canje_por_codigo(text,text,text)') IS NULL,'controlar_canje_por_codigo eliminado');
+SELECT pg_temp.exigir(to_regprocedure('public.canjear_codigo(text,text,text,text)') IS NOT NULL,'canjear_codigo disponible');
+SELECT public.emitir_codigo_emparejamiento('caja-canje',repeat('1',63)||'a','00000000-0000-0000-0000-000000000001');
+CREATE TEMP TABLE canje_ok AS SELECT * FROM public.canjear_codigo(repeat('c',64),'canje-ok-01',repeat('1',63)||'a',repeat('2',63)||'a');
+SELECT pg_temp.exigir((SELECT count(*)=1 AND bool_and(ok AND estado='PENDIENTE') FROM canje_ok),'canjear_codigo válido devuelve ok=true y estado=PENDIENTE');
+CREATE TEMP TABLE canje_reuso AS SELECT * FROM public.canjear_codigo(repeat('c',64),'canje-ok-02',repeat('1',63)||'a',repeat('2',63)||'b');
+SELECT pg_temp.exigir((SELECT count(*)=1 AND bool_and(NOT ok AND estado IS NULL) FROM canje_reuso),'canjear_codigo reusado devuelve ok=false sin filtrar caja');
+CREATE TEMP TABLE canje_inexistente AS SELECT * FROM public.canjear_codigo(repeat('c',64),'canje-miss-1',repeat('0',63)||'f',repeat('2',63)||'c');
+SELECT pg_temp.exigir((SELECT count(*)=1 AND bool_and(NOT ok AND estado IS NULL) FROM canje_inexistente),'canjear_codigo inexistente devuelve la misma forma');
+SELECT pg_temp.exigir(EXISTS(SELECT 1 FROM public.intentos_emparejamiento WHERE id_instalacion='canje-miss-1' AND caja_id IS NULL AND resultado='RECHAZADO'),'código inexistente registrado en intentos');
+SELECT pg_temp.exigir(EXISTS(SELECT 1 FROM public.rate_limits WHERE clave='pair:CANJE:global:fallos' AND conteo>=1),'fallo de código inexistente registrado en bucket global');
+DO $$ DECLARE i integer; ok_valid boolean; BEGIN
+ FOR i IN 1..205 LOOP
+  PERFORM public.registrar_resultado_emparejamiento('spray-global','RECHAZADO',NULL);
+ END LOOP;
+ PERFORM pg_temp.exigir(EXISTS(SELECT 1 FROM public.intentos_emparejamiento WHERE caja_id IS NULL AND resultado='LIMITADO'),'umbral suave global registra LIMITADO');
+ PERFORM public.emitir_codigo_emparejamiento('caja-legit',repeat('4',63)||'a','00000000-0000-0000-0000-000000000001');
+ SELECT ok INTO ok_valid FROM public.canjear_codigo(repeat('c',64),'legit-0001',repeat('4',63)||'a',repeat('5',63)||'a');
+ PERFORM pg_temp.exigir(ok_valid,'umbral suave global no bloquea a usuario legítimo');
+END $$;
 SELECT pg_temp.exigir((SELECT tgenabled='O' FROM pg_trigger WHERE tgrelid='public.dispositivos'::regclass AND tgname='trg_controlar_estado_dispositivo' AND NOT tgisinternal),'trigger de dispositivo activo al final');
 SELECT 'Pruebas 003 correctas' AS resultado;

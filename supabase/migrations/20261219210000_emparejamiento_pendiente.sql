@@ -106,12 +106,22 @@ BEGIN
 END $$;
 CREATE OR REPLACE FUNCTION public.registrar_resultado_emparejamiento(p_id text,p_resultado text,p_caja text DEFAULT NULL)
 RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$
-DECLARE v_caja text; v_lim record; BEGIN
+DECLARE v_lim record; v_glob record; BEGIN
  INSERT INTO public.intentos_emparejamiento(id_instalacion,caja_id,resultado) VALUES(p_id,p_caja,p_resultado);
  IF p_resultado='RECHAZADO' THEN
-  SELECT reintentar_en_segundos, permitido INTO v_lim FROM public.verificar_rate_limit('pair:CANJE:caja:'||encode(sha256(convert_to(coalesce(p_caja,'desconocida'),'UTF8')),'hex'),10,900);
-  IF NOT v_lim.permitido AND NOT EXISTS (SELECT 1 FROM public.intentos_emparejamiento WHERE caja_id=p_caja AND resultado='LIMITADO' AND hora>now()-interval '15 minutes') THEN
-   INSERT INTO public.intentos_emparejamiento(id_instalacion,caja_id,resultado) VALUES(p_id,p_caja,'LIMITADO'); END IF;
+  -- Bucket global de fallos (incluye códigos inexistentes con caja_id NULL) con umbral suave de alerta.
+  SELECT reintentar_en_segundos, permitido INTO v_glob FROM public.verificar_rate_limit('pair:CANJE:global:fallos',200,900);
+  IF NOT v_glob.permitido AND NOT EXISTS (
+   SELECT 1 FROM public.intentos_emparejamiento WHERE caja_id IS NULL AND resultado='LIMITADO' AND hora>now()-interval '15 minutes'
+  ) THEN
+   INSERT INTO public.intentos_emparejamiento(id_instalacion,caja_id,resultado) VALUES(p_id,NULL,'LIMITADO');
+  END IF;
+  IF p_caja IS NOT NULL THEN
+   SELECT reintentar_en_segundos, permitido INTO v_lim FROM public.verificar_rate_limit('pair:CANJE:caja:'||encode(sha256(convert_to(p_caja,'UTF8')),'hex'),10,900);
+   IF NOT v_lim.permitido AND NOT EXISTS (SELECT 1 FROM public.intentos_emparejamiento WHERE caja_id=p_caja AND resultado='LIMITADO' AND hora>now()-interval '15 minutes') THEN
+    INSERT INTO public.intentos_emparejamiento(id_instalacion,caja_id,resultado) VALUES(p_id,p_caja,'LIMITADO');
+   END IF;
+  END IF;
  END IF;
 END $$;
 CREATE OR REPLACE FUNCTION public.controlar_intento_emparejamiento(
@@ -170,6 +180,7 @@ RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$ DECLARE 
  VALUES(p_caja,p_id,p_hash,'PENDIENTE',false,anterior.id) RETURNING id INTO v; RETURN v;
 END $$;
 DROP FUNCTION IF EXISTS public.consumir_codigo_emparejamiento(text,text,text);
+DROP FUNCTION IF EXISTS public.controlar_canje_por_codigo(text,text,text);
 CREATE OR REPLACE FUNCTION public.consumir_codigo_emparejamiento(p_hash text,p_caja text,p_id text,p_token text)
 RETURNS TABLE(dispositivo_id uuid,estado text) LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$
 DECLARE v_caja text; v uuid; BEGIN
@@ -180,16 +191,39 @@ DECLARE v_caja text; v uuid; BEGIN
  EXCEPTION WHEN OTHERS THEN PERFORM public.registrar_resultado_emparejamiento(p_id,'RECHAZADO',p_caja); RETURN; END;
  PERFORM public.registrar_resultado_emparejamiento(p_id,'SOLICITADO',p_caja); RETURN QUERY SELECT v,'PENDIENTE'::text;
 END $$;
--- Compatibilidad del endpoint: la caja se resuelve desde el código, nunca desde el cliente.
-CREATE OR REPLACE FUNCTION public.consumir_codigo_emparejamiento(p_hash text,p_id text,p_token text)
-RETURNS TABLE(ok boolean,caja_id text) LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$
-DECLARE v_caja text; v record;
+-- Única función RPC pública (solo service_role) para canjear un código de emparejamiento.
+-- Resuelve la caja desde el código, aplica límites, registra TODO fallo (incluidos inexistentes)
+-- en el bucket global suave y devuelve siempre la misma forma de respuesta (ok, estado).
+CREATE OR REPLACE FUNCTION public.canjear_codigo(p_ip_hash text,p_id text,p_hash text,p_token text)
+RETURNS TABLE(ok boolean,estado text) LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$
+DECLARE v_caja text; v_lim record; v_res record;
 BEGIN
+ IF p_ip_hash IS NULL OR p_ip_hash !~ '^[0-9a-f]{64}$'
+ OR p_id IS NULL OR char_length(p_id) NOT BETWEEN 8 AND 128
+ OR p_hash IS NULL OR p_hash !~ '^[0-9a-f]{64}$'
+ OR p_token IS NULL OR p_token !~ '^[0-9a-f]{64}$' THEN
+  RETURN QUERY SELECT false,NULL::text;
+  RETURN;
+ END IF;
  SELECT c.caja_id INTO v_caja FROM public.codigos_emparejamiento c
  WHERE c.codigo_hash=p_hash AND c.formato=2 LIMIT 1;
- IF NOT FOUND THEN RETURN QUERY SELECT false,NULL::text; RETURN; END IF;
- SELECT * INTO v FROM public.consumir_codigo_emparejamiento(p_hash,v_caja,p_id,p_token);
- IF NOT FOUND THEN RETURN QUERY SELECT false,NULL::text; ELSE RETURN QUERY SELECT true,v_caja; END IF;
+ IF NOT FOUND THEN
+  PERFORM public.registrar_resultado_emparejamiento(p_id,'RECHAZADO',NULL);
+  RETURN QUERY SELECT false,NULL::text;
+  RETURN;
+ END IF;
+ SELECT * INTO v_lim FROM public.controlar_intento_emparejamiento(p_ip_hash,p_id,v_caja,'CANJE',p_hash);
+ IF NOT coalesce(v_lim.permitido,false) THEN
+  PERFORM public.registrar_resultado_emparejamiento(p_id,'RECHAZADO',v_caja);
+  RETURN QUERY SELECT false,NULL::text;
+  RETURN;
+ END IF;
+ SELECT * INTO v_res FROM public.consumir_codigo_emparejamiento(p_hash,v_caja,p_id,p_token);
+ IF NOT FOUND THEN
+  RETURN QUERY SELECT false,NULL::text;
+ ELSE
+  RETURN QUERY SELECT true,v_res.estado;
+ END IF;
 END $$;
 -- El backend aporta únicamente el uid obtenido del JWT verificado.
 CREATE OR REPLACE FUNCTION public.solicitar_vinculacion_sesion(p_uid uuid,p_caja text,p_autorizante text,p_id text,p_token text)
