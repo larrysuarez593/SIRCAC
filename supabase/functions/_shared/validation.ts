@@ -90,6 +90,7 @@ export function validarTexto(valor: unknown, min: number, max: number): string |
     return null;
   }
   // Rechazar caracteres de control peligrosos (permite saltos de línea solo si son observaciones, aquí los evitamos).
+  // deno-lint-ignore no-control-regex
   if (/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/.test(limpio)) {
     return null;
   }

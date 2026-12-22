@@ -1,0 +1,29 @@
+name: Supabase Edge Functions (Deno)
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  deno:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: supabase/functions
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Type check
+        run: deno check _shared/security.ts _shared/validation.ts sync-pair/index.ts sync-pull/index.ts sync-push/index.ts _shared/security_test.ts sync-pair/index_test.ts
+
+      - name: Lint
+        run: deno lint
+
+      - name: Test (with type checking)
+        run: deno test

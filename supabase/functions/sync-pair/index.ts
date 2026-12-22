@@ -1,6 +1,7 @@
 import {
   crearClienteAdmin,
   exigirHttpsYPost,
+  hashCodigoEmparejamiento,
   leerJsonAcotado,
   obtenerHashIp,
   type OpcionesVerificarJwt,
@@ -20,6 +21,7 @@ const VENTANA_SEGUNDOS = 15 * 60;
 export interface DependenciasSyncPair {
   crearCliente: typeof crearClienteAdmin;
   hashIp: (req: Request) => Promise<string>;
+  hashCodigo: (codigo: string) => Promise<string>;
   verificarRateLimitFn: typeof verificarRateLimit;
   verificarAntiBotFn: typeof verificarAntiBotTurnstile;
   verificarJwtFn: (
@@ -37,6 +39,7 @@ function generarTokenHex256Bits(): string {
 const DEPENDENCIAS_DEFECTO: DependenciasSyncPair = {
   crearCliente: crearClienteAdmin,
   hashIp: (req) => obtenerHashIp(req),
+  hashCodigo: (codigo) => hashCodigoEmparejamiento(codigo),
   verificarRateLimitFn: verificarRateLimit,
   verificarAntiBotFn: verificarAntiBotTurnstile,
   verificarJwtFn: verificarJwtSupabase,
@@ -72,7 +75,9 @@ export function crearHandlerSyncPair(
       return responderJson({ error: "Servicio temporalmente no disponible" }, 503);
     }
 
-    const esModoSesion = cuerpo.data.modo === "sesion" || req.headers.has("Authorization");
+    // El modo sesión se decide EXCLUSIVAMENTE por cuerpo.modo === "sesion".
+    // En modo canje se ignora el encabezado Authorization (ej. anon key).
+    const esModoSesion = cuerpo.data.modo === "sesion";
     const prefijo = esModoSesion ? "pair:sesion" : "pair:canje";
 
     // Rate limit obligatorio ANTES de verificar JWT, Turnstile o código.
@@ -99,10 +104,11 @@ export function crearHandlerSyncPair(
       if (!authJwt.ok) return authJwt.response;
 
       const cajaId = validarTexto(cuerpo.data.cajaId, 1, 128);
-      const tokenAutorizante = validarTexto(cuerpo.data.tokenDispositivoAutorizante, 32, 256);
+      // El token del dispositivo autorizante viaja exclusivamente por encabezado X-Device-Token.
+      const tokenAutorizante = validarTexto(req.headers.get("X-Device-Token"), 32, 256);
       if (!cajaId || !esIdSeguro(cajaId) || !tokenAutorizante) {
         return responderJson(
-          { error: "cajaId y tokenDispositivoAutorizante válidos son obligatorios" },
+          { error: "cajaId válido y encabezado X-Device-Token son obligatorios" },
           400,
         );
       }
@@ -147,26 +153,26 @@ export function crearHandlerSyncPair(
     const errBot = await d.verificarAntiBotFn(cuerpo.data.cfTurnstileToken, req);
     if (errBot) return errBot;
 
-    const codigoHash = await sha256Hex(codigo);
-    const { data: limite, error: errorLimite } = await supabase.rpc("controlar_canje_por_codigo", {
-      p_ip_hash: ipHash,
-      p_id: idInstalacion,
-      p_codigo_hash: codigoHash,
-    });
-    if (errorLimite || !Array.isArray(limite) || limite.length === 0) {
+    let codigoHash: string;
+    try {
+      codigoHash = await d.hashCodigo(codigo);
+    } catch {
       return responderJson({ error: "Servicio temporalmente no disponible" }, 503);
-    }
-    if (limite[0].permitido !== true) {
-      return responderJson({ error: "Código inválido o vencido" }, 401);
     }
 
     const tokenPlano = d.generarToken();
     const tokenHash = await sha256Hex(tokenPlano);
 
-    // Consumo atómico del código de un solo uso (evita race condition TOCTOU).
+    // Función SQL única: resuelve caja, aplica límites, registra todo fallo (incluidos inexistentes)
+    // en el bucket global suave y devuelve siempre la misma forma de respuesta (ok, estado).
     const { data: resultado, error: errRpc } = await supabase.rpc(
-      "consumir_codigo_emparejamiento",
-      { p_hash: codigoHash, p_id: idInstalacion, p_token: tokenHash },
+      "canjear_codigo",
+      {
+        p_ip_hash: ipHash,
+        p_id: idInstalacion,
+        p_hash: codigoHash,
+        p_token: tokenHash,
+      },
     );
 
     if (errRpc) {
@@ -175,11 +181,11 @@ export function crearHandlerSyncPair(
 
     const fila = Array.isArray(resultado) ? resultado[0] : null;
     if (!fila || fila.ok !== true) {
-      // Respuesta uniforme para evitar enumeración de códigos válidos/usados/vencidos.
+      // Respuesta uniforme para evitar enumeración de códigos válidos/usados/vencidos/inexistentes.
       return responderJson({ error: "Código inválido o vencido" }, 401);
     }
 
-    return responderJson({ token: tokenPlano, estado: "PENDIENTE" }, 200);
+    return responderJson({ token: tokenPlano, estado: String(fila.estado ?? "PENDIENTE") }, 200);
   };
 }
 

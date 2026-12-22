@@ -1,6 +1,6 @@
-import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { crearHandlerSyncPair } from "./index.ts";
-import { responderJson } from "../_shared/security.ts";
+import { hashCodigoEmparejamiento, responderJson } from "../_shared/security.ts";
 
 function afirmar(condicion: boolean, mensaje: string): void {
   if (!condicion) throw new Error(`Fallo de aserción: ${mensaje}`);
@@ -31,6 +31,8 @@ function reqPost(body: Record<string, unknown>, headers: Record<string, string> 
   });
 }
 
+const CODE_SECRET = "secreto-hmac-codigo-prueba-largo-1234567890";
+
 Deno.test("sync-pair aplica rate limit ANTES de verificar JWT o código", async () => {
   const orden: string[] = [];
   const handler = crearHandlerSyncPair({
@@ -40,6 +42,7 @@ Deno.test("sync-pair aplica rate limit ANTES de verificar JWT o código", async 
         return { data: [{ permitido: true, reintentar_en_segundos: 0 }], error: null };
       }),
     hashIp: () => Promise.resolve("a".repeat(64)),
+    hashCodigo: (c) => hashCodigoEmparejamiento(c, CODE_SECRET),
     verificarRateLimitFn: (_sb, clave) => {
       orden.push(`rl:${clave.split(":").slice(0, 3).join(":")}`);
       return Promise.resolve(responderJson({ error: "Demasiados intentos" }, 429));
@@ -63,16 +66,53 @@ Deno.test("sync-pair aplica rate limit ANTES de verificar JWT o código", async 
         modo: "sesion",
         idInstalacion: "inst-12345678",
         cajaId: "caja-1",
-        tokenDispositivoAutorizante: "t".repeat(48),
       },
-      { Authorization: "Bearer fake.jwt.token" },
+      {
+        Authorization: "Bearer fake.jwt.token",
+        "X-Device-Token": "t".repeat(48),
+      },
     ),
   );
   afirmar(resp.status === 429, "debe devolver 429 al exceder límite");
   afirmar(orden.length === 1 && orden[0] === "rl:pair:sesion:ip", "rate limit debe ir antes de JWT");
 });
 
-Deno.test("sync-pair en modo sesión toma uid solo del JWT verificado e ignora uid del cuerpo", async () => {
+Deno.test("sync-pair en modo canje ignora Authorization: Bearer <anon key>", async () => {
+  let jwtLlamado = false;
+  const llamadas: LlamadaRpc[] = [];
+  const codigo = "ABCD1234EFGH";
+  const hashEsperado = await hashCodigoEmparejamiento(codigo, CODE_SECRET);
+
+  const handler = crearHandlerSyncPair({
+    crearCliente: () =>
+      crearMockSupabase((fn, args) => {
+        llamadas.push({ fn, args });
+        return { data: [{ ok: true, estado: "PENDIENTE" }], error: null };
+      }),
+    hashIp: () => Promise.resolve("a".repeat(64)),
+    hashCodigo: (c) => hashCodigoEmparejamiento(c, CODE_SECRET),
+    verificarRateLimitFn: () => Promise.resolve(null),
+    verificarAntiBotFn: () => Promise.resolve(null),
+    verificarJwtFn: () => {
+      jwtLlamado = true;
+      return Promise.resolve({ ok: false, response: responderJson({ error: "No debe llamarse" }, 401) });
+    },
+    generarToken: () => "c".repeat(64),
+  });
+
+  const resp = await handler(
+    reqPost(
+      { codigo, idInstalacion: "inst-12345678" },
+      { Authorization: "Bearer anon-key-simulada.payload.sig" },
+    ),
+  );
+  afirmar(resp.status === 200, "canje con Authorization de anon key debe seguir funcionando");
+  afirmar(!jwtLlamado, "no debe invocar verificarJwtFn en modo canje");
+  afirmar(llamadas.length === 1 && llamadas[0].fn === "canjear_codigo", "debe llamar a canjear_codigo");
+  afirmar(llamadas[0].args.p_hash === hashEsperado, "debe enviar HMAC-SHA256 del código");
+});
+
+Deno.test("sync-pair en modo sesión usa X-Device-Token y toma uid solo del JWT", async () => {
   const llamadas: LlamadaRpc[] = [];
   const uidReal = "11111111-1111-4111-8111-111111111111";
   const uidFalso = "99999999-9999-4999-8999-999999999999";
@@ -87,6 +127,7 @@ Deno.test("sync-pair en modo sesión toma uid solo del JWT verificado e ignora u
         return { data: null, error: null };
       }),
     hashIp: () => Promise.resolve("b".repeat(64)),
+    hashCodigo: (c) => hashCodigoEmparejamiento(c, CODE_SECRET),
     verificarRateLimitFn: () => Promise.resolve(null),
     verificarAntiBotFn: () => Promise.resolve(null),
     verificarJwtFn: () =>
@@ -94,7 +135,22 @@ Deno.test("sync-pair en modo sesión toma uid solo del JWT verificado e ignora u
     generarToken: () => "c".repeat(64),
   });
 
-  const resp = await handler(
+  // Si viene solo en el cuerpo y falta X-Device-Token, debe rechazarse con 400
+  const respSinHeader = await handler(
+    reqPost(
+      {
+        modo: "sesion",
+        idInstalacion: "inst-12345678",
+        cajaId: "caja-1",
+        tokenDispositivoAutorizante: "d".repeat(64),
+      },
+      { Authorization: "Bearer header.payload.sig" },
+    ),
+  );
+  afirmar(respSinHeader.status === 400, "debe exigir encabezado X-Device-Token");
+
+  // Con encabezado X-Device-Token funciona y usa solo uid del JWT
+  const respOk = await handler(
     reqPost(
       {
         modo: "sesion",
@@ -102,19 +158,21 @@ Deno.test("sync-pair en modo sesión toma uid solo del JWT verificado e ignora u
         cajaId: "caja-1",
         uid: uidFalso,
         userId: uidFalso,
-        tokenDispositivoAutorizante: "d".repeat(64),
       },
-      { Authorization: "Bearer header.payload.sig" },
+      {
+        Authorization: "Bearer header.payload.sig",
+        "X-Device-Token": "d".repeat(64),
+      },
     ),
   );
-  afirmar(resp.status === 200, "modo sesión válido debe responder 200");
-  const json = await resp.json();
+  afirmar(respOk.status === 200, "modo sesión válido debe responder 200");
+  const json = await respOk.json();
   afirmar(json.token === "c".repeat(64) && json.estado === "PENDIENTE", "respuesta esperada");
   afirmar(llamadas.length === 1 && llamadas[0].fn === "solicitar_vinculacion_sesion", "RPC llamada");
   afirmar(llamadas[0].args.p_uid === uidReal, "p_uid debe provenir solo del JWT");
 });
 
-Deno.test("sync-pair canjea código válido, responde uniforme ante fallo y no registra secretos", async () => {
+Deno.test("sync-pair canjea via canjear_codigo, responde uniforme ante fallo y no registra secretos", async () => {
   const logs: string[] = [];
   const origLog = console.log;
   const origErr = console.error;
@@ -132,15 +190,13 @@ Deno.test("sync-pair canjea código válido, responde uniforme ante fallo y no r
       crearCliente: () =>
         crearMockSupabase((fn) => {
           orden.push(`rpc:${fn}`);
-          if (fn === "controlar_canje_por_codigo") {
-            return { data: [{ permitido: true, reintentar_en_segundos: 0 }], error: null };
-          }
-          if (fn === "consumir_codigo_emparejamiento") {
-            return { data: [{ ok: true, caja_id: "caja-1" }], error: null };
+          if (fn === "canjear_codigo") {
+            return { data: [{ ok: true, estado: "PENDIENTE" }], error: null };
           }
           return { data: null, error: null };
         }),
       hashIp: () => Promise.resolve("f".repeat(64)),
+      hashCodigo: (c) => hashCodigoEmparejamiento(c, CODE_SECRET),
       verificarRateLimitFn: (_sb, clave) => {
         orden.push(`rl:${clave.split(":")[2]}`);
         return Promise.resolve(null);
@@ -158,19 +214,15 @@ Deno.test("sync-pair canjea código válido, responde uniforme ante fallo y no r
     afirmar(bodyOk.token === tokenGenerado && bodyOk.estado === "PENDIENTE", "token y estado esperados");
     afirmar(
       orden[0] === "rl:ip" && orden[1] === "rl:inst" && orden[2] === "turnstile" &&
-        orden[3] === "rpc:controlar_canje_por_codigo" && orden[4] === "rpc:consumir_codigo_emparejamiento",
+        orden[3] === "rpc:canjear_codigo",
       `orden inesperado: ${orden.join(",")}`,
     );
 
     const handlerFail = crearHandlerSyncPair({
       crearCliente: () =>
-        crearMockSupabase((fn) => {
-          if (fn === "controlar_canje_por_codigo") {
-            return { data: [{ permitido: true, reintentar_en_segundos: 0 }], error: null };
-          }
-          return { data: [{ ok: false, caja_id: null }], error: null };
-        }),
+        crearMockSupabase(() => ({ data: [{ ok: false, estado: null }], error: null })),
       hashIp: () => Promise.resolve("f".repeat(64)),
+      hashCodigo: (c) => hashCodigoEmparejamiento(c, CODE_SECRET),
       verificarRateLimitFn: () => Promise.resolve(null),
       verificarAntiBotFn: () => Promise.resolve(null),
     });
