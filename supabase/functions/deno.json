@@ -1,0 +1,11 @@
+{
+  "imports": {
+    "@supabase/supabase-js": "npm:@supabase/supabase-js@2.120.0"
+  },
+  "lint": {
+    "include": ["./"]
+  },
+  "test": {
+    "include": ["**/*_test.ts"]
+  }
+}
