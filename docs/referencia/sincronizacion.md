@@ -38,6 +38,18 @@ Cada solicitud de descarga debe identificar al usuario mediante un JWT de Supaba
 
 Las políticas RLS deben limitar cada fila al alcance autorizado. Si una Edge Function consulta con `service_role`, debe comprobar explícitamente la identidad, la caja y los permisos antes de leer o devolver datos, ya que ese rol puede eludir RLS. También deben limitarse los eventos de sincronización y los datos de una descarga inicial.
 
-El token de dispositivo identifica la instalación y permite revocarla. La descarga individual requiere además la autorización del socio. Sin conexión, los cambios de permisos se conocen al reconectar. Al sincronizar se deben retirar los datos locales cuyo acceso se haya revocado.
+El token de dispositivo identifica la instalación y permite revocarla. La descarga individual requiere además la autorización del socio. Sin conexión, los cambios de permisos se conocen al reconectar. La revocación conserva los datos locales y los cambios pendientes para revisión administrativa.
 
 La implementación actual de `sync-pull` utiliza el token del dispositivo y filtra por caja. Las restricciones por socio y cargo descritas aquí siguen pendientes de implementación y validación.
+
+## Emparejamiento y revocación
+
+La migración `20261219210000_emparejamiento_pendiente.sql` pasa a `REQUIERE_REENROLAR` todos los dispositivos heredados que aún estaban activos: el token anterior se generaba como dos UUID y no acredita 256 bits aleatorios. Los inactivos quedan `REVOCADO`. Una solicitud nueva queda PENDIENTE y vence a los siete días. El reenrolamiento revoca la fila anterior y registra `reemplaza_a`. REVOCADO es terminal.
+
+El administrador provisiona las cuentas de Supabase Auth mediante invitación desde el panel y asigna la membresía y el cargo desde acceso SQL privilegiado. El usuario acepta la invitación y establece su contraseña. El diseño usa la misma contraseña para el acceso en línea y local, con verificadores independientes. La derivación local y su migración corresponden a la etapa de credenciales. Nunca se copia el verificador interno de Supabase Auth.
+
+La solicitud con sesión requiere JWT validado y secreto de un dispositivo aprobado de la misma caja. El servidor consulta la membresía activa y el cargo en cada petición. Presidente y Tesorero pueden solicitar vinculación. La aprobación corresponde al Administrador.
+
+La aplicación detecta `REQUIERE_REENROLAR` consultando el estado del token al conectar. Debe detener la sincronización con ese token y mostrar “Este dispositivo debe volver a vincularse”; el usuario inicia el flujo de emparejamiento con un nuevo código. No se borran datos ni cambios pendientes; se conservan para su revisión administrativa.
+
+Las funciones SQL privilegiadas se invocan mediante el backend. `PAIR_IP_HMAC_SECRET` y `PAIR_CODE_HMAC_SECRET` deben configurarse como secretos de Edge Functions con al menos 32 caracteres; tanto la IP como el código de emparejamiento se registran como HMAC-SHA-256 (misma función al emitir y al canjear). `SUPABASE_JWT_ALG` fija el único algoritmo JWT permitido (en el proyecto de desarrollo es `ES256`). En el panel del proyecto de desarrollo, activa la extensión `pg_cron` antes de aplicar la migración. La migración programa diariamente la purga de intentos a 90 días; comprueba el trabajo con `select * from cron.job;`. Si pg_cron no está instalada, la migración avisa y `controlar_intento_emparejamiento` borra ocasionalmente lotes de hasta 25 filas vencidas como respaldo. La función RPC `canjear_codigo(p_ip_hash, p_id, p_hash, p_token)` resuelve la caja desde el código, aplica límites, registra todo fallo (incluidos códigos inexistentes) en un bucket global suave sin bloquear a usuarios legítimos y devuelve siempre `(ok, estado)`. La migración y las Edge Functions de emparejamiento se despliegan juntas. No aplicar migraciones a producción.

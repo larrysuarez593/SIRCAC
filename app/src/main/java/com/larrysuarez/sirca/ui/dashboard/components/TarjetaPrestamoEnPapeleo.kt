@@ -19,6 +19,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.SecureFlagPolicy
 import com.larrysuarez.sirca.domain.model.Prestamo
 import com.larrysuarez.sirca.ui.components.SelectorFechaDialog
 import com.larrysuarez.sirca.ui.components.Tarjeta
@@ -80,6 +82,7 @@ internal fun TarjetaPrestamoEnPapeleo(
     }
     if (confirmarDesembolso) {
         AlertDialog(
+            properties = DialogProperties(securePolicy = SecureFlagPolicy.SecureOn),
             onDismissRequest = { confirmarDesembolso = false },
             title = { Text("Confirmar desembolso") },
             text = {
