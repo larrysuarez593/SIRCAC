@@ -2,6 +2,8 @@ package com.larrysuarez.sirca.data.remote.sync;
 
 import com.larrysuarez.sirca.domain.model.CambioPendiente;
 import com.larrysuarez.sirca.domain.model.EstadoCambioSync;
+import com.larrysuarez.sirca.domain.model.EstadoDispositivo;
+import com.larrysuarez.sirca.domain.model.ResultadoEmparejamiento;
 import com.larrysuarez.sirca.domain.repository.ClienteSincronizacionRemota;
 import java.io.BufferedReader;
 import java.io.InputStream;
@@ -12,8 +14,11 @@ import java.net.URI;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -22,6 +27,8 @@ import org.json.JSONObject;
  * Cliente HTTPS para Edge Functions de Supabase (sync-pair, sync-push, sync-pull) sin SDK externo.
  */
 public final class ClienteSupabaseHttps implements ClienteSincronizacionRemota {
+
+    static final String HEADER_DEVICE_TOKEN = "X-Device-Token";
 
     private static final int TIMEOUT_MS = 15_000;
     private static final int MAX_RESPONSE_BYTES = 2 * 1024 * 1024;
@@ -61,16 +68,90 @@ public final class ClienteSupabaseHttps implements ClienteSincronizacionRemota {
         }
     }
 
-    @Override
-    public String emparejarDispositivo(String codigoEmparejamiento, String idInstalacion) {
+    static Map<String, String> construirEncabezadosCanje(String clavePublicable) {
+        Map<String, String> headers = new LinkedHashMap<>();
+        headers.put("Content-Type", "application/json; charset=UTF-8");
+        headers.put("Accept", "application/json");
+        headers.put("apikey", clavePublicable);
+        return headers;
+    }
+
+    static Map<String, String> construirEncabezadosSesion(
+            String clavePublicable,
+            String jwtSesion,
+            String tokenDispositivoAutorizante
+    ) {
+        Map<String, String> headers = construirEncabezadosCanje(clavePublicable);
+        headers.put("Authorization", "Bearer " + jwtSesion);
+        headers.put(HEADER_DEVICE_TOKEN, tokenDispositivoAutorizante);
+        return headers;
+    }
+
+    static String construirBodyCanje(String codigoEmparejamiento, String idInstalacion) {
+        return "{\"codigo\":\"" + escaparJson(codigoEmparejamiento)
+                + "\",\"idInstalacion\":\"" + escaparJson(idInstalacion) + "\"}";
+    }
+
+    static String construirBodySesion(String cajaId, String idInstalacion) {
+        return "{\"modo\":\"sesion\",\"idInstalacion\":\"" + escaparJson(idInstalacion)
+                + "\",\"cajaId\":\"" + escaparJson(cajaId) + "\"}";
+    }
+
+    static ResultadoEmparejamiento construirResultadoEmparejamiento(
+            String token,
+            String estadoTexto,
+            String dispositivoId
+    ) {
+        EstadoDispositivo estado = EstadoDispositivo.desdeTexto(estadoTexto);
+        return new ResultadoEmparejamiento(token, estado, dispositivoId);
+    }
+
+    static ResultadoEmparejamiento parsearRespuestaEmparejamiento(String jsonRespuesta) {
         try {
-            JSONObject body = new JSONObject();
-            body.put("codigo", codigoEmparejamiento);
-            body.put("idInstalacion", idInstalacion);
-            JSONObject resp = new JSONObject(ejecutarPost("sync-pair", null, body.toString()));
-            return resp.getString("token");
+            JSONObject resp = new JSONObject(jsonRespuesta);
+            String token = resp.getString("token");
+            String estadoTexto = resp.getString("estado");
+            String dispositivoId = resp.isNull("dispositivoId")
+                    ? null
+                    : resp.optString("dispositivoId", null);
+            return construirResultadoEmparejamiento(token, estadoTexto, dispositivoId);
+        } catch (IllegalArgumentException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new IllegalStateException("Respuesta de emparejamiento inválida", e);
+        }
+    }
+
+    @Override
+    public ResultadoEmparejamiento canjearCodigoEmparejamiento(String codigoEmparejamiento, String idInstalacion) {
+        try {
+            String body = construirBodyCanje(codigoEmparejamiento, idInstalacion);
+            Map<String, String> headers = construirEncabezadosCanje(clavePublicable);
+            String respuesta = ejecutarPost("sync-pair", headers, body);
+            return parsearRespuestaEmparejamiento(respuesta);
         } catch (Exception e) {
             throw new IllegalStateException("Error al emparejar dispositivo con Supabase", e);
+        }
+    }
+
+    @Override
+    public ResultadoEmparejamiento solicitarVinculacionPorSesion(
+            String jwtSesion,
+            String tokenDispositivoAutorizante,
+            String cajaId,
+            String idInstalacion
+    ) {
+        try {
+            String body = construirBodySesion(cajaId, idInstalacion);
+            Map<String, String> headers = construirEncabezadosSesion(
+                    clavePublicable,
+                    jwtSesion,
+                    tokenDispositivoAutorizante
+            );
+            String respuesta = ejecutarPost("sync-pair", headers, body);
+            return parsearRespuestaEmparejamiento(respuesta);
+        } catch (Exception e) {
+            throw new IllegalStateException("Error al solicitar vinculación por sesión con Supabase", e);
         }
     }
 
@@ -92,7 +173,7 @@ public final class ClienteSupabaseHttps implements ClienteSincronizacionRemota {
             JSONObject body = new JSONObject();
             body.put("cambios", lista);
 
-            JSONObject resp = new JSONObject(ejecutarPost("sync-push", token, body.toString()));
+            JSONObject resp = new JSONObject(ejecutarPostConBearer("sync-push", token, body.toString()));
             JSONArray acusesJson = resp.optJSONArray("acuses");
             List<AcuseCambio> acuses = new ArrayList<>();
             if (acusesJson != null) {
@@ -118,7 +199,7 @@ public final class ClienteSupabaseHttps implements ClienteSincronizacionRemota {
             if (cursorActual != null && !cursorActual.isEmpty()) {
                 body.put("cursor", cursorActual);
             }
-            JSONObject resp = new JSONObject(ejecutarPost("sync-pull", token, body.toString()));
+            JSONObject resp = new JSONObject(ejecutarPostConBearer("sync-pull", token, body.toString()));
             String nuevoCursor = resp.optString("nuevoCursor", cursorActual);
             JSONArray cambiosJson = resp.optJSONArray("cambios");
             List<CambioPendiente> cambios = new ArrayList<>();
@@ -156,7 +237,15 @@ public final class ClienteSupabaseHttps implements ClienteSincronizacionRemota {
         }
     }
 
-    private String ejecutarPost(String funcion, String tokenBearer, String jsonBody) throws Exception {
+    private String ejecutarPostConBearer(String funcion, String tokenBearer, String jsonBody) throws Exception {
+        Map<String, String> headers = construirEncabezadosCanje(clavePublicable);
+        if (tokenBearer != null && !tokenBearer.isEmpty()) {
+            headers.put("Authorization", "Bearer " + tokenBearer);
+        }
+        return ejecutarPost(funcion, headers, jsonBody);
+    }
+
+    private String ejecutarPost(String funcion, Map<String, String> headers, String jsonBody) throws Exception {
         String urlTexto = urlBaseFunctions + funcion;
         validarAntesDeConectar(clavePublicable, urlTexto);
         URL url = new URL(urlTexto);
@@ -167,11 +256,9 @@ public final class ClienteSupabaseHttps implements ClienteSincronizacionRemota {
         conn.setReadTimeout(TIMEOUT_MS);
         conn.setDoOutput(true);
         conn.setUseCaches(false);
-        conn.setRequestProperty("Content-Type", "application/json; charset=UTF-8");
-        conn.setRequestProperty("Accept", "application/json");
-        conn.setRequestProperty("apikey", clavePublicable);
-        if (tokenBearer != null && !tokenBearer.isEmpty()) {
-            conn.setRequestProperty("Authorization", "Bearer " + tokenBearer);
+        Map<String, String> encabezados = headers != null ? headers : Collections.emptyMap();
+        for (Map.Entry<String, String> entry : encabezados.entrySet()) {
+            conn.setRequestProperty(entry.getKey(), entry.getValue());
         }
 
         try {
@@ -189,6 +276,47 @@ public final class ClienteSupabaseHttps implements ClienteSincronizacionRemota {
         } finally {
             conn.disconnect();
         }
+    }
+
+    private static String escaparJson(String valor) {
+        if (valor == null) {
+            return "";
+        }
+        StringBuilder sb = new StringBuilder(valor.length());
+        for (int i = 0; i < valor.length(); i++) {
+            char c = valor.charAt(i);
+            switch (c) {
+                case '\\':
+                    sb.append("\\\\");
+                    break;
+                case '"':
+                    sb.append("\\\"");
+                    break;
+                case '\b':
+                    sb.append("\\b");
+                    break;
+                case '\f':
+                    sb.append("\\f");
+                    break;
+                case '\n':
+                    sb.append("\\n");
+                    break;
+                case '\r':
+                    sb.append("\\r");
+                    break;
+                case '\t':
+                    sb.append("\\t");
+                    break;
+                default:
+                    if (c < 0x20) {
+                        sb.append(String.format(Locale.ROOT, "\\u%04x", (int) c));
+                    } else {
+                        sb.append(c);
+                    }
+                    break;
+            }
+        }
+        return sb.toString();
     }
 
     private static String resumirError(String respuesta) {

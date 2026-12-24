@@ -29,7 +29,11 @@ Consulta [configuración del entorno](../desarrollo/configuracion.md). Usa únic
 
 El cliente envía hasta 50 cambios por lote. La función admite hasta 100 y valida campos por entidad. La unicidad de caja, dispositivo y cambio evita insertar duplicados al repetir un envío. Consulta `supabase/functions/_shared/validation.ts` para los campos permitidos y las restricciones vigentes.
 
-`sync-pair` recibe `codigo` e `idInstalacion` y devuelve un token. `sync-pull` acepta un cursor y devuelve cambios y un cursor nuevo. Prueba estos endpoints en un proyecto aislado antes de habilitar una instalación real.
+`sync-pair` admite dos modos sobre HTTPS:
+- **Canje por código** (sin `modo: "sesion"`): recibe `codigo` (8 caracteres `[A-Z0-9]{8}` en el cliente; la futura emisión omitirá `0`, `O`, `1` e `I`) e `idInstalacion`, y devuelve `{ token, estado }`. Ignora `Authorization` si viniera una clave pública.
+- **Solicitud por sesión** (`modo: "sesion"`): recibe `idInstalacion` y `cajaId` en el cuerpo, el JWT de Supabase Auth en `Authorization: Bearer <jwt>` y el token del dispositivo aprobado en el encabezado `X-Device-Token` (nunca en el cuerpo). Devuelve `{ token, dispositivoId, estado }`.
+
+En ambos casos la respuesta inicial deja el dispositivo en estado `PENDIENTE`. `sync-pull` acepta un cursor y devuelve cambios y un cursor nuevo. Prueba estos endpoints en un proyecto aislado antes de habilitar una instalación real.
 
 
 ## Autorización prevista para descargas por socio
@@ -48,7 +52,11 @@ La migración `20261219210000_emparejamiento_pendiente.sql` pasa a `REQUIERE_REE
 
 El administrador provisiona las cuentas de Supabase Auth mediante invitación desde el panel y asigna la membresía y el cargo desde acceso SQL privilegiado. El usuario acepta la invitación y establece su contraseña. El diseño usa la misma contraseña para el acceso en línea y local, con verificadores independientes. La derivación local y su migración corresponden a la etapa de credenciales. Nunca se copia el verificador interno de Supabase Auth.
 
-La solicitud con sesión requiere JWT validado y secreto de un dispositivo aprobado de la misma caja. El servidor consulta la membresía activa y el cargo en cada petición. Presidente y Tesorero pueden solicitar vinculación. La aprobación corresponde al Administrador.
+La solicitud con sesión requiere JWT validado y secreto de un dispositivo aprobado de la misma caja (enviado en el encabezado `X-Device-Token`). El servidor consulta la membresía activa y el cargo en cada petición. Presidente y Tesorero pueden solicitar vinculación. La aprobación corresponde al Administrador.
+
+**Límites vigentes en emparejamiento**: `sync-pair` aplica 5 solicitudes por IP y 10 por instalación cada 15 minutos antes de verificar JWT, Turnstile o código. En SQL, `canjear_codigo` aplica 10 fallos por caja cada 15 minutos y registra todo fallo (incluidos códigos inexistentes) en un bucket global suave (200 fallos cada 15 minutos, registra `LIMITADO` sin bloquear usuarios legítimos).
+
+**Pendiente para PR aparte**: actualizar `emitir_codigo_emparejamiento` para usar vigencia de **15 minutos** (actualmente 5 minutos en la migración `20261219210000_emparejamiento_pendiente.sql`) e implementar la Edge Function de emisión del Administrador generando códigos de 8 caracteres sin `0`, `O`, `1` ni `I`.
 
 La aplicación detecta `REQUIERE_REENROLAR` consultando el estado del token al conectar. Debe detener la sincronización con ese token y mostrar “Este dispositivo debe volver a vincularse”; el usuario inicia el flujo de emparejamiento con un nuevo código. No se borran datos ni cambios pendientes; se conservan para su revisión administrativa.
 

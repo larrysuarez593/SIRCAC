@@ -17,7 +17,7 @@ La identidad administrativa y su autorización deberán verificarse en el servid
 - Crear el rol de Administrador del sistema para la aplicación de escritorio. Su acceso se provisionará para el desarrollador.
 - Solo el Administrador emite y revoca códigos y dispositivos, crea cajas y registra socios. Definir la autorización en el servidor y los permisos del dominio.
 - Los cargos de la caja con acceso a Gestión pueden consultar el estado de su dispositivo según los permisos definidos.
-- Código: 8 caracteres alfanuméricos, vence a los 15 minutos y admite un solo uso. El servidor guarda solo su hash y bloquea el código tras 5 intentos fallidos.
+- Código: 8 caracteres alfanuméricos (el cliente acepta `[A-Z0-9]{8}`; la futura función de emisión omitirá los caracteres ambiguos `0`, `O`, `1` e `I`), un solo uso y vigencia objetivo de 15 minutos. El servidor guarda solo su HMAC-SHA-256 (`PAIR_CODE_HMAC_SECRET`). Límites vigentes: 5 intentos por IP y 10 por instalación cada 15 minutos en `sync-pair`, 10 fallos por caja cada 15 minutos y un bucket global suave de fallos (200 cada 15 minutos, sin bloquear usuarios legítimos). **Pendiente para PR aparte**: actualizar la vigencia SQL de 5 a 15 minutos en `emitir_codigo_emparejamiento` e implementar la Edge Function de emisión del Administrador.
 - Al emparejar, el servidor entrega un token ligado a una sola caja. Revocar el dispositivo invalida el token en el servidor.
 - Documentar el flujo en [seguridad](../referencia/seguridad.md) y [sincronización](../referencia/sincronizacion.md).
 - Implementar la emisión y revocación desde escritorio. En Android, conectar la entrada del código al caso de uso y guardar el token protegido.

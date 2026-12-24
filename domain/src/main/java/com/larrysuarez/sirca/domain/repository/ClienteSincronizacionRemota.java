@@ -1,6 +1,7 @@
 package com.larrysuarez.sirca.domain.repository;
 
 import com.larrysuarez.sirca.domain.model.CambioPendiente;
+import com.larrysuarez.sirca.domain.model.ResultadoEmparejamiento;
 import java.util.List;
 
 /**
@@ -8,7 +9,18 @@ import java.util.List;
  */
 public interface ClienteSincronizacionRemota {
 
-    String emparejarDispositivo(String codigoEmparejamiento, String idInstalacion);
+    ResultadoEmparejamiento canjearCodigoEmparejamiento(String codigoEmparejamiento, String idInstalacion);
+
+    /**
+     * Solicita la vinculación de una nueva instalación usando la sesión autenticada
+     * y el token de un dispositivo aprobado (enviado en el encabezado X-Device-Token).
+     */
+    ResultadoEmparejamiento solicitarVinculacionPorSesion(
+            String jwtSesion,
+            String tokenDispositivoAutorizante,
+            String cajaId,
+            String idInstalacion
+    );
 
     List<AcuseCambio> enviarCambios(String token, List<CambioPendiente> cambios);
 
