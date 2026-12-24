@@ -33,6 +33,8 @@ El cliente envía hasta 50 cambios por lote. La función admite hasta 100 y vali
 - **Canje por código** (sin `modo: "sesion"`): recibe `codigo` (8 caracteres `[A-Z0-9]{8}` en el cliente; la futura emisión omitirá `0`, `O`, `1` e `I`) e `idInstalacion`, y devuelve `{ token, estado }`. Ignora `Authorization` si viniera una clave pública.
 - **Solicitud por sesión** (`modo: "sesion"`): recibe `idInstalacion` y `cajaId` en el cuerpo, el JWT de Supabase Auth en `Authorization: Bearer <jwt>` y el token del dispositivo aprobado en el encabezado `X-Device-Token` (nunca en el cuerpo). Devuelve `{ token, dispositivoId, estado }`.
 
+La vinculación por sesión queda pendiente de diseño: el flujo actual requeriría guardar en el teléfono ya aprobado la clave del teléfono nuevo, y aún no está definido cómo se comunican ambos teléfonos. Por ahora, los teléfonos nuevos se vinculan con un código emitido por el Administrador.
+
 En ambos casos la respuesta inicial deja el dispositivo en estado `PENDIENTE`. `sync-pull` acepta un cursor y devuelve cambios y un cursor nuevo. Prueba estos endpoints en un proyecto aislado antes de habilitar una instalación real.
 
 
