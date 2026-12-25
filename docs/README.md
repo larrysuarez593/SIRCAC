@@ -26,6 +26,7 @@ El Sistema de Información y Registros para Cajas de Ahorro y Crédito (SIRCAC) 
 
 - [Decisiones de arquitectura](decisiones/README.md)
 - [Plan de cambios](propuestas/plan-de-cambios.md)
+- [Propuesta de acceso y permisos](propuestas/acceso-y-permisos.md) — inicio simple, alcance por persona y estados sin conexión; sin implementar.
 - [Propuestas funcionales](propuestas/funcionalidades.md)
 
 La referencia describe el código disponible en el repositorio. Las propuestas y decisiones históricas se identifican en sus propias páginas.
