@@ -4,7 +4,7 @@ import com.larrysuarez.sirca.domain.model.CambioPendiente;
 import com.larrysuarez.sirca.domain.repository.ClienteSincronizacionRemota;
 import com.larrysuarez.sirca.domain.repository.ClienteSincronizacionRemota.AcuseCambio;
 import com.larrysuarez.sirca.domain.repository.RepositorioSincronizacion;
-import com.larrysuarez.sirca.domain.security.AlmacenTokenDispositivo;
+import com.larrysuarez.sirca.domain.acceso.seguridad.AlmacenTokenDispositivo;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;

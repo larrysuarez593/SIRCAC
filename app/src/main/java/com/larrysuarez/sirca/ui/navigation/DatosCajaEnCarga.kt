@@ -10,7 +10,7 @@ import com.larrysuarez.sirca.domain.model.Prestamo
 import com.larrysuarez.sirca.domain.model.ResumenActividad
 import com.larrysuarez.sirca.domain.model.Socio
 import com.larrysuarez.sirca.domain.model.TransferenciaEfectivo
-import com.larrysuarez.sirca.domain.security.Cargo
+import com.larrysuarez.sirca.domain.acceso.seguridad.Cargo
 
 /** Resultado temporal de la consulta de las secciones visibles para una sesión. */
 internal class DatosCajaEnCarga {

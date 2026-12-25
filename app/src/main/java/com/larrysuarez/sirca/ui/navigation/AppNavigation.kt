@@ -12,11 +12,14 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import com.larrysuarez.sirca.acceso.ui.acciones.cerrarSesion
+import com.larrysuarez.sirca.acceso.ui.acciones.iniciarSesion
+import com.larrysuarez.sirca.acceso.ui.acciones.ingresarSupabase
 import com.larrysuarez.sirca.ui.dashboard.DashboardActions
 import com.larrysuarez.sirca.ui.dashboard.DashboardUiState
 import com.larrysuarez.sirca.ui.dashboard.PantallaPrincipal
-import com.larrysuarez.sirca.ui.login.LoginScreen
-import com.larrysuarez.sirca.ui.onboarding.PantallaRegistroCaja
+import com.larrysuarez.sirca.acceso.ui.LoginScreen
+import com.larrysuarez.sirca.acceso.ui.PantallaRegistroCaja
 import com.larrysuarez.sirca.ui.theme.SIRCATheme
 
 @Composable
@@ -55,7 +58,7 @@ private fun MainActivity.RenderContenidoNavegacion(innerPadding: PaddingValues) 
     val socio = nombreSocio
     val caja = nombreCaja
     when {
-        !accesoRemoto -> com.larrysuarez.sirca.ui.login.PantallaAccesoSupabase(
+        !accesoRemoto -> com.larrysuarez.sirca.acceso.ui.PantallaAccesoSupabase(
             cargando, mensaje, ::ingresarSupabase
         )
         modoRegistro -> RenderRegistroCaja(innerPadding)

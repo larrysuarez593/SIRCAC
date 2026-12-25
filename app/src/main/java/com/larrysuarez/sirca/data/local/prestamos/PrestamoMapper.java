@@ -7,7 +7,7 @@ import com.larrysuarez.sirca.domain.model.EstadoPrestamo;
 import com.larrysuarez.sirca.domain.model.MovimientoCaja;
 import com.larrysuarez.sirca.domain.model.Prestamo;
 import com.larrysuarez.sirca.domain.model.VotoAprobacionPrestamo;
-import com.larrysuarez.sirca.domain.security.Cargo;
+import com.larrysuarez.sirca.domain.acceso.seguridad.Cargo;
 
 import java.util.ArrayList;
 import java.util.List;

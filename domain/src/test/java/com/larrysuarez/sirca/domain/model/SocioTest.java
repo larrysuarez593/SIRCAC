@@ -5,8 +5,8 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
-import com.larrysuarez.sirca.domain.security.Cargo;
-import com.larrysuarez.sirca.domain.security.Permiso;
+import com.larrysuarez.sirca.domain.acceso.seguridad.Cargo;
+import com.larrysuarez.sirca.domain.acceso.seguridad.Permiso;
 
 import org.junit.Test;
 

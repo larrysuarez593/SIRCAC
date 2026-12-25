@@ -46,7 +46,7 @@ import net.zetetic.database.sqlcipher.SupportOpenHelperFactory;
 
 import com.larrysuarez.sirca.data.local.sync.CambioPendienteDao;
 import com.larrysuarez.sirca.data.local.sync.CambioPendienteEntity;
-import com.larrysuarez.sirca.data.security.ClaveSqlCipherCifrada;
+import com.larrysuarez.sirca.acceso.seguridad.ClaveSqlCipherCifrada;
 
 import java.io.File;
 import java.util.Arrays;

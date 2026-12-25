@@ -4,7 +4,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertThrows;
 
 import com.larrysuarez.sirca.domain.comun.util.Dinero;
-import com.larrysuarez.sirca.domain.security.Cargo;
+import com.larrysuarez.sirca.domain.acceso.seguridad.Cargo;
 
 import java.util.ArrayList;
 import java.util.Arrays;

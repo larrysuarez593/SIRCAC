@@ -3,7 +3,7 @@ package com.larrysuarez.sirca.ui.dashboard
 import android.net.Uri
 import com.larrysuarez.sirca.domain.model.ActividadCaja
 import com.larrysuarez.sirca.domain.model.ResumenActividad
-import com.larrysuarez.sirca.domain.security.Cargo
+import com.larrysuarez.sirca.domain.acceso.seguridad.Cargo
 
 data class DashboardActions(
     val onSolicitarPrestamo: (String, String) -> Unit,

@@ -25,7 +25,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.larrysuarez.sirca.domain.model.Socio
-import com.larrysuarez.sirca.domain.security.Cargo
+import com.larrysuarez.sirca.domain.acceso.seguridad.Cargo
 import com.larrysuarez.sirca.ui.components.EtiquetaEstado
 import com.larrysuarez.sirca.ui.components.Tarjeta
 import com.larrysuarez.sirca.ui.components.TonoEstado

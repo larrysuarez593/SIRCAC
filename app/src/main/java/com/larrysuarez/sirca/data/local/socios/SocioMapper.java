@@ -1,7 +1,7 @@
 package com.larrysuarez.sirca.data.local.socios;
 
 import com.larrysuarez.sirca.domain.model.Socio;
-import com.larrysuarez.sirca.domain.security.Cargo;
+import com.larrysuarez.sirca.domain.acceso.seguridad.Cargo;
 
 /** Convierte entre el modelo de dominio y la fila de Room sin incluir PIN ni hash. */
 final class SocioMapper {

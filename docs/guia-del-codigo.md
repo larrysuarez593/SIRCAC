@@ -16,7 +16,11 @@
 | Caja, arqueos y custodia | `app/src/main/java/com/larrysuarez/sirca/data/local/` y `domain/src/main/java/com/larrysuarez/sirca/domain/usecase/caja/` |
 | Actividades y grupos | `app/src/main/java/com/larrysuarez/sirca/ui/dashboard/activities/` y `domain/src/main/java/com/larrysuarez/sirca/domain/usecase/actividad/` |
 | Sincronización | `app/src/main/java/com/larrysuarez/sirca/data/remote/sync/` y `domain/src/main/java/com/larrysuarez/sirca/domain/usecase/sync/` |
-| Acceso y PIN | `app/src/main/java/com/larrysuarez/sirca/ui/login/` y `domain/src/main/java/com/larrysuarez/sirca/domain/security/` |
+| Acceso remoto, inicio de sesión y registro | `app/src/main/java/com/larrysuarez/sirca/acceso/ui/` y `app/src/main/java/com/larrysuarez/sirca/acceso/datos/remotos/` |
+| Sesión, PIN, permisos y credenciales cifradas | `app/src/main/java/com/larrysuarez/sirca/acceso/seguridad/` y `domain/src/main/java/com/larrysuarez/sirca/domain/acceso/` |
+| Cifrado de preferencias compartido entre acceso y caja | `app/src/main/java/com/larrysuarez/sirca/comun/seguridad/AlmacenPreferenciasCifradas.java` |
+| Acciones de acceso y sesión de la interfaz | `app/src/main/java/com/larrysuarez/sirca/acceso/ui/acciones/` |
+| Diálogo de restauración de respaldos | `app/src/main/java/com/larrysuarez/sirca/respaldo/ui/RestoreBackupDialog.kt` |
 | Reportes y recibos | `app/src/main/java/com/larrysuarez/sirca/ui/reportes/` |
 | Arranque y navegación | `app/src/main/java/com/larrysuarez/sirca/ui/navigation/` y `app/src/main/java/com/larrysuarez/sirca/core/di/` |
 | Esquema y base Room | `app/src/main/java/com/larrysuarez/sirca/data/local/AppDatabase.java` |

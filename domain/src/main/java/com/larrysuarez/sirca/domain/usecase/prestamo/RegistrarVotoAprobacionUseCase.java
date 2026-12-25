@@ -7,9 +7,9 @@ import com.larrysuarez.sirca.domain.model.TransicionesPrestamo;
 import com.larrysuarez.sirca.domain.model.VotoAprobacionPrestamo;
 import com.larrysuarez.sirca.domain.repository.RepositorioPrestamos;
 import com.larrysuarez.sirca.domain.repository.RepositorioSocios;
-import com.larrysuarez.sirca.domain.security.GestorSesion;
-import com.larrysuarez.sirca.domain.security.PoliticaDeAcceso;
-import com.larrysuarez.sirca.domain.security.SesionAutenticada;
+import com.larrysuarez.sirca.domain.acceso.seguridad.GestorSesion;
+import com.larrysuarez.sirca.domain.acceso.seguridad.PoliticaDeAcceso;
+import com.larrysuarez.sirca.domain.acceso.seguridad.SesionAutenticada;
 
 import java.util.Objects;
 import java.util.Optional;

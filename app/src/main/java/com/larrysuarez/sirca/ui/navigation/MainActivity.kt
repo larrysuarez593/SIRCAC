@@ -6,7 +6,8 @@ import android.view.WindowManager
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 
-import com.larrysuarez.sirca.data.security.AlmacenUltimoAccesoCifrado
+import com.larrysuarez.sirca.acceso.seguridad.AlmacenUltimoAccesoCifrado
+import com.larrysuarez.sirca.acceso.ui.acciones.cerrarSesion
 
 class MainActivity : MainActivityState() {
 
