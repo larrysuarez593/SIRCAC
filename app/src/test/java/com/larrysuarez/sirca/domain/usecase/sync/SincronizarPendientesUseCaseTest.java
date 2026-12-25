@@ -4,6 +4,8 @@ import static org.junit.Assert.assertEquals;
 
 import com.larrysuarez.sirca.domain.model.CambioPendiente;
 import com.larrysuarez.sirca.domain.model.EstadoCambioSync;
+import com.larrysuarez.sirca.domain.model.EstadoDispositivo;
+import com.larrysuarez.sirca.domain.model.ResultadoEmparejamiento;
 import com.larrysuarez.sirca.domain.repository.ClienteSincronizacionRemota;
 import com.larrysuarez.sirca.domain.repository.RepositorioSincronizacion;
 import com.larrysuarez.sirca.domain.security.AlmacenTokenDispositivo;
@@ -60,7 +62,22 @@ public class SincronizarPendientesUseCaseTest {
     }
 
     private static class ClienteFalso implements ClienteSincronizacionRemota {
-        @Override public String emparejarDispositivo(String codigo, String id) { return "tok"; }
+        private static final String TOKEN_DEMO = "a".repeat(64);
+
+        @Override
+        public ResultadoEmparejamiento canjearCodigoEmparejamiento(String codigo, String id) {
+            return new ResultadoEmparejamiento(TOKEN_DEMO, EstadoDispositivo.PENDIENTE, null);
+        }
+
+        @Override
+        public ResultadoEmparejamiento solicitarVinculacionPorSesion(
+                String jwtSesion,
+                String tokenDispositivoAutorizante,
+                String cajaId,
+                String idInstalacion
+        ) {
+            return new ResultadoEmparejamiento(TOKEN_DEMO, EstadoDispositivo.PENDIENTE, "disp-1");
+        }
 
         @Override
         public List<AcuseCambio> enviarCambios(String token, List<CambioPendiente> cambios) {

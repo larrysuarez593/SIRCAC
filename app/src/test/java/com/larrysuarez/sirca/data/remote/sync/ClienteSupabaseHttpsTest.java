@@ -1,12 +1,17 @@
 package com.larrysuarez.sirca.data.remote.sync;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
+import com.larrysuarez.sirca.domain.model.EstadoDispositivo;
+import com.larrysuarez.sirca.domain.model.ResultadoEmparejamiento;
+import java.util.Map;
 import org.junit.Test;
 
-/** Comprueba las protecciones HTTPS y bloqueo de claves secretas en ClienteSupabaseHttps. */
+/** Comprueba las protecciones HTTPS, encabezados y cuerpos de emparejamiento en ClienteSupabaseHttps. */
 public class ClienteSupabaseHttpsTest {
 
     @Test
@@ -48,5 +53,55 @@ public class ClienteSupabaseHttpsTest {
                 )
         );
         assertTrue(exVacia.getMessage().contains("Clave publicable"));
+    }
+
+    @Test
+    public void encabezadosYBodyDeCanjeNoIncluyenTokenDeDispositivoNiAutorizacion() {
+        Map<String, String> headers = ClienteSupabaseHttps.construirEncabezadosCanje("sb_publishable_demo");
+        assertEquals("sb_publishable_demo", headers.get("apikey"));
+        assertNull(headers.get("Authorization"));
+        assertNull(headers.get(ClienteSupabaseHttps.HEADER_DEVICE_TOKEN));
+
+        String body = ClienteSupabaseHttps.construirBodyCanje("ABCD2345", "inst-12345678");
+        assertEquals("{\"codigo\":\"ABCD2345\",\"idInstalacion\":\"inst-12345678\"}", body);
+        assertFalse(body.contains("modo"));
+    }
+
+    @Test
+    public void encabezadosDeSesionEnvianJwtYXDeviceTokenSinPonerTokenEnBody() {
+        String jwt = "header.payload.signature";
+        String tokenDispositivo = "f".repeat(64);
+        Map<String, String> headers = ClienteSupabaseHttps.construirEncabezadosSesion(
+                "sb_publishable_demo",
+                jwt,
+                tokenDispositivo
+        );
+        assertEquals("sb_publishable_demo", headers.get("apikey"));
+        assertEquals("Bearer " + jwt, headers.get("Authorization"));
+        assertEquals(tokenDispositivo, headers.get(ClienteSupabaseHttps.HEADER_DEVICE_TOKEN));
+
+        String body = ClienteSupabaseHttps.construirBodySesion("caja-1", "inst-12345678");
+        assertEquals("{\"modo\":\"sesion\",\"idInstalacion\":\"inst-12345678\",\"cajaId\":\"caja-1\"}", body);
+        assertFalse(body.contains(tokenDispositivo));
+        assertFalse(body.contains("tokenDispositivoAutorizante"));
+        assertFalse(body.contains("uid"));
+    }
+
+    @Test
+    public void construirResultadoEmparejamientoValidaEstadoYLongitudDeToken() {
+        String token = "a".repeat(64);
+        ResultadoEmparejamiento res = ClienteSupabaseHttps.construirResultadoEmparejamiento(
+                token,
+                "PENDIENTE",
+                "disp-10"
+        );
+        assertEquals(token, res.getToken());
+        assertEquals(EstadoDispositivo.PENDIENTE, res.getEstado());
+        assertEquals("disp-10", res.getDispositivoId());
+
+        assertThrows(IllegalArgumentException.class,
+                () -> ClienteSupabaseHttps.construirResultadoEmparejamiento(token, "REQUIERE_REENROLAR", null));
+        assertThrows(IllegalArgumentException.class,
+                () -> ClienteSupabaseHttps.construirResultadoEmparejamiento("corto", "PENDIENTE", null));
     }
 }
