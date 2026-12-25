@@ -159,7 +159,7 @@ fun TarjetaGestionSocios(
                             )
                         }
                         Text(
-                            "${com.larrysuarez.sirca.core.util.formatearDni(socio.dni)} · ${etiquetaCargo(socio.cargo)}",
+                            "${com.larrysuarez.sirca.comun.util.formatearDni(socio.dni)} · ${etiquetaCargo(socio.cargo)}",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )

@@ -1,6 +1,6 @@
 package com.larrysuarez.sirca.domain.usecase.socio;
 
-import com.larrysuarez.sirca.core.util.Dinero;
+import com.larrysuarez.sirca.domain.comun.util.Dinero;
 import com.larrysuarez.sirca.domain.model.Socio;
 import com.larrysuarez.sirca.domain.repository.RepositorioCustodiaEfectivo;
 import com.larrysuarez.sirca.domain.repository.RepositorioSocios;

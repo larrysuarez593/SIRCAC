@@ -7,7 +7,7 @@ import com.larrysuarez.sirca.data.local.socios.SocioEntity;
 
 import com.larrysuarez.sirca.domain.model.ArqueoCaja;
 import com.larrysuarez.sirca.domain.repository.RepositorioArqueosCaja;
-import com.larrysuarez.sirca.core.util.Dinero;
+import com.larrysuarez.sirca.domain.comun.util.Dinero;
 import java.util.ArrayList;
 import java.util.List;
 

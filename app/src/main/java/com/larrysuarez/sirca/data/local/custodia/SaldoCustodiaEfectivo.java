@@ -1,7 +1,7 @@
 package com.larrysuarez.sirca.data.local.custodia;
 
 import com.larrysuarez.sirca.data.local.movimientos.MovimientoCajaDao;
-import com.larrysuarez.sirca.core.util.Dinero;
+import com.larrysuarez.sirca.domain.comun.util.Dinero;
 
 public final class SaldoCustodiaEfectivo {
     private SaldoCustodiaEfectivo() {}

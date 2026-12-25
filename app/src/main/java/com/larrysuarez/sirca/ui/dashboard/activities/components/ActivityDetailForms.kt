@@ -17,7 +17,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.larrysuarez.sirca.core.util.Dinero
+import com.larrysuarez.sirca.domain.comun.util.Dinero
 import com.larrysuarez.sirca.domain.model.ActividadCaja
 import com.larrysuarez.sirca.ui.components.SelectorFechaDialog
 import java.math.BigDecimal

@@ -7,7 +7,7 @@ import com.larrysuarez.sirca.data.local.socios.SocioEntity;
 
 import android.database.sqlite.SQLiteConstraintException;
 
-import com.larrysuarez.sirca.core.util.Dinero;
+import com.larrysuarez.sirca.domain.comun.util.Dinero;
 import com.larrysuarez.sirca.domain.model.EstadoPrestamo;
 import com.larrysuarez.sirca.domain.model.MovimientoCaja;
 import com.larrysuarez.sirca.domain.model.Prestamo;

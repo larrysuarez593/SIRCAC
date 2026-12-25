@@ -65,7 +65,7 @@ object ExportadorReportes {
             var y = 50f
             canvas.drawText(datosCaja.nombre, MARGIN, y, titulo)
             y += 20f
-            listOf("RTN: ${datosCaja.rtn}", datosCaja.ubicacion, "Teléfono: ${com.larrysuarez.sirca.core.util.formatearTelefono(datosCaja.telefono)}")
+            listOf("RTN: ${datosCaja.rtn}", datosCaja.ubicacion, "Teléfono: ${com.larrysuarez.sirca.comun.util.formatearTelefono(datosCaja.telefono)}")
                 .forEach { texto ->
                     canvas.drawText(texto, MARGIN, y, regular)
                     y += 15f

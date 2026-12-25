@@ -5,7 +5,7 @@ import androidx.lifecycle.lifecycleScope
 import com.larrysuarez.sirca.core.di.SIRCAApplication
 import com.larrysuarez.sirca.data.local.backup.RespaldoDatosManager
 import com.larrysuarez.sirca.data.security.RepositorioCredencialesPinCifrado
-import com.larrysuarez.sirca.domain.telemetry.NivelEvento
+import com.larrysuarez.sirca.domain.comun.telemetria.NivelEvento
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext

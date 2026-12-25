@@ -1,6 +1,6 @@
 package com.larrysuarez.sirca.data.local.custodia;
 
-import com.larrysuarez.sirca.core.util.Dinero;
+import com.larrysuarez.sirca.domain.comun.util.Dinero;
 import com.larrysuarez.sirca.domain.model.TransferenciaEfectivo;
 
 final class TransferenciaEfectivoMapper {
