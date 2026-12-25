@@ -72,7 +72,7 @@ fun LoginScreen(
         OutlinedTextField(state.dni, { valor -> viewModel.cambiarDni(valor.filter(Char::isDigit).take(13)) },
             label = { Text("Documento de identidad") },
             singleLine = true, enabled = !ocupado,
-            visualTransformation = com.larrysuarez.sirca.core.util.DniVisualTransformation(),
+            visualTransformation = com.larrysuarez.sirca.comun.util.DniVisualTransformation(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(12.dp))

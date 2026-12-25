@@ -61,7 +61,7 @@ object GeneradorReciboPagoPdf {
         var y = startY
         canvas.drawText("${recibo.caja.nombre}", MARGIN, y, titulo)
         y += 22f
-        listOf("RTN: ${recibo.caja.rtn}", recibo.caja.ubicacion, "Teléfono: ${com.larrysuarez.sirca.core.util.formatearTelefono(recibo.caja.telefono)}")
+        listOf("RTN: ${recibo.caja.rtn}", recibo.caja.ubicacion, "Teléfono: ${com.larrysuarez.sirca.comun.util.formatearTelefono(recibo.caja.telefono)}")
             .forEach { texto ->
                 wrap(texto, regular, PAGE_WIDTH - 2 * MARGIN).forEach { linea ->
                     canvas.drawText(linea, MARGIN, y, regular)
@@ -89,7 +89,7 @@ object GeneradorReciboPagoPdf {
             "Recibo: ${recibo.numero}",
             "Fecha: $fecha",
             "Socio: ${recibo.socio}",
-            "Documento: ${com.larrysuarez.sirca.core.util.formatearDni(recibo.dniSocio)}",
+            "Documento: ${com.larrysuarez.sirca.comun.util.formatearDni(recibo.dniSocio)}",
             "Préstamo: ${recibo.prestamoId}",
             "Recibió el efectivo: ${recibo.custodio}"
         )
@@ -199,7 +199,7 @@ object GeneradorReciboPagoPdf {
         
         *Recibo N°:* ${recibo.numero}
         *Socio:* ${recibo.socio}
-        *DNI:* ${com.larrysuarez.sirca.core.util.formatearDni(recibo.dniSocio)}
+        *DNI:* ${com.larrysuarez.sirca.comun.util.formatearDni(recibo.dniSocio)}
         *Monto Recibido:* L ${recibo.montoRecibido}
         
         *Detalle:*

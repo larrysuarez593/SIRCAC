@@ -4,7 +4,7 @@ import android.os.Build
 import android.os.SystemClock
 import android.widget.Toast
 import androidx.lifecycle.lifecycleScope
-import com.larrysuarez.sirca.domain.telemetry.NivelEvento
+import com.larrysuarez.sirca.domain.comun.telemetria.NivelEvento
 import com.larrysuarez.sirca.ui.reportes.ExportadorReportes
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch

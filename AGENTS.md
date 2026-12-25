@@ -17,8 +17,10 @@ Lista detallada en [checklist-1.0.md](docs/referencia/checklist-1.0.md) y proces
 
 ## Estructura
 
-- `domain/` contiene modelos, reglas, contratos y casos de uso Java independientes de Android.
-- `app/` contiene la aplicación Android, adaptadores Room y HTTPS, seguridad de plataforma y UI Compose.
+- `domain/` contiene modelos, reglas, contratos y casos de uso Java independientes de Android; las utilidades comunes y la telemetría del dominio están bajo `domain/comun/`.
+- `app/` contiene la aplicación Android, adaptadores Room y HTTPS, seguridad de plataforma y UI Compose; utilidades comunes y telemetría de aplicación están bajo `app/comun/`.
+- `AppDatabase` permanece en `app/src/main/java/com/larrysuarez/sirca/data/local/`.
+- La reorganización funcional continúa en PR pequeños; consulta [la guía del código](docs/guia-del-codigo.md) para las rutas vigentes.
 - `AppContainer` conecta las dependencias mediante inyección manual.
 - `supabase/` contiene migraciones y Edge Functions.
 - Consulta [la documentación](docs/README.md) para las reglas y decisiones vigentes.

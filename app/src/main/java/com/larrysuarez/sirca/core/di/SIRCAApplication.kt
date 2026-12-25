@@ -1,7 +1,7 @@
 package com.larrysuarez.sirca.core.di
 
 import android.app.Application
-import com.larrysuarez.sirca.domain.telemetry.NivelEvento
+import com.larrysuarez.sirca.domain.comun.telemetria.NivelEvento
 
 /** Android bootstrap; dependencias de la aplicación viven en [AppContainer]. */
 class SIRCAApplication : Application() {

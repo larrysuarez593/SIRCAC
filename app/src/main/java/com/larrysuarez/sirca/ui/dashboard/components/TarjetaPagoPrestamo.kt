@@ -19,7 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
-import com.larrysuarez.sirca.core.util.Dinero
+import com.larrysuarez.sirca.domain.comun.util.Dinero
 import com.larrysuarez.sirca.domain.model.Prestamo
 import com.larrysuarez.sirca.ui.components.Tarjeta
 import java.text.DateFormat

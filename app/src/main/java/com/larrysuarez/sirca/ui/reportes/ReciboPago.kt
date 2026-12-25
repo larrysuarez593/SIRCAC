@@ -1,6 +1,6 @@
 package com.larrysuarez.sirca.ui.reportes
 
-import com.larrysuarez.sirca.core.util.Dinero
+import com.larrysuarez.sirca.domain.comun.util.Dinero
 import com.larrysuarez.sirca.domain.model.DatosCaja
 import java.util.UUID
 

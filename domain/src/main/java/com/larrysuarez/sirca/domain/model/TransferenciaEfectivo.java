@@ -1,6 +1,6 @@
 package com.larrysuarez.sirca.domain.model;
 
-import com.larrysuarez.sirca.core.util.Dinero;
+import com.larrysuarez.sirca.domain.comun.util.Dinero;
 
 import java.util.Objects;
 import java.util.UUID;

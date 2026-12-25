@@ -6,7 +6,7 @@ import com.larrysuarez.sirca.data.local.custodia.SaldoCustodiaEfectivo;
 import androidx.annotation.NonNull;
 import androidx.room.InvalidationTracker;
 
-import com.larrysuarez.sirca.core.util.Dinero;
+import com.larrysuarez.sirca.domain.comun.util.Dinero;
 import com.larrysuarez.sirca.domain.model.MovimientoCaja;
 import com.larrysuarez.sirca.domain.repository.RepositorioMovimientosCaja;
 

@@ -1,6 +1,6 @@
 package com.larrysuarez.sirca.data.local.movimientos;
 
-import com.larrysuarez.sirca.core.util.Dinero;
+import com.larrysuarez.sirca.domain.comun.util.Dinero;
 import com.larrysuarez.sirca.domain.model.MovimientoCaja;
 
 /** Convierte filas del libro de caja en movimientos de dominio validados. */

@@ -22,8 +22,8 @@ import com.larrysuarez.sirca.domain.usecase.sync.SincronizarPendientesUseCase
 import com.larrysuarez.sirca.data.security.AlmacenIntentosPinCifrado
 import com.larrysuarez.sirca.data.security.DatosCajaManager
 import com.larrysuarez.sirca.data.security.RepositorioCredencialesPinCifrado
-import com.larrysuarez.sirca.data.telemetry.RegistradorEventosArchivo
-import com.larrysuarez.sirca.domain.telemetry.RegistradorEventos
+import com.larrysuarez.sirca.comun.telemetria.RegistradorEventosArchivo
+import com.larrysuarez.sirca.domain.comun.telemetria.RegistradorEventos
 import java.io.File
 import com.larrysuarez.sirca.domain.finanzas.DevengoMora
 import com.larrysuarez.sirca.domain.finanzas.ImputadorPago

@@ -1,6 +1,6 @@
 package com.larrysuarez.sirca.domain.usecase.prestamo;
 
-import com.larrysuarez.sirca.core.util.Dinero;
+import com.larrysuarez.sirca.domain.comun.util.Dinero;
 import com.larrysuarez.sirca.domain.model.EstadoPrestamo;
 import com.larrysuarez.sirca.domain.model.Prestamo;
 import com.larrysuarez.sirca.domain.model.VotoAprobacionPrestamo;
