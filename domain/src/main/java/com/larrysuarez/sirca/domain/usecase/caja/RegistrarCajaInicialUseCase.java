@@ -4,8 +4,8 @@ import com.larrysuarez.sirca.domain.model.DatosCaja;
 import com.larrysuarez.sirca.domain.model.Socio;
 import com.larrysuarez.sirca.domain.repository.RepositorioDatosCaja;
 import com.larrysuarez.sirca.domain.repository.RepositorioSocios;
-import com.larrysuarez.sirca.domain.security.Cargo;
-import com.larrysuarez.sirca.domain.security.ConfigurarPinUseCase;
+import com.larrysuarez.sirca.domain.acceso.seguridad.Cargo;
+import com.larrysuarez.sirca.domain.acceso.seguridad.ConfigurarPinUseCase;
 
 import java.util.Arrays;
 import java.util.Objects;

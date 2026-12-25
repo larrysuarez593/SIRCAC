@@ -14,7 +14,7 @@ import com.larrysuarez.sirca.domain.model.RepartoActividad
 import com.larrysuarez.sirca.domain.model.ResumenActividad
 import com.larrysuarez.sirca.domain.model.Socio
 import com.larrysuarez.sirca.domain.model.TransferenciaEfectivo
-import com.larrysuarez.sirca.domain.security.Cargo
+import com.larrysuarez.sirca.domain.acceso.seguridad.Cargo
 import com.larrysuarez.sirca.ui.reportes.ReciboPago
 
 data class DashboardUiState(

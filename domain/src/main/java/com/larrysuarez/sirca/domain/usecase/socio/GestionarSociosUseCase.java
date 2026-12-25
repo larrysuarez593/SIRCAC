@@ -4,12 +4,12 @@ import com.larrysuarez.sirca.domain.comun.util.Dinero;
 import com.larrysuarez.sirca.domain.model.Socio;
 import com.larrysuarez.sirca.domain.repository.RepositorioCustodiaEfectivo;
 import com.larrysuarez.sirca.domain.repository.RepositorioSocios;
-import com.larrysuarez.sirca.domain.security.Cargo;
-import com.larrysuarez.sirca.domain.security.ConfigurarPinUseCase;
-import com.larrysuarez.sirca.domain.security.GestorSesion;
-import com.larrysuarez.sirca.domain.security.Permiso;
-import com.larrysuarez.sirca.domain.security.PoliticaDeAcceso;
-import com.larrysuarez.sirca.domain.security.SesionAutenticada;
+import com.larrysuarez.sirca.domain.acceso.seguridad.Cargo;
+import com.larrysuarez.sirca.domain.acceso.seguridad.ConfigurarPinUseCase;
+import com.larrysuarez.sirca.domain.acceso.seguridad.GestorSesion;
+import com.larrysuarez.sirca.domain.acceso.seguridad.Permiso;
+import com.larrysuarez.sirca.domain.acceso.seguridad.PoliticaDeAcceso;
+import com.larrysuarez.sirca.domain.acceso.seguridad.SesionAutenticada;
 
 import java.util.Arrays;
 import java.util.Objects;

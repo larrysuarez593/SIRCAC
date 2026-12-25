@@ -8,17 +8,17 @@ import static org.junit.Assert.assertTrue;
 import com.larrysuarez.sirca.domain.model.ConfiguracionRotacion;
 import com.larrysuarez.sirca.domain.model.GrupoTurno;
 import com.larrysuarez.sirca.domain.model.Socio;
-import com.larrysuarez.sirca.domain.repository.AlmacenIntentosPin;
-import com.larrysuarez.sirca.domain.repository.RepositorioCredencialesPin;
+import com.larrysuarez.sirca.domain.acceso.contratos.AlmacenIntentosPin;
+import com.larrysuarez.sirca.domain.acceso.contratos.RepositorioCredencialesPin;
 import com.larrysuarez.sirca.domain.repository.RepositorioGrupos;
 import com.larrysuarez.sirca.domain.repository.RepositorioSocios;
-import com.larrysuarez.sirca.domain.security.AutenticarPinUseCase;
-import com.larrysuarez.sirca.domain.security.Cargo;
-import com.larrysuarez.sirca.domain.security.ConfigurarPinUseCase;
-import com.larrysuarez.sirca.domain.security.EstadoIntentosPin;
-import com.larrysuarez.sirca.domain.security.GestorSesion;
-import com.larrysuarez.sirca.domain.security.HashPin;
-import com.larrysuarez.sirca.domain.security.LimitadorIntentos;
+import com.larrysuarez.sirca.domain.acceso.seguridad.AutenticarPinUseCase;
+import com.larrysuarez.sirca.domain.acceso.seguridad.Cargo;
+import com.larrysuarez.sirca.domain.acceso.seguridad.ConfigurarPinUseCase;
+import com.larrysuarez.sirca.domain.acceso.seguridad.EstadoIntentosPin;
+import com.larrysuarez.sirca.domain.acceso.seguridad.GestorSesion;
+import com.larrysuarez.sirca.domain.acceso.seguridad.HashPin;
+import com.larrysuarez.sirca.domain.acceso.seguridad.LimitadorIntentos;
 
 import org.junit.Test;
 

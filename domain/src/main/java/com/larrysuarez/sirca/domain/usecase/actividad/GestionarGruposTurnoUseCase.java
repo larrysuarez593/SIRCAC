@@ -5,8 +5,8 @@ import com.larrysuarez.sirca.domain.model.GrupoTurno;
 import com.larrysuarez.sirca.domain.model.Socio;
 import com.larrysuarez.sirca.domain.repository.RepositorioGrupos;
 import com.larrysuarez.sirca.domain.repository.RepositorioSocios;
-import com.larrysuarez.sirca.domain.security.GestorSesion;
-import com.larrysuarez.sirca.domain.security.Permiso;
+import com.larrysuarez.sirca.domain.acceso.seguridad.GestorSesion;
+import com.larrysuarez.sirca.domain.acceso.seguridad.Permiso;
 
 import java.util.List;
 import java.util.Objects;

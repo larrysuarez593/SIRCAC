@@ -4,7 +4,7 @@ import com.larrysuarez.sirca.domain.model.CodigoEmparejamiento;
 import com.larrysuarez.sirca.domain.model.EstadoDispositivo;
 import com.larrysuarez.sirca.domain.model.ResultadoEmparejamiento;
 import com.larrysuarez.sirca.domain.repository.ClienteSincronizacionRemota;
-import com.larrysuarez.sirca.domain.security.AlmacenTokenDispositivo;
+import com.larrysuarez.sirca.domain.acceso.seguridad.AlmacenTokenDispositivo;
 import java.util.Objects;
 import java.util.regex.Pattern;
 

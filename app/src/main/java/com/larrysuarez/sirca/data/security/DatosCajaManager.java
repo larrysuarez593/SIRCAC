@@ -2,6 +2,7 @@ package com.larrysuarez.sirca.data.security;
 
 import android.content.Context;
 
+import com.larrysuarez.sirca.comun.seguridad.AlmacenPreferenciasCifradas;
 import com.larrysuarez.sirca.domain.model.DatosCaja;
 import com.larrysuarez.sirca.domain.repository.RepositorioDatosCaja;
 

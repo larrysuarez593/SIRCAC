@@ -23,8 +23,8 @@ import com.larrysuarez.sirca.domain.model.RepartoActividad
 import com.larrysuarez.sirca.domain.model.ResumenActividad
 import com.larrysuarez.sirca.domain.model.Socio
 import com.larrysuarez.sirca.domain.model.TransferenciaEfectivo
-import com.larrysuarez.sirca.domain.security.Cargo
-import com.larrysuarez.sirca.ui.login.LoginViewModel
+import com.larrysuarez.sirca.domain.acceso.seguridad.Cargo
+import com.larrysuarez.sirca.acceso.ui.LoginViewModel
 import com.larrysuarez.sirca.ui.reportes.ReciboPago
 import kotlinx.coroutines.Job
 import java.io.File
@@ -32,7 +32,7 @@ import java.util.concurrent.Executor
 import java.util.concurrent.Executors
 
 abstract class MainActivityState : ComponentActivity() {
-    internal val authSupabase = com.larrysuarez.sirca.data.remote.auth.AutenticacionSupabase()
+    internal val authSupabase = com.larrysuarez.sirca.acceso.datos.remotos.AutenticacionSupabase()
     internal var accesoRemoto by mutableStateOf(false)
     internal val loginViewModel: LoginViewModel by viewModels()
 

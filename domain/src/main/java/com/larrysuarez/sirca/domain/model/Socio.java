@@ -1,8 +1,8 @@
 package com.larrysuarez.sirca.domain.model;
 
-import com.larrysuarez.sirca.domain.security.Cargo;
-import com.larrysuarez.sirca.domain.security.Permiso;
-import com.larrysuarez.sirca.domain.security.PoliticaDeAcceso;
+import com.larrysuarez.sirca.domain.acceso.seguridad.Cargo;
+import com.larrysuarez.sirca.domain.acceso.seguridad.Permiso;
+import com.larrysuarez.sirca.domain.acceso.seguridad.PoliticaDeAcceso;
 
 import java.util.Objects;
 

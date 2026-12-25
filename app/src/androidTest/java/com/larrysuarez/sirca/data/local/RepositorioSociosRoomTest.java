@@ -12,10 +12,10 @@ import android.content.SharedPreferences;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 
-import com.larrysuarez.sirca.data.security.ClaveSqlCipherCifrada;
+import com.larrysuarez.sirca.acceso.seguridad.ClaveSqlCipherCifrada;
 import com.larrysuarez.sirca.domain.repository.RepositorioSocios;
 import com.larrysuarez.sirca.domain.model.Socio;
-import com.larrysuarez.sirca.domain.security.Cargo;
+import com.larrysuarez.sirca.domain.acceso.seguridad.Cargo;
 
 import org.junit.After;
 import org.junit.Before;

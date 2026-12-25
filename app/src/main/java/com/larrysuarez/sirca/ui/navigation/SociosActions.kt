@@ -2,7 +2,7 @@ package com.larrysuarez.sirca.ui.navigation
 
 import android.os.SystemClock
 import androidx.lifecycle.lifecycleScope
-import com.larrysuarez.sirca.domain.security.Cargo
+import com.larrysuarez.sirca.domain.acceso.seguridad.Cargo
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
