@@ -26,9 +26,9 @@ import com.larrysuarez.sirca.actividades.datos.locales.IntegranteGrupoDao;
 import com.larrysuarez.sirca.actividades.datos.locales.IntegranteGrupoEntity;
 import com.larrysuarez.sirca.data.local.movimientos.MovimientoCajaDao;
 import com.larrysuarez.sirca.data.local.movimientos.MovimientoCajaEntity;
-import com.larrysuarez.sirca.data.local.prestamos.PrestamoDao;
-import com.larrysuarez.sirca.data.local.prestamos.PrestamoEntity;
-import com.larrysuarez.sirca.data.local.prestamos.VotoAprobacionEntity;
+import com.larrysuarez.sirca.prestamos.datos.locales.PrestamoDao;
+import com.larrysuarez.sirca.prestamos.datos.locales.PrestamoEntity;
+import com.larrysuarez.sirca.prestamos.datos.locales.VotoAprobacionEntity;
 import com.larrysuarez.sirca.socios.datos.locales.SocioDao;
 import com.larrysuarez.sirca.socios.datos.locales.SocioEntity;
 

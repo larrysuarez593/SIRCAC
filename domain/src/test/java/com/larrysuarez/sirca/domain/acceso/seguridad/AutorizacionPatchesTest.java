@@ -5,10 +5,10 @@ import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
 import com.larrysuarez.sirca.domain.comun.util.Dinero;
-import com.larrysuarez.sirca.domain.model.Prestamo;
+import com.larrysuarez.sirca.domain.prestamos.modelo.Prestamo;
 import com.larrysuarez.sirca.domain.repository.RepositorioCargosSocio;
 import com.larrysuarez.sirca.domain.acceso.contratos.RepositorioCredencialesPin;
-import com.larrysuarez.sirca.domain.usecase.prestamo.CrearVotoAprobacionUseCase;
+import com.larrysuarez.sirca.domain.prestamos.casosdeuso.CrearVotoAprobacionUseCase;
 
 import java.util.HashMap;
 import java.util.Map;

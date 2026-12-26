@@ -12,7 +12,7 @@ import com.larrysuarez.sirca.domain.finanzas.CalculadoraCuota
 import com.larrysuarez.sirca.domain.finanzas.CalendarioPagos
 import com.larrysuarez.sirca.domain.finanzas.ReglasCaja
 import com.larrysuarez.sirca.domain.model.DatosCaja
-import com.larrysuarez.sirca.domain.model.Prestamo
+import com.larrysuarez.sirca.domain.prestamos.modelo.Prestamo
 import java.io.File
 import java.io.FileOutputStream
 import java.text.DateFormat

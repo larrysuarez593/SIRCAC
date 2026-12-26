@@ -1,6 +1,7 @@
 package com.larrysuarez.sirca.ui.navigation
 
 import com.larrysuarez.sirca.actividades.ui.acciones.cargarActividadesCaja
+import com.larrysuarez.sirca.prestamos.ui.acciones.cargarPrestamosCaja
 
 internal fun MainActivity.cargarDatosCaja(caja: String, socioId: String) {
     ejecutorConsultas.execute {

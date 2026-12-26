@@ -1,6 +1,6 @@
 package com.larrysuarez.sirca.data.local.movimientos;
 
-import com.larrysuarez.sirca.data.local.prestamos.PrestamoEntity;
+import com.larrysuarez.sirca.prestamos.datos.locales.PrestamoEntity;
 import com.larrysuarez.sirca.socios.datos.locales.SocioEntity;
 
 import androidx.annotation.NonNull;
