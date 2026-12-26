@@ -2,8 +2,8 @@ package com.larrysuarez.sirca.data.local.prestamos;
 
 import com.larrysuarez.sirca.data.local.AppDatabase;
 import com.larrysuarez.sirca.data.local.custodia.SaldoCustodiaEfectivo;
-import com.larrysuarez.sirca.data.local.socios.SocioDao;
-import com.larrysuarez.sirca.data.local.socios.SocioEntity;
+import com.larrysuarez.sirca.socios.datos.locales.SocioDao;
+import com.larrysuarez.sirca.socios.datos.locales.SocioEntity;
 
 import android.database.sqlite.SQLiteConstraintException;
 

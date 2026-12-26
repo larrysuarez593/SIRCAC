@@ -11,7 +11,7 @@
 | Pruebas de importe y modelo de telemetría | `domain/src/test/java/com/larrysuarez/sirca/domain/comun/` |
 | Pruebas del registro de telemetría en archivos | `app/src/test/java/com/larrysuarez/sirca/comun/telemetria/` |
 | Préstamos | `app/src/main/java/com/larrysuarez/sirca/ui/navigation/PrestamosActions.kt` y `domain/src/main/java/com/larrysuarez/sirca/domain/usecase/prestamo/` |
-| Socios | `app/src/main/java/com/larrysuarez/sirca/data/local/socios/` y `domain/src/main/java/com/larrysuarez/sirca/domain/usecase/socio/` |
+| Socios | `app/src/main/java/com/larrysuarez/sirca/socios/datos/locales/` y `domain/src/main/java/com/larrysuarez/sirca/domain/socios/` (`modelo/`, `contratos/`, `casosdeuso/`) |
 | Aportes | `app/src/main/java/com/larrysuarez/sirca/data/local/aportes/` y `domain/src/main/java/com/larrysuarez/sirca/domain/usecase/caja/RegistrarAporteUseCase.java` |
 | Caja, arqueos y custodia | `app/src/main/java/com/larrysuarez/sirca/data/local/` y `domain/src/main/java/com/larrysuarez/sirca/domain/usecase/caja/` |
 | Actividades y grupos | `app/src/main/java/com/larrysuarez/sirca/actividades/` y `domain/src/main/java/com/larrysuarez/sirca/domain/actividades/` (`modelo/`, `contratos/`, `casosdeuso/`) |

@@ -28,7 +28,7 @@ import com.larrysuarez.sirca.domain.actividades.modelo.GastoActividad
 import com.larrysuarez.sirca.domain.actividades.modelo.PagoActividad
 import com.larrysuarez.sirca.domain.actividades.modelo.RepartoActividad
 import com.larrysuarez.sirca.domain.actividades.modelo.ResumenActividad
-import com.larrysuarez.sirca.domain.model.Socio
+import com.larrysuarez.sirca.domain.socios.modelo.Socio
 import com.larrysuarez.sirca.ui.components.Tarjeta
 
 @Composable

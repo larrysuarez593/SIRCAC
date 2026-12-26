@@ -26,7 +26,7 @@ import com.larrysuarez.sirca.domain.actividades.modelo.GrupoTurno
 import com.larrysuarez.sirca.domain.actividades.modelo.PagoActividad
 import com.larrysuarez.sirca.domain.actividades.modelo.RepartoActividad
 import com.larrysuarez.sirca.domain.actividades.modelo.ResumenActividad
-import com.larrysuarez.sirca.domain.model.Socio
+import com.larrysuarez.sirca.domain.socios.modelo.Socio
 import com.larrysuarez.sirca.ui.components.SelectorFechaDialog
 import com.larrysuarez.sirca.actividades.ui.components.ActivityCreationCard
 import com.larrysuarez.sirca.actividades.ui.components.ActivityGroupManagementSection

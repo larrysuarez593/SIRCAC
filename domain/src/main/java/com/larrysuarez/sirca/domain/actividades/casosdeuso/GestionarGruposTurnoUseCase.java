@@ -2,9 +2,9 @@ package com.larrysuarez.sirca.domain.actividades.casosdeuso;
 
 import com.larrysuarez.sirca.domain.actividades.modelo.ConfiguracionRotacion;
 import com.larrysuarez.sirca.domain.actividades.modelo.GrupoTurno;
-import com.larrysuarez.sirca.domain.model.Socio;
+import com.larrysuarez.sirca.domain.socios.modelo.Socio;
 import com.larrysuarez.sirca.domain.actividades.contratos.RepositorioGrupos;
-import com.larrysuarez.sirca.domain.repository.RepositorioSocios;
+import com.larrysuarez.sirca.domain.socios.contratos.RepositorioSocios;
 import com.larrysuarez.sirca.domain.acceso.seguridad.GestorSesion;
 import com.larrysuarez.sirca.domain.acceso.seguridad.Permiso;
 

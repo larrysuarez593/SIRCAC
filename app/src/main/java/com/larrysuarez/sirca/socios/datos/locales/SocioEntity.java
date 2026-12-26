@@ -1,4 +1,4 @@
-package com.larrysuarez.sirca.data.local.socios;
+package com.larrysuarez.sirca.socios.datos.locales;
 
 import androidx.annotation.NonNull;
 import androidx.room.ColumnInfo;

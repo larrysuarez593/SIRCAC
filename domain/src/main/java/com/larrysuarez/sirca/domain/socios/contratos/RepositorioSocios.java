@@ -1,6 +1,8 @@
-package com.larrysuarez.sirca.domain.repository;
+package com.larrysuarez.sirca.domain.socios.contratos;
 
-import com.larrysuarez.sirca.domain.model.Socio;
+import com.larrysuarez.sirca.domain.repository.RepositorioCargosSocio;
+
+import com.larrysuarez.sirca.domain.socios.modelo.Socio;
 import com.larrysuarez.sirca.domain.acceso.seguridad.Cargo;
 
 import java.util.List;

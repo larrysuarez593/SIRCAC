@@ -29,8 +29,8 @@ import com.larrysuarez.sirca.data.local.movimientos.MovimientoCajaEntity;
 import com.larrysuarez.sirca.data.local.prestamos.PrestamoDao;
 import com.larrysuarez.sirca.data.local.prestamos.PrestamoEntity;
 import com.larrysuarez.sirca.data.local.prestamos.VotoAprobacionEntity;
-import com.larrysuarez.sirca.data.local.socios.SocioDao;
-import com.larrysuarez.sirca.data.local.socios.SocioEntity;
+import com.larrysuarez.sirca.socios.datos.locales.SocioDao;
+import com.larrysuarez.sirca.socios.datos.locales.SocioEntity;
 
 import android.content.Context;
 import android.database.Cursor;

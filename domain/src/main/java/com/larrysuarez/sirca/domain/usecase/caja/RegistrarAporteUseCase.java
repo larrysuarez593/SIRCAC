@@ -2,9 +2,9 @@ package com.larrysuarez.sirca.domain.usecase.caja;
 
 import com.larrysuarez.sirca.domain.comun.util.Dinero;
 import com.larrysuarez.sirca.domain.model.Aporte;
-import com.larrysuarez.sirca.domain.model.Socio;
+import com.larrysuarez.sirca.domain.socios.modelo.Socio;
 import com.larrysuarez.sirca.domain.repository.RepositorioAportes;
-import com.larrysuarez.sirca.domain.repository.RepositorioSocios;
+import com.larrysuarez.sirca.domain.socios.contratos.RepositorioSocios;
 import com.larrysuarez.sirca.domain.acceso.seguridad.GestorSesion;
 import com.larrysuarez.sirca.domain.acceso.seguridad.Permiso;
 

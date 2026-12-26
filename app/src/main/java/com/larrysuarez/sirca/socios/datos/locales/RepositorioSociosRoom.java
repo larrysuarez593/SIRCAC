@@ -1,9 +1,9 @@
-package com.larrysuarez.sirca.data.local.socios;
+package com.larrysuarez.sirca.socios.datos.locales;
 
 import android.database.sqlite.SQLiteConstraintException;
 
-import com.larrysuarez.sirca.domain.repository.RepositorioSocios;
-import com.larrysuarez.sirca.domain.model.Socio;
+import com.larrysuarez.sirca.domain.socios.contratos.RepositorioSocios;
+import com.larrysuarez.sirca.domain.socios.modelo.Socio;
 import com.larrysuarez.sirca.domain.acceso.seguridad.Cargo;
 import com.larrysuarez.sirca.domain.sincronizacion.casosdeuso.EncolarCambioSyncUseCase;
 

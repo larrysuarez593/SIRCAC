@@ -1,6 +1,6 @@
-package com.larrysuarez.sirca.data.local.socios;
+package com.larrysuarez.sirca.socios.datos.locales;
 
-import com.larrysuarez.sirca.domain.model.Socio;
+import com.larrysuarez.sirca.domain.socios.modelo.Socio;
 import com.larrysuarez.sirca.domain.acceso.seguridad.Cargo;
 
 /** Convierte entre el modelo de dominio y la fila de Room sin incluir PIN ni hash. */

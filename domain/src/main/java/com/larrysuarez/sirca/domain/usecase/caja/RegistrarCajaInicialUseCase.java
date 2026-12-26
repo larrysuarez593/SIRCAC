@@ -1,9 +1,9 @@
 package com.larrysuarez.sirca.domain.usecase.caja;
 
 import com.larrysuarez.sirca.domain.model.DatosCaja;
-import com.larrysuarez.sirca.domain.model.Socio;
+import com.larrysuarez.sirca.domain.socios.modelo.Socio;
 import com.larrysuarez.sirca.domain.repository.RepositorioDatosCaja;
-import com.larrysuarez.sirca.domain.repository.RepositorioSocios;
+import com.larrysuarez.sirca.domain.socios.contratos.RepositorioSocios;
 import com.larrysuarez.sirca.domain.acceso.seguridad.Cargo;
 import com.larrysuarez.sirca.domain.acceso.seguridad.ConfigurarPinUseCase;
 

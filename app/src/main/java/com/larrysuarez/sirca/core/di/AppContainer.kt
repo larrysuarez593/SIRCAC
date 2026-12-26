@@ -10,7 +10,7 @@ import com.larrysuarez.sirca.data.local.custodia.RepositorioCustodiaEfectivoRoom
 import com.larrysuarez.sirca.actividades.datos.locales.RepositorioGruposRoom
 import com.larrysuarez.sirca.data.local.movimientos.RepositorioMovimientosCajaRoom
 import com.larrysuarez.sirca.data.local.prestamos.RepositorioPrestamosRoom
-import com.larrysuarez.sirca.data.local.socios.RepositorioSociosRoom
+import com.larrysuarez.sirca.socios.datos.locales.RepositorioSociosRoom
 import com.larrysuarez.sirca.sincronizacion.datos.locales.RepositorioSincronizacionRoom
 import com.larrysuarez.sirca.sincronizacion.datos.remotos.ClienteSupabaseHttps
 import com.larrysuarez.sirca.sincronizacion.datos.remotos.ProgramadorSincronizacion
@@ -52,7 +52,7 @@ import com.larrysuarez.sirca.domain.usecase.prestamo.RechazarPrestamoUseCase
 import com.larrysuarez.sirca.domain.usecase.prestamo.RegistrarPagoPrestamoUseCase
 import com.larrysuarez.sirca.domain.usecase.prestamo.RegistrarVotoAprobacionUseCase
 import com.larrysuarez.sirca.domain.usecase.prestamo.SolicitarPrestamoUseCase
-import com.larrysuarez.sirca.domain.usecase.socio.GestionarSociosUseCase
+import com.larrysuarez.sirca.domain.socios.casosdeuso.GestionarSociosUseCase
 
 /** Composition root Android: crea una instancia compartida de cada adaptador y UseCase. */
 class AppContainer(private val context: Context) {
