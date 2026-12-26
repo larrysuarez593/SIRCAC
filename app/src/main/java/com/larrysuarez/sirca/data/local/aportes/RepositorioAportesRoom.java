@@ -7,7 +7,7 @@ import com.larrysuarez.sirca.data.local.socios.SocioEntity;
 import com.larrysuarez.sirca.domain.comun.util.Dinero;
 import com.larrysuarez.sirca.domain.model.Aporte;
 import com.larrysuarez.sirca.domain.repository.RepositorioAportes;
-import com.larrysuarez.sirca.domain.usecase.sync.EncolarCambioSyncUseCase;
+import com.larrysuarez.sirca.domain.sincronizacion.casosdeuso.EncolarCambioSyncUseCase;
 import org.json.JSONObject;
 
 import java.util.ArrayList;
