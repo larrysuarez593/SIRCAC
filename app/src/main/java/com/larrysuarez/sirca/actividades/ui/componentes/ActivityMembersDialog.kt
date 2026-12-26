@@ -1,4 +1,4 @@
-package com.larrysuarez.sirca.actividades.ui.components
+package com.larrysuarez.sirca.actividades.ui.componentes
 
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
