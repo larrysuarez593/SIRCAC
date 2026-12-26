@@ -1,5 +1,6 @@
 package com.larrysuarez.sirca.domain.prestamos.modelo;
 
+
 import com.larrysuarez.sirca.domain.comun.util.Dinero;
 import com.larrysuarez.sirca.domain.acceso.seguridad.Permiso;
 import com.larrysuarez.sirca.domain.acceso.seguridad.PoliticaDeAcceso;

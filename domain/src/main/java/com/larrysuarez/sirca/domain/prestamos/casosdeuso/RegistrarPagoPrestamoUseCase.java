@@ -1,9 +1,9 @@
 package com.larrysuarez.sirca.domain.prestamos.casosdeuso;
 
 import com.larrysuarez.sirca.domain.comun.util.Dinero;
-import com.larrysuarez.sirca.domain.prestamos.modelo.DevengoMora;
-import com.larrysuarez.sirca.domain.prestamos.modelo.ImputadorPago;
-import com.larrysuarez.sirca.domain.prestamos.modelo.ResultadoPago;
+import com.larrysuarez.sirca.domain.prestamos.reglas.DevengoMora;
+import com.larrysuarez.sirca.domain.prestamos.reglas.ImputadorPago;
+import com.larrysuarez.sirca.domain.prestamos.reglas.ResultadoPago;
 import com.larrysuarez.sirca.domain.model.MovimientoCaja;
 import com.larrysuarez.sirca.domain.prestamos.modelo.Prestamo;
 import com.larrysuarez.sirca.domain.socios.modelo.Socio;

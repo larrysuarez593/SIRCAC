@@ -1,4 +1,7 @@
-package com.larrysuarez.sirca.domain.prestamos.modelo;
+package com.larrysuarez.sirca.domain.prestamos.reglas;
+
+import com.larrysuarez.sirca.domain.prestamos.modelo.EstadoPrestamo;
+import com.larrysuarez.sirca.domain.prestamos.modelo.Prestamo;
 
 import com.larrysuarez.sirca.domain.finanzas.CalculadoraCuota;
 import com.larrysuarez.sirca.domain.finanzas.CalendarioPagos;
@@ -8,8 +11,6 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertSame;
 
 import com.larrysuarez.sirca.domain.comun.util.Dinero;
-import com.larrysuarez.sirca.domain.prestamos.modelo.EstadoPrestamo;
-import com.larrysuarez.sirca.domain.prestamos.modelo.Prestamo;
 
 import java.util.Calendar;
 

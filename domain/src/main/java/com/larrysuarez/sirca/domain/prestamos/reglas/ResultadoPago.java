@@ -1,6 +1,7 @@
-package com.larrysuarez.sirca.domain.prestamos.modelo;
+package com.larrysuarez.sirca.domain.prestamos.reglas;
 
 import com.larrysuarez.sirca.domain.prestamos.modelo.Prestamo;
+
 
 import java.util.Objects;
 

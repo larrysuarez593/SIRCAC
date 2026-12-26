@@ -1,9 +1,13 @@
-package com.larrysuarez.sirca.domain.prestamos.casosdeuso;
+package com.larrysuarez.sirca.domain.acceso.seguridad;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertThrows;
 
 import com.larrysuarez.sirca.domain.comun.util.Dinero;
+import com.larrysuarez.sirca.domain.acceso.seguridad.Cargo;
+import com.larrysuarez.sirca.domain.acceso.seguridad.GestorSesion;
+import com.larrysuarez.sirca.domain.acceso.seguridad.ResultadoAutenticacionPin;
+import com.larrysuarez.sirca.domain.acceso.seguridad.SesionAutenticada;
 import com.larrysuarez.sirca.domain.prestamos.casosdeuso.CrearVotoAprobacionUseCase;
 import com.larrysuarez.sirca.domain.prestamos.modelo.EstadoPrestamo;
 import com.larrysuarez.sirca.domain.prestamos.modelo.Prestamo;

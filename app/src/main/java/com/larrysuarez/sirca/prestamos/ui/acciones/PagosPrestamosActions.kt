@@ -5,7 +5,7 @@ import com.larrysuarez.sirca.ui.navigation.MainActivity
 import android.os.SystemClock
 import androidx.lifecycle.lifecycleScope
 import com.larrysuarez.sirca.domain.comun.util.Dinero
-import com.larrysuarez.sirca.domain.prestamos.modelo.ResultadoPago
+import com.larrysuarez.sirca.domain.prestamos.reglas.ResultadoPago
 import com.larrysuarez.sirca.domain.model.DatosCaja
 import com.larrysuarez.sirca.ui.reportes.GeneradorReciboPagoPdf
 import com.larrysuarez.sirca.ui.reportes.ReciboPago

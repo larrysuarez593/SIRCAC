@@ -39,7 +39,7 @@ public final class CalendarioPagos {
      * @param fechaMillis fecha en milisegundos desde el inicio de Unix
      * @return fecha un mes después
      */
-    static long sumarMes(long fechaMillis) {
+    public static long sumarMes(long fechaMillis) {
         Calendar calendario = Calendar.getInstance();
         calendario.setTimeInMillis(fechaMillis);
         calendario.add(Calendar.MONTH, 1);

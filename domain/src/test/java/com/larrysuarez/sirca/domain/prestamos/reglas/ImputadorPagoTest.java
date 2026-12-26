@@ -1,11 +1,12 @@
-package com.larrysuarez.sirca.domain.prestamos.modelo;
+package com.larrysuarez.sirca.domain.prestamos.reglas;
+
+import com.larrysuarez.sirca.domain.prestamos.modelo.EstadoPrestamo;
+import com.larrysuarez.sirca.domain.prestamos.modelo.Prestamo;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertThrows;
 
 import com.larrysuarez.sirca.domain.comun.util.Dinero;
-import com.larrysuarez.sirca.domain.prestamos.modelo.EstadoPrestamo;
-import com.larrysuarez.sirca.domain.prestamos.modelo.Prestamo;
 
 import org.junit.Test;
 

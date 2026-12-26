@@ -25,8 +25,8 @@ import com.larrysuarez.sirca.acceso.seguridad.RepositorioCredencialesPinCifrado
 import com.larrysuarez.sirca.comun.telemetria.RegistradorEventosArchivo
 import com.larrysuarez.sirca.domain.comun.telemetria.RegistradorEventos
 import java.io.File
-import com.larrysuarez.sirca.domain.prestamos.modelo.DevengoMora
-import com.larrysuarez.sirca.domain.prestamos.modelo.ImputadorPago
+import com.larrysuarez.sirca.domain.prestamos.reglas.DevengoMora
+import com.larrysuarez.sirca.domain.prestamos.reglas.ImputadorPago
 import com.larrysuarez.sirca.domain.finanzas.ReglasCaja
 import com.larrysuarez.sirca.domain.actividades.contratos.RepositorioActividades
 import com.larrysuarez.sirca.domain.repository.RepositorioAportes
