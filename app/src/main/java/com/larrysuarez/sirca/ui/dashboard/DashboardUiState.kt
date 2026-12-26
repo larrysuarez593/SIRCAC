@@ -1,17 +1,17 @@
 package com.larrysuarez.sirca.ui.dashboard
 
-import com.larrysuarez.sirca.domain.model.ActividadCaja
+import com.larrysuarez.sirca.domain.actividades.modelo.ActividadCaja
 import com.larrysuarez.sirca.domain.model.Aporte
 import com.larrysuarez.sirca.domain.model.ArqueoCaja
-import com.larrysuarez.sirca.domain.model.CargoActividad
-import com.larrysuarez.sirca.domain.model.ConfiguracionRotacion
-import com.larrysuarez.sirca.domain.model.GastoActividad
-import com.larrysuarez.sirca.domain.model.GrupoTurno
+import com.larrysuarez.sirca.domain.actividades.modelo.CargoActividad
+import com.larrysuarez.sirca.domain.actividades.modelo.ConfiguracionRotacion
+import com.larrysuarez.sirca.domain.actividades.modelo.GastoActividad
+import com.larrysuarez.sirca.domain.actividades.modelo.GrupoTurno
 import com.larrysuarez.sirca.domain.model.MovimientoCaja
-import com.larrysuarez.sirca.domain.model.PagoActividad
+import com.larrysuarez.sirca.domain.actividades.modelo.PagoActividad
 import com.larrysuarez.sirca.domain.model.Prestamo
-import com.larrysuarez.sirca.domain.model.RepartoActividad
-import com.larrysuarez.sirca.domain.model.ResumenActividad
+import com.larrysuarez.sirca.domain.actividades.modelo.RepartoActividad
+import com.larrysuarez.sirca.domain.actividades.modelo.ResumenActividad
 import com.larrysuarez.sirca.domain.model.Socio
 import com.larrysuarez.sirca.domain.model.TransferenciaEfectivo
 import com.larrysuarez.sirca.domain.acceso.seguridad.Cargo

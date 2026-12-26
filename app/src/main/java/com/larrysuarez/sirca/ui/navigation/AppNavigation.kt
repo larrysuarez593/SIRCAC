@@ -15,6 +15,17 @@ import androidx.compose.ui.graphics.Color
 import com.larrysuarez.sirca.acceso.ui.acciones.cerrarSesion
 import com.larrysuarez.sirca.acceso.ui.acciones.iniciarSesion
 import com.larrysuarez.sirca.acceso.ui.acciones.ingresarSupabase
+import com.larrysuarez.sirca.actividades.ui.acciones.actualizarGrupoTurno
+import com.larrysuarez.sirca.actividades.ui.acciones.aplicarRepartoActividad
+import com.larrysuarez.sirca.actividades.ui.acciones.cerrarActividad
+import com.larrysuarez.sirca.actividades.ui.acciones.configurarRotacion
+import com.larrysuarez.sirca.actividades.ui.acciones.crearActividad
+import com.larrysuarez.sirca.actividades.ui.acciones.crearGrupoTurno
+import com.larrysuarez.sirca.actividades.ui.acciones.moverGrupoTurno
+import com.larrysuarez.sirca.actividades.ui.acciones.registrarCargoActividad
+import com.larrysuarez.sirca.actividades.ui.acciones.registrarGastoActividad
+import com.larrysuarez.sirca.actividades.ui.acciones.registrarPagoActividad
+import com.larrysuarez.sirca.actividades.ui.acciones.seleccionarActividad
 import com.larrysuarez.sirca.ui.dashboard.DashboardActions
 import com.larrysuarez.sirca.ui.dashboard.DashboardUiState
 import com.larrysuarez.sirca.ui.dashboard.PantallaPrincipal

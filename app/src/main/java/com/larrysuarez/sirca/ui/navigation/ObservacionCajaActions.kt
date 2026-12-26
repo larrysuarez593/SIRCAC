@@ -1,7 +1,7 @@
 package com.larrysuarez.sirca.ui.navigation
 
 import com.larrysuarez.sirca.domain.comun.util.Dinero
-import com.larrysuarez.sirca.domain.model.ConfiguracionRotacion
+import com.larrysuarez.sirca.domain.actividades.modelo.ConfiguracionRotacion
 import com.larrysuarez.sirca.domain.repository.RepositorioMovimientosCaja
 
 internal fun MainActivity.observarCajaActiva(caja: String, socioId: String) {

@@ -14,7 +14,8 @@
 | Socios | `app/src/main/java/com/larrysuarez/sirca/data/local/socios/` y `domain/src/main/java/com/larrysuarez/sirca/domain/usecase/socio/` |
 | Aportes | `app/src/main/java/com/larrysuarez/sirca/data/local/aportes/` y `domain/src/main/java/com/larrysuarez/sirca/domain/usecase/caja/RegistrarAporteUseCase.java` |
 | Caja, arqueos y custodia | `app/src/main/java/com/larrysuarez/sirca/data/local/` y `domain/src/main/java/com/larrysuarez/sirca/domain/usecase/caja/` |
-| Actividades y grupos | `app/src/main/java/com/larrysuarez/sirca/ui/dashboard/activities/` y `domain/src/main/java/com/larrysuarez/sirca/domain/usecase/actividad/` |
+| Actividades y grupos | `app/src/main/java/com/larrysuarez/sirca/actividades/` y `domain/src/main/java/com/larrysuarez/sirca/domain/actividades/` (`modelo/`, `contratos/`, `casosdeuso/`) |
+| Pruebas de actividades y grupos | `domain/src/test/java/com/larrysuarez/sirca/domain/actividades/` |
 | Sincronización | `app/src/main/java/com/larrysuarez/sirca/sincronizacion/` y `domain/src/main/java/com/larrysuarez/sirca/domain/sincronizacion/` |
 | Pruebas de sincronización | `domain/src/test/java/com/larrysuarez/sirca/domain/sincronizacion/` y `app/src/test/java/com/larrysuarez/sirca/sincronizacion/` |
 | Acceso remoto, inicio de sesión y registro | `app/src/main/java/com/larrysuarez/sirca/acceso/ui/` y `app/src/main/java/com/larrysuarez/sirca/acceso/datos/remotos/` |
