@@ -1,7 +1,7 @@
 package com.larrysuarez.sirca.ui.navigation
 
 import androidx.lifecycle.lifecycleScope
-import com.larrysuarez.sirca.domain.model.ResumenActividad
+import com.larrysuarez.sirca.domain.actividades.modelo.ResumenActividad
 import com.larrysuarez.sirca.ui.reportes.ExportadorCsv
 import com.larrysuarez.sirca.ui.reportes.ExportadorReportes
 import com.larrysuarez.sirca.ui.reportes.GeneradorReciboPagoPdf

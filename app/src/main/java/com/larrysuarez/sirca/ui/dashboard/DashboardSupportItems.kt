@@ -11,7 +11,7 @@ import androidx.compose.material3.Text
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.larrysuarez.sirca.ui.components.EstadoVacio
-import com.larrysuarez.sirca.ui.dashboard.activities.PantallaActividades
+import com.larrysuarez.sirca.actividades.ui.PantallaActividades
 import com.larrysuarez.sirca.ui.dashboard.components.MovimientoFila
 import com.larrysuarez.sirca.ui.dashboard.components.TarjetaAhorros
 import com.larrysuarez.sirca.ui.dashboard.components.TarjetaLogsDiagnostico

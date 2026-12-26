@@ -3,11 +3,11 @@ package com.larrysuarez.sirca.core.di
 import android.content.Context
 import com.larrysuarez.sirca.BuildConfig
 import com.larrysuarez.sirca.data.local.AppDatabase
-import com.larrysuarez.sirca.data.local.actividades.RepositorioActividadesRoom
+import com.larrysuarez.sirca.actividades.datos.locales.RepositorioActividadesRoom
 import com.larrysuarez.sirca.data.local.aportes.RepositorioAportesRoom
 import com.larrysuarez.sirca.data.local.arqueos.RepositorioArqueosCajaRoom
 import com.larrysuarez.sirca.data.local.custodia.RepositorioCustodiaEfectivoRoom
-import com.larrysuarez.sirca.data.local.grupos.RepositorioGruposRoom
+import com.larrysuarez.sirca.actividades.datos.locales.RepositorioGruposRoom
 import com.larrysuarez.sirca.data.local.movimientos.RepositorioMovimientosCajaRoom
 import com.larrysuarez.sirca.data.local.prestamos.RepositorioPrestamosRoom
 import com.larrysuarez.sirca.data.local.socios.RepositorioSociosRoom
@@ -28,10 +28,10 @@ import java.io.File
 import com.larrysuarez.sirca.domain.finanzas.DevengoMora
 import com.larrysuarez.sirca.domain.finanzas.ImputadorPago
 import com.larrysuarez.sirca.domain.finanzas.ReglasCaja
-import com.larrysuarez.sirca.domain.repository.RepositorioActividades
+import com.larrysuarez.sirca.domain.actividades.contratos.RepositorioActividades
 import com.larrysuarez.sirca.domain.repository.RepositorioAportes
 import com.larrysuarez.sirca.domain.repository.RepositorioDatosCaja
-import com.larrysuarez.sirca.domain.repository.RepositorioGrupos
+import com.larrysuarez.sirca.domain.actividades.contratos.RepositorioGrupos
 import com.larrysuarez.sirca.domain.repository.RepositorioMovimientosCaja
 import com.larrysuarez.sirca.domain.acceso.seguridad.AutenticarPinUseCase
 import com.larrysuarez.sirca.domain.acceso.seguridad.AutenticarSocioUseCase
@@ -39,8 +39,8 @@ import com.larrysuarez.sirca.domain.acceso.seguridad.ConfigurarPinUseCase
 import com.larrysuarez.sirca.domain.acceso.seguridad.GestorSesion
 import com.larrysuarez.sirca.domain.acceso.seguridad.HashPin
 import com.larrysuarez.sirca.domain.acceso.seguridad.LimitadorIntentos
-import com.larrysuarez.sirca.domain.usecase.actividad.GestionarActividadesUseCase
-import com.larrysuarez.sirca.domain.usecase.actividad.GestionarGruposTurnoUseCase
+import com.larrysuarez.sirca.domain.actividades.casosdeuso.GestionarActividadesUseCase
+import com.larrysuarez.sirca.domain.actividades.casosdeuso.GestionarGruposTurnoUseCase
 import com.larrysuarez.sirca.domain.usecase.caja.GestionarCustodiaEfectivoUseCase
 import com.larrysuarez.sirca.domain.usecase.caja.RealizarArqueoCajaUseCase
 import com.larrysuarez.sirca.domain.usecase.caja.RegistrarAporteUseCase

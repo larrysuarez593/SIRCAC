@@ -2,7 +2,7 @@ package com.larrysuarez.sirca.ui.reportes
 
 import android.content.Context
 import com.larrysuarez.sirca.domain.model.MovimientoCaja
-import com.larrysuarez.sirca.domain.model.ResumenActividad
+import com.larrysuarez.sirca.domain.actividades.modelo.ResumenActividad
 import java.io.File
 import java.io.FileOutputStream
 import java.io.OutputStreamWriter

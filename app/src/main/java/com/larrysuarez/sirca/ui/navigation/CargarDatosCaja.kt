@@ -1,5 +1,7 @@
 package com.larrysuarez.sirca.ui.navigation
 
+import com.larrysuarez.sirca.actividades.ui.acciones.cargarActividadesCaja
+
 internal fun MainActivity.cargarDatosCaja(caja: String, socioId: String) {
     ejecutorConsultas.execute {
         val datos = cargarDatosSesion(caja, socioId)
