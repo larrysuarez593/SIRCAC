@@ -44,8 +44,8 @@ import androidx.sqlite.db.SupportSQLiteDatabase;
 
 import net.zetetic.database.sqlcipher.SupportOpenHelperFactory;
 
-import com.larrysuarez.sirca.data.local.sync.CambioPendienteDao;
-import com.larrysuarez.sirca.data.local.sync.CambioPendienteEntity;
+import com.larrysuarez.sirca.sincronizacion.datos.locales.CambioPendienteDao;
+import com.larrysuarez.sirca.sincronizacion.datos.locales.CambioPendienteEntity;
 import com.larrysuarez.sirca.acceso.seguridad.ClaveSqlCipherCifrada;
 
 import java.io.File;

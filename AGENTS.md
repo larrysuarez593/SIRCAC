@@ -17,8 +17,8 @@ Lista detallada en [checklist-1.0.md](docs/referencia/checklist-1.0.md) y proces
 
 ## Estructura
 
-- `domain/` contiene modelos, reglas, contratos y casos de uso Java independientes de Android; acceso vive bajo `domain/acceso/` y las utilidades/telemetría comunes bajo `domain/comun/`.
-- `app/` contiene la aplicación Android, adaptadores Room y HTTPS, UI Compose y seguridad de plataforma. Acceso vive bajo `app/acceso/`, respaldos bajo `app/respaldo/` y piezas compartidas bajo `app/comun/`.
+- `domain/` contiene modelos, reglas, contratos y casos de uso Java independientes de Android; acceso vive bajo `domain/acceso/`, sincronización bajo `domain/sincronizacion/` y las utilidades/telemetría comunes bajo `domain/comun/`.
+- `app/` contiene la aplicación Android, adaptadores Room y HTTPS, UI Compose y seguridad de plataforma. Acceso vive bajo `app/acceso/`, sincronización bajo `app/sincronizacion/`, respaldos bajo `app/respaldo/` y piezas compartidas bajo `app/comun/`.
 - `AlmacenPreferenciasCifradas` es compartido por acceso y caja, por eso vive en `app/comun/seguridad/`.
 - `AppDatabase` permanece en `app/src/main/java/com/larrysuarez/sirca/data/local/`.
 - La reorganización funcional continúa en PR pequeños; consulta [la guía del código](docs/guia-del-codigo.md) para las rutas vigentes.

@@ -15,7 +15,8 @@
 | Aportes | `app/src/main/java/com/larrysuarez/sirca/data/local/aportes/` y `domain/src/main/java/com/larrysuarez/sirca/domain/usecase/caja/RegistrarAporteUseCase.java` |
 | Caja, arqueos y custodia | `app/src/main/java/com/larrysuarez/sirca/data/local/` y `domain/src/main/java/com/larrysuarez/sirca/domain/usecase/caja/` |
 | Actividades y grupos | `app/src/main/java/com/larrysuarez/sirca/ui/dashboard/activities/` y `domain/src/main/java/com/larrysuarez/sirca/domain/usecase/actividad/` |
-| Sincronización | `app/src/main/java/com/larrysuarez/sirca/data/remote/sync/` y `domain/src/main/java/com/larrysuarez/sirca/domain/usecase/sync/` |
+| Sincronización | `app/src/main/java/com/larrysuarez/sirca/sincronizacion/` y `domain/src/main/java/com/larrysuarez/sirca/domain/sincronizacion/` |
+| Pruebas de sincronización | `domain/src/test/java/com/larrysuarez/sirca/domain/sincronizacion/` y `app/src/test/java/com/larrysuarez/sirca/sincronizacion/` |
 | Acceso remoto, inicio de sesión y registro | `app/src/main/java/com/larrysuarez/sirca/acceso/ui/` y `app/src/main/java/com/larrysuarez/sirca/acceso/datos/remotos/` |
 | Sesión, PIN, permisos y credenciales cifradas | `app/src/main/java/com/larrysuarez/sirca/acceso/seguridad/` y `domain/src/main/java/com/larrysuarez/sirca/domain/acceso/` |
 | Cifrado de preferencias compartido entre acceso y caja | `app/src/main/java/com/larrysuarez/sirca/comun/seguridad/AlmacenPreferenciasCifradas.java` |

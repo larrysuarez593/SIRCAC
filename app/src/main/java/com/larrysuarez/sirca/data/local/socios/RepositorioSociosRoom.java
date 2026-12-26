@@ -5,7 +5,7 @@ import android.database.sqlite.SQLiteConstraintException;
 import com.larrysuarez.sirca.domain.repository.RepositorioSocios;
 import com.larrysuarez.sirca.domain.model.Socio;
 import com.larrysuarez.sirca.domain.acceso.seguridad.Cargo;
-import com.larrysuarez.sirca.domain.usecase.sync.EncolarCambioSyncUseCase;
+import com.larrysuarez.sirca.domain.sincronizacion.casosdeuso.EncolarCambioSyncUseCase;
 
 import org.json.JSONException;
 import org.json.JSONObject;
