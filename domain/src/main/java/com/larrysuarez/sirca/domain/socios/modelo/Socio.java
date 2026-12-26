@@ -1,4 +1,4 @@
-package com.larrysuarez.sirca.domain.model;
+package com.larrysuarez.sirca.domain.socios.modelo;
 
 import com.larrysuarez.sirca.domain.acceso.seguridad.Cargo;
 import com.larrysuarez.sirca.domain.acceso.seguridad.Permiso;

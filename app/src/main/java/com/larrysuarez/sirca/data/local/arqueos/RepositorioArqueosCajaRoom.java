@@ -3,7 +3,7 @@ package com.larrysuarez.sirca.data.local.arqueos;
 import com.larrysuarez.sirca.data.local.AppDatabase;
 import com.larrysuarez.sirca.data.local.custodia.SaldoCustodiaEfectivo;
 import com.larrysuarez.sirca.data.local.movimientos.RepositorioMovimientosCajaRoom;
-import com.larrysuarez.sirca.data.local.socios.SocioEntity;
+import com.larrysuarez.sirca.socios.datos.locales.SocioEntity;
 
 import com.larrysuarez.sirca.domain.model.ArqueoCaja;
 import com.larrysuarez.sirca.domain.repository.RepositorioArqueosCaja;

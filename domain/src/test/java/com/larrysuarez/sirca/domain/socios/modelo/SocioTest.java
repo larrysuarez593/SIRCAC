@@ -1,4 +1,4 @@
-package com.larrysuarez.sirca.domain.model;
+package com.larrysuarez.sirca.domain.socios.modelo;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;

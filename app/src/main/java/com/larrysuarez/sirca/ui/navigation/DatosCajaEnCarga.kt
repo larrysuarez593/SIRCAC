@@ -8,7 +8,7 @@ import com.larrysuarez.sirca.domain.actividades.modelo.GrupoTurno
 import com.larrysuarez.sirca.domain.model.MovimientoCaja
 import com.larrysuarez.sirca.domain.model.Prestamo
 import com.larrysuarez.sirca.domain.actividades.modelo.ResumenActividad
-import com.larrysuarez.sirca.domain.model.Socio
+import com.larrysuarez.sirca.domain.socios.modelo.Socio
 import com.larrysuarez.sirca.domain.model.TransferenciaEfectivo
 import com.larrysuarez.sirca.domain.acceso.seguridad.Cargo
 

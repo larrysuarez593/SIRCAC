@@ -1,4 +1,4 @@
-package com.larrysuarez.sirca.data.local;
+package com.larrysuarez.sirca.socios.datos.locales;
 
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
@@ -13,9 +13,10 @@ import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 
 import com.larrysuarez.sirca.acceso.seguridad.ClaveSqlCipherCifrada;
-import com.larrysuarez.sirca.data.local.socios.RepositorioSociosRoom;
-import com.larrysuarez.sirca.domain.repository.RepositorioSocios;
-import com.larrysuarez.sirca.domain.model.Socio;
+import com.larrysuarez.sirca.data.local.AppDatabase;
+import com.larrysuarez.sirca.socios.datos.locales.RepositorioSociosRoom;
+import com.larrysuarez.sirca.domain.socios.contratos.RepositorioSocios;
+import com.larrysuarez.sirca.domain.socios.modelo.Socio;
 import com.larrysuarez.sirca.domain.acceso.seguridad.Cargo;
 
 import org.junit.After;

@@ -1,7 +1,7 @@
 package com.larrysuarez.sirca.domain.acceso.seguridad;
 
-import com.larrysuarez.sirca.domain.model.Socio;
-import com.larrysuarez.sirca.domain.repository.RepositorioSocios;
+import com.larrysuarez.sirca.domain.socios.modelo.Socio;
+import com.larrysuarez.sirca.domain.socios.contratos.RepositorioSocios;
 
 import java.util.Arrays;
 import java.util.Objects;

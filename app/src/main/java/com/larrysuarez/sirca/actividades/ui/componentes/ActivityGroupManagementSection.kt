@@ -1,4 +1,4 @@
-package com.larrysuarez.sirca.actividades.ui.components
+package com.larrysuarez.sirca.actividades.ui.componentes
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -19,7 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.larrysuarez.sirca.domain.actividades.modelo.ConfiguracionRotacion
 import com.larrysuarez.sirca.domain.actividades.modelo.GrupoTurno
-import com.larrysuarez.sirca.domain.model.Socio
+import com.larrysuarez.sirca.domain.socios.modelo.Socio
 import com.larrysuarez.sirca.ui.components.Tarjeta
 
 @Composable

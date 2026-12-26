@@ -25,7 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.larrysuarez.sirca.domain.model.Aporte
-import com.larrysuarez.sirca.domain.model.Socio
+import com.larrysuarez.sirca.domain.socios.modelo.Socio
 import com.larrysuarez.sirca.ui.components.EstadoVacio
 import com.larrysuarez.sirca.ui.components.EtiquetaEstado
 import com.larrysuarez.sirca.ui.components.FilaDato

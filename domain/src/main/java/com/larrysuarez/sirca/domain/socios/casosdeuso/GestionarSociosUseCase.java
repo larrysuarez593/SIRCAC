@@ -1,9 +1,9 @@
-package com.larrysuarez.sirca.domain.usecase.socio;
+package com.larrysuarez.sirca.domain.socios.casosdeuso;
 
 import com.larrysuarez.sirca.domain.comun.util.Dinero;
-import com.larrysuarez.sirca.domain.model.Socio;
+import com.larrysuarez.sirca.domain.socios.modelo.Socio;
 import com.larrysuarez.sirca.domain.repository.RepositorioCustodiaEfectivo;
-import com.larrysuarez.sirca.domain.repository.RepositorioSocios;
+import com.larrysuarez.sirca.domain.socios.contratos.RepositorioSocios;
 import com.larrysuarez.sirca.domain.acceso.seguridad.Cargo;
 import com.larrysuarez.sirca.domain.acceso.seguridad.ConfigurarPinUseCase;
 import com.larrysuarez.sirca.domain.acceso.seguridad.GestorSesion;

@@ -7,11 +7,11 @@ import static org.junit.Assert.assertTrue;
 
 import com.larrysuarez.sirca.domain.actividades.modelo.ConfiguracionRotacion;
 import com.larrysuarez.sirca.domain.actividades.modelo.GrupoTurno;
-import com.larrysuarez.sirca.domain.model.Socio;
+import com.larrysuarez.sirca.domain.socios.modelo.Socio;
 import com.larrysuarez.sirca.domain.acceso.contratos.AlmacenIntentosPin;
 import com.larrysuarez.sirca.domain.acceso.contratos.RepositorioCredencialesPin;
 import com.larrysuarez.sirca.domain.actividades.contratos.RepositorioGrupos;
-import com.larrysuarez.sirca.domain.repository.RepositorioSocios;
+import com.larrysuarez.sirca.domain.socios.contratos.RepositorioSocios;
 import com.larrysuarez.sirca.domain.acceso.seguridad.AutenticarPinUseCase;
 import com.larrysuarez.sirca.domain.acceso.seguridad.Cargo;
 import com.larrysuarez.sirca.domain.acceso.seguridad.ConfigurarPinUseCase;
