@@ -1,5 +1,7 @@
 package com.larrysuarez.sirca.ui.navigation
 
+import com.larrysuarez.sirca.aportes.ui.acciones.cargarAportesCaja
+
 import com.larrysuarez.sirca.actividades.ui.acciones.cargarActividadesCaja
 import com.larrysuarez.sirca.prestamos.ui.acciones.cargarPrestamosCaja
 

@@ -1,12 +1,12 @@
-package com.larrysuarez.sirca.data.local.aportes;
+package com.larrysuarez.sirca.aportes.datos.locales;
 
 import com.larrysuarez.sirca.data.local.AppDatabase;
 import com.larrysuarez.sirca.data.local.movimientos.MovimientoCajaEntity;
 import com.larrysuarez.sirca.socios.datos.locales.SocioEntity;
 
 import com.larrysuarez.sirca.domain.comun.util.Dinero;
-import com.larrysuarez.sirca.domain.model.Aporte;
-import com.larrysuarez.sirca.domain.repository.RepositorioAportes;
+import com.larrysuarez.sirca.domain.aportes.modelo.Aporte;
+import com.larrysuarez.sirca.domain.aportes.contratos.RepositorioAportes;
 import com.larrysuarez.sirca.domain.sincronizacion.casosdeuso.EncolarCambioSyncUseCase;
 import org.json.JSONObject;
 

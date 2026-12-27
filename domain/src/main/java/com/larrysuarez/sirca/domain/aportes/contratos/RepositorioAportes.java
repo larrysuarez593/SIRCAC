@@ -1,7 +1,7 @@
-package com.larrysuarez.sirca.domain.repository;
+package com.larrysuarez.sirca.domain.aportes.contratos;
 
 import com.larrysuarez.sirca.domain.comun.util.Dinero;
-import com.larrysuarez.sirca.domain.model.Aporte;
+import com.larrysuarez.sirca.domain.aportes.modelo.Aporte;
 
 import java.util.List;
 

@@ -47,6 +47,9 @@ Este documento centraliza los pendientes antes de publicar la primera versión p
 | [ ] | **Endurecimiento del APK release**: `SecureFlagPolicy.SecureOn` en todos los diálogos que muestren saldos o datos sensibles, R8 activado y verificado, sin logs de depuración en release. | Desarrollador | En progreso | `TarjetaPrestamoEnPapeleo.kt` ya aplica `SecureOn`; auditar el resto de diálogos. |
 | [ ] | **Recuperación de acceso sin puerta trasera**: plan documentado para olvido de contraseña sin secretos maestros ni bypass. | Desarrollador | Pendiente | Alinear con Etapa 2 y flujo de invitación/AAL2. |
 | [ ] | **Guía de instalación con capturas**: paso a paso para instalación por APK y manejo del aviso de Google Play Protect. | Desarrollador | Pendiente | Complementa [primer-inicio.md](../usuarios/primer-inicio.md). |
+| [ ] | **Probar el ingreso con otros socios**: conceder a cada socio el permiso correspondiente en `membresias_auth` y validar el ingreso. | Desarrollador | Pendiente | Cada socio necesita permiso en `membresias_auth`. |
+| [ ] | **Probar un préstamo completo**: validar el flujo de principio a fin si aún no está marcado como completado. | Desarrollador | Pendiente | |
+| [ ] | **Corregir la tarjeta de sincronización**: actualmente indica que sincroniza cada 15 minutos aunque la app no está emparejada. | Desarrollador | Pendiente | |
 | [ ] | **Prueba piloto**: operar con una caja real y mantener respaldo manual paralelo durante varias semanas antes de abrir al resto. | Desarrollador / Caja piloto | Pendiente | Criterio de salida antes de despliegue a las ~30 personas. |
 
 ---

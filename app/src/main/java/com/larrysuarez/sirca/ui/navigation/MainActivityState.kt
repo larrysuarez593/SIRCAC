@@ -10,7 +10,7 @@ import androidx.compose.runtime.setValue
 import com.larrysuarez.sirca.core.di.AppContainer
 import com.larrysuarez.sirca.core.di.SIRCAApplication
 import com.larrysuarez.sirca.domain.actividades.modelo.ActividadCaja
-import com.larrysuarez.sirca.domain.model.Aporte
+import com.larrysuarez.sirca.domain.aportes.modelo.Aporte
 import com.larrysuarez.sirca.domain.model.ArqueoCaja
 import com.larrysuarez.sirca.domain.actividades.modelo.CargoActividad
 import com.larrysuarez.sirca.domain.actividades.modelo.ConfiguracionRotacion

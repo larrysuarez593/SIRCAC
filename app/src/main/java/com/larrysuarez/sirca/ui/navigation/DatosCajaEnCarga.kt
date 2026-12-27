@@ -1,7 +1,7 @@
 package com.larrysuarez.sirca.ui.navigation
 
 import com.larrysuarez.sirca.domain.actividades.modelo.ActividadCaja
-import com.larrysuarez.sirca.domain.model.Aporte
+import com.larrysuarez.sirca.domain.aportes.modelo.Aporte
 import com.larrysuarez.sirca.domain.model.ArqueoCaja
 import com.larrysuarez.sirca.domain.actividades.modelo.ConfiguracionRotacion
 import com.larrysuarez.sirca.domain.actividades.modelo.GrupoTurno

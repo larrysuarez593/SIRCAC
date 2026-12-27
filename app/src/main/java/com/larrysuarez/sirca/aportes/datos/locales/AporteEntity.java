@@ -1,4 +1,4 @@
-package com.larrysuarez.sirca.data.local.aportes;
+package com.larrysuarez.sirca.aportes.datos.locales;
 
 import com.larrysuarez.sirca.socios.datos.locales.SocioEntity;
 
