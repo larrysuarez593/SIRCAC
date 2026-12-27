@@ -12,7 +12,8 @@
 | Pruebas del registro de telemetría en archivos | `app/src/test/java/com/larrysuarez/sirca/comun/telemetria/` |
 | Préstamos | `app/src/main/java/com/larrysuarez/sirca/prestamos/` (`datos/locales/`, `ui/acciones/`, `ui/componentes/`) y `domain/src/main/java/com/larrysuarez/sirca/domain/prestamos/` (`modelo/`, `reglas/`, `contratos/`, `casosdeuso/`) |
 | Socios | `app/src/main/java/com/larrysuarez/sirca/socios/datos/locales/` y `domain/src/main/java/com/larrysuarez/sirca/domain/socios/` (`modelo/`, `contratos/`, `casosdeuso/`) |
-| Aportes | `app/src/main/java/com/larrysuarez/sirca/data/local/aportes/` y `domain/src/main/java/com/larrysuarez/sirca/domain/usecase/caja/RegistrarAporteUseCase.java` |
+| Aportes | `app/src/main/java/com/larrysuarez/sirca/aportes/` (`datos/locales/`, `ui/acciones/`, `ui/componentes/`) y `domain/src/main/java/com/larrysuarez/sirca/domain/aportes/` (`modelo/`, `contratos/`, `casosdeuso/`) |
+| Pruebas de aportes | `domain/src/test/java/com/larrysuarez/sirca/domain/aportes/` y `app/src/test/java/com/larrysuarez/sirca/aportes/` (aún no hay pruebas específicas de aportes) |
 | Caja, arqueos y custodia | `app/src/main/java/com/larrysuarez/sirca/data/local/` y `domain/src/main/java/com/larrysuarez/sirca/domain/usecase/caja/` |
 | Cálculo de cuotas y calendario compartido con reportes | `domain/src/main/java/com/larrysuarez/sirca/domain/finanzas/` |
 | Actividades y grupos | `app/src/main/java/com/larrysuarez/sirca/actividades/` y `domain/src/main/java/com/larrysuarez/sirca/domain/actividades/` (`modelo/`, `contratos/`, `casosdeuso/`) |

@@ -1,5 +1,7 @@
 package com.larrysuarez.sirca.ui.navigation
 
+import com.larrysuarez.sirca.aportes.ui.acciones.registrarAporte
+
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box

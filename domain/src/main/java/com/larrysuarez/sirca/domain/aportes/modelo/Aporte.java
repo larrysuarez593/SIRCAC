@@ -1,4 +1,4 @@
-package com.larrysuarez.sirca.domain.model;
+package com.larrysuarez.sirca.domain.aportes.modelo;
 
 import com.larrysuarez.sirca.domain.comun.util.Dinero;
 

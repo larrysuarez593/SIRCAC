@@ -1,4 +1,7 @@
-package com.larrysuarez.sirca.ui.navigation
+package com.larrysuarez.sirca.aportes.ui.acciones
+
+import com.larrysuarez.sirca.ui.navigation.MainActivity
+import com.larrysuarez.sirca.ui.navigation.DatosCajaEnCarga
 
 internal fun MainActivity.cargarAportesCaja(caja: String, datos: DatosCajaEnCarga) {
     if (!datos.puedeAhorro) return

@@ -4,7 +4,7 @@ import android.content.Context
 import com.larrysuarez.sirca.BuildConfig
 import com.larrysuarez.sirca.data.local.AppDatabase
 import com.larrysuarez.sirca.actividades.datos.locales.RepositorioActividadesRoom
-import com.larrysuarez.sirca.data.local.aportes.RepositorioAportesRoom
+import com.larrysuarez.sirca.aportes.datos.locales.RepositorioAportesRoom
 import com.larrysuarez.sirca.data.local.arqueos.RepositorioArqueosCajaRoom
 import com.larrysuarez.sirca.data.local.custodia.RepositorioCustodiaEfectivoRoom
 import com.larrysuarez.sirca.actividades.datos.locales.RepositorioGruposRoom
@@ -29,7 +29,7 @@ import com.larrysuarez.sirca.domain.prestamos.reglas.DevengoMora
 import com.larrysuarez.sirca.domain.prestamos.reglas.ImputadorPago
 import com.larrysuarez.sirca.domain.finanzas.ReglasCaja
 import com.larrysuarez.sirca.domain.actividades.contratos.RepositorioActividades
-import com.larrysuarez.sirca.domain.repository.RepositorioAportes
+import com.larrysuarez.sirca.domain.aportes.contratos.RepositorioAportes
 import com.larrysuarez.sirca.domain.repository.RepositorioDatosCaja
 import com.larrysuarez.sirca.domain.actividades.contratos.RepositorioGrupos
 import com.larrysuarez.sirca.domain.repository.RepositorioMovimientosCaja
@@ -43,7 +43,7 @@ import com.larrysuarez.sirca.domain.actividades.casosdeuso.GestionarActividadesU
 import com.larrysuarez.sirca.domain.actividades.casosdeuso.GestionarGruposTurnoUseCase
 import com.larrysuarez.sirca.domain.usecase.caja.GestionarCustodiaEfectivoUseCase
 import com.larrysuarez.sirca.domain.usecase.caja.RealizarArqueoCajaUseCase
-import com.larrysuarez.sirca.domain.usecase.caja.RegistrarAporteUseCase
+import com.larrysuarez.sirca.domain.aportes.casosdeuso.RegistrarAporteUseCase
 import com.larrysuarez.sirca.domain.usecase.caja.RegistrarCajaInicialUseCase
 import com.larrysuarez.sirca.domain.prestamos.casosdeuso.CrearVotoAprobacionUseCase
 import com.larrysuarez.sirca.domain.prestamos.casosdeuso.DesembolsarPrestamoUseCase

@@ -13,7 +13,7 @@ import androidx.compose.ui.Modifier
 import com.larrysuarez.sirca.ui.components.EstadoVacio
 import com.larrysuarez.sirca.actividades.ui.PantallaActividades
 import com.larrysuarez.sirca.ui.dashboard.components.MovimientoFila
-import com.larrysuarez.sirca.ui.dashboard.components.TarjetaAhorros
+import com.larrysuarez.sirca.aportes.ui.componentes.TarjetaAhorros
 import com.larrysuarez.sirca.ui.dashboard.components.TarjetaLogsDiagnostico
 import com.larrysuarez.sirca.ui.dashboard.components.TarjetaRespaldoDatos
 import com.larrysuarez.sirca.sincronizacion.ui.TarjetaSincronizacion
