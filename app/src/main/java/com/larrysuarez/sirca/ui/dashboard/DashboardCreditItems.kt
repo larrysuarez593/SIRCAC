@@ -12,12 +12,12 @@ import androidx.compose.ui.unit.dp
 import com.larrysuarez.sirca.ui.components.FilaMenu
 import com.larrysuarez.sirca.ui.components.TarjetaEstadoSeccion
 import com.larrysuarez.sirca.ui.components.TarjetaSeccion
-import com.larrysuarez.sirca.ui.dashboard.components.FormularioSolicitudPrestamo
-import com.larrysuarez.sirca.ui.dashboard.components.TarjetaExpedienteAprobado
-import com.larrysuarez.sirca.ui.dashboard.components.TarjetaPagoPrestamo
-import com.larrysuarez.sirca.ui.dashboard.components.TarjetaPrestamo
-import com.larrysuarez.sirca.ui.dashboard.components.TarjetaPrestamoEnPapeleo
-import com.larrysuarez.sirca.ui.dashboard.components.TarjetaSolicitudPendiente
+import com.larrysuarez.sirca.prestamos.ui.componentes.FormularioSolicitudPrestamo
+import com.larrysuarez.sirca.prestamos.ui.componentes.TarjetaExpedienteAprobado
+import com.larrysuarez.sirca.prestamos.ui.componentes.TarjetaPagoPrestamo
+import com.larrysuarez.sirca.prestamos.ui.componentes.TarjetaPrestamo
+import com.larrysuarez.sirca.prestamos.ui.componentes.TarjetaPrestamoEnPapeleo
+import com.larrysuarez.sirca.prestamos.ui.componentes.TarjetaSolicitudPendiente
 
 internal fun LazyListScope.dashboardCreditItems(
     state: DashboardUiState,

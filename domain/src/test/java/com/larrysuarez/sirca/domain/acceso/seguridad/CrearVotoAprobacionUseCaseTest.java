@@ -4,10 +4,14 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertThrows;
 
 import com.larrysuarez.sirca.domain.comun.util.Dinero;
-import com.larrysuarez.sirca.domain.usecase.prestamo.CrearVotoAprobacionUseCase;
-import com.larrysuarez.sirca.domain.model.EstadoPrestamo;
-import com.larrysuarez.sirca.domain.model.Prestamo;
-import com.larrysuarez.sirca.domain.model.VotoAprobacionPrestamo;
+import com.larrysuarez.sirca.domain.acceso.seguridad.Cargo;
+import com.larrysuarez.sirca.domain.acceso.seguridad.GestorSesion;
+import com.larrysuarez.sirca.domain.acceso.seguridad.ResultadoAutenticacionPin;
+import com.larrysuarez.sirca.domain.acceso.seguridad.SesionAutenticada;
+import com.larrysuarez.sirca.domain.prestamos.casosdeuso.CrearVotoAprobacionUseCase;
+import com.larrysuarez.sirca.domain.prestamos.modelo.EstadoPrestamo;
+import com.larrysuarez.sirca.domain.prestamos.modelo.Prestamo;
+import com.larrysuarez.sirca.domain.prestamos.modelo.VotoAprobacionPrestamo;
 import com.larrysuarez.sirca.domain.repository.RepositorioCargosSocio;
 
 import java.util.HashMap;

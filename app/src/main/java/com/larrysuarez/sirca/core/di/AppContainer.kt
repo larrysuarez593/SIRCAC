@@ -9,7 +9,7 @@ import com.larrysuarez.sirca.data.local.arqueos.RepositorioArqueosCajaRoom
 import com.larrysuarez.sirca.data.local.custodia.RepositorioCustodiaEfectivoRoom
 import com.larrysuarez.sirca.actividades.datos.locales.RepositorioGruposRoom
 import com.larrysuarez.sirca.data.local.movimientos.RepositorioMovimientosCajaRoom
-import com.larrysuarez.sirca.data.local.prestamos.RepositorioPrestamosRoom
+import com.larrysuarez.sirca.prestamos.datos.locales.RepositorioPrestamosRoom
 import com.larrysuarez.sirca.socios.datos.locales.RepositorioSociosRoom
 import com.larrysuarez.sirca.sincronizacion.datos.locales.RepositorioSincronizacionRoom
 import com.larrysuarez.sirca.sincronizacion.datos.remotos.ClienteSupabaseHttps
@@ -25,8 +25,8 @@ import com.larrysuarez.sirca.acceso.seguridad.RepositorioCredencialesPinCifrado
 import com.larrysuarez.sirca.comun.telemetria.RegistradorEventosArchivo
 import com.larrysuarez.sirca.domain.comun.telemetria.RegistradorEventos
 import java.io.File
-import com.larrysuarez.sirca.domain.finanzas.DevengoMora
-import com.larrysuarez.sirca.domain.finanzas.ImputadorPago
+import com.larrysuarez.sirca.domain.prestamos.reglas.DevengoMora
+import com.larrysuarez.sirca.domain.prestamos.reglas.ImputadorPago
 import com.larrysuarez.sirca.domain.finanzas.ReglasCaja
 import com.larrysuarez.sirca.domain.actividades.contratos.RepositorioActividades
 import com.larrysuarez.sirca.domain.repository.RepositorioAportes
@@ -45,13 +45,13 @@ import com.larrysuarez.sirca.domain.usecase.caja.GestionarCustodiaEfectivoUseCas
 import com.larrysuarez.sirca.domain.usecase.caja.RealizarArqueoCajaUseCase
 import com.larrysuarez.sirca.domain.usecase.caja.RegistrarAporteUseCase
 import com.larrysuarez.sirca.domain.usecase.caja.RegistrarCajaInicialUseCase
-import com.larrysuarez.sirca.domain.usecase.prestamo.CrearVotoAprobacionUseCase
-import com.larrysuarez.sirca.domain.usecase.prestamo.DesembolsarPrestamoUseCase
-import com.larrysuarez.sirca.domain.usecase.prestamo.PasarPrestamoAPapeleoUseCase
-import com.larrysuarez.sirca.domain.usecase.prestamo.RechazarPrestamoUseCase
-import com.larrysuarez.sirca.domain.usecase.prestamo.RegistrarPagoPrestamoUseCase
-import com.larrysuarez.sirca.domain.usecase.prestamo.RegistrarVotoAprobacionUseCase
-import com.larrysuarez.sirca.domain.usecase.prestamo.SolicitarPrestamoUseCase
+import com.larrysuarez.sirca.domain.prestamos.casosdeuso.CrearVotoAprobacionUseCase
+import com.larrysuarez.sirca.domain.prestamos.casosdeuso.DesembolsarPrestamoUseCase
+import com.larrysuarez.sirca.domain.prestamos.casosdeuso.PasarPrestamoAPapeleoUseCase
+import com.larrysuarez.sirca.domain.prestamos.casosdeuso.RechazarPrestamoUseCase
+import com.larrysuarez.sirca.domain.prestamos.casosdeuso.RegistrarPagoPrestamoUseCase
+import com.larrysuarez.sirca.domain.prestamos.casosdeuso.RegistrarVotoAprobacionUseCase
+import com.larrysuarez.sirca.domain.prestamos.casosdeuso.SolicitarPrestamoUseCase
 import com.larrysuarez.sirca.domain.socios.casosdeuso.GestionarSociosUseCase
 
 /** Composition root Android: crea una instancia compartida de cada adaptador y UseCase. */

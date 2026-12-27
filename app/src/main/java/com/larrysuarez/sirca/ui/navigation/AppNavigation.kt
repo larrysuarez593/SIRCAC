@@ -26,6 +26,12 @@ import com.larrysuarez.sirca.actividades.ui.acciones.registrarCargoActividad
 import com.larrysuarez.sirca.actividades.ui.acciones.registrarGastoActividad
 import com.larrysuarez.sirca.actividades.ui.acciones.registrarPagoActividad
 import com.larrysuarez.sirca.actividades.ui.acciones.seleccionarActividad
+import com.larrysuarez.sirca.prestamos.ui.acciones.desembolsarPrestamo
+import com.larrysuarez.sirca.prestamos.ui.acciones.limpiarMensajeSolicitudPrestamo
+import com.larrysuarez.sirca.prestamos.ui.acciones.pasarPrestamoAPapeleo
+import com.larrysuarez.sirca.prestamos.ui.acciones.registrarPagoPrestamo
+import com.larrysuarez.sirca.prestamos.ui.acciones.registrarVotoPrestamo
+import com.larrysuarez.sirca.prestamos.ui.acciones.solicitarPrestamo
 import com.larrysuarez.sirca.ui.dashboard.DashboardActions
 import com.larrysuarez.sirca.ui.dashboard.DashboardUiState
 import com.larrysuarez.sirca.ui.dashboard.PantallaPrincipal

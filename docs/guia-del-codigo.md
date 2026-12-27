@@ -10,10 +10,11 @@
 | Escritura y lectura de eventos de telemetría | `app/src/main/java/com/larrysuarez/sirca/comun/telemetria/RegistradorEventosArchivo.java` |
 | Pruebas de importe y modelo de telemetría | `domain/src/test/java/com/larrysuarez/sirca/domain/comun/` |
 | Pruebas del registro de telemetría en archivos | `app/src/test/java/com/larrysuarez/sirca/comun/telemetria/` |
-| Préstamos | `app/src/main/java/com/larrysuarez/sirca/ui/navigation/PrestamosActions.kt` y `domain/src/main/java/com/larrysuarez/sirca/domain/usecase/prestamo/` |
+| Préstamos | `app/src/main/java/com/larrysuarez/sirca/prestamos/` (`datos/locales/`, `ui/acciones/`, `ui/componentes/`) y `domain/src/main/java/com/larrysuarez/sirca/domain/prestamos/` (`modelo/`, `reglas/`, `contratos/`, `casosdeuso/`) |
 | Socios | `app/src/main/java/com/larrysuarez/sirca/socios/datos/locales/` y `domain/src/main/java/com/larrysuarez/sirca/domain/socios/` (`modelo/`, `contratos/`, `casosdeuso/`) |
 | Aportes | `app/src/main/java/com/larrysuarez/sirca/data/local/aportes/` y `domain/src/main/java/com/larrysuarez/sirca/domain/usecase/caja/RegistrarAporteUseCase.java` |
 | Caja, arqueos y custodia | `app/src/main/java/com/larrysuarez/sirca/data/local/` y `domain/src/main/java/com/larrysuarez/sirca/domain/usecase/caja/` |
+| Cálculo de cuotas y calendario compartido con reportes | `domain/src/main/java/com/larrysuarez/sirca/domain/finanzas/` |
 | Actividades y grupos | `app/src/main/java/com/larrysuarez/sirca/actividades/` y `domain/src/main/java/com/larrysuarez/sirca/domain/actividades/` (`modelo/`, `contratos/`, `casosdeuso/`) |
 | Pruebas de actividades y grupos | `domain/src/test/java/com/larrysuarez/sirca/domain/actividades/` |
 | Sincronización | `app/src/main/java/com/larrysuarez/sirca/sincronizacion/` y `domain/src/main/java/com/larrysuarez/sirca/domain/sincronizacion/` |
