@@ -1,5 +1,7 @@
 package com.larrysuarez.sirca.ui.navigation
 
+import com.larrysuarez.sirca.caja.ui.acciones.cerrarObservacionLiquidez
+
 import android.os.Bundle
 import android.os.SystemClock
 import android.view.WindowManager

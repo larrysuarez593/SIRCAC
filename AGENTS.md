@@ -17,8 +17,8 @@ Lista detallada en [checklist-1.0.md](docs/referencia/checklist-1.0.md) y proces
 
 ## Estructura
 
-- `domain/` contiene modelos, reglas, contratos y casos de uso Java independientes de Android; socios vive bajo `domain/socios/` (`modelo/`, `contratos/`, `casosdeuso/`), aportes bajo `domain/aportes/` (`modelo/`, `contratos/`, `casosdeuso/`), préstamos bajo `domain/prestamos/` (`modelo/`, `reglas/`, `contratos/`, `casosdeuso/`), y cálculos compartidos con reportes permanecen en `domain/finanzas/`; acceso bajo `domain/acceso/`, sincronización bajo `domain/sincronizacion/` (`casosdeuso/`), actividades y grupos bajo `domain/actividades/` (`modelo/`, `contratos/`, `casosdeuso/`) y las utilidades/telemetría comunes bajo `domain/comun/`.
-- `app/` contiene la aplicación Android, adaptadores Room y HTTPS, UI Compose y seguridad de plataforma. Socios vive bajo `app/socios/datos/locales/`, aportes bajo `app/aportes/` (`datos/locales/`, `ui/acciones/`, `ui/componentes/`), préstamos bajo `app/prestamos/` (`datos/locales/`, `ui/acciones/`, `ui/componentes/`), acceso bajo `app/acceso/`, sincronización bajo `app/sincronizacion/`, actividades y grupos bajo `app/actividades/`, respaldos bajo `app/respaldo/` y piezas compartidas bajo `app/comun/`.
+- `domain/` contiene modelos, reglas, contratos y casos de uso Java independientes de Android; socios vive bajo `domain/socios/` (`modelo/`, `contratos/`, `casosdeuso/`), caja bajo `domain/caja/` (`modelo/`, `contratos/`, `casosdeuso/`, `reglas/`), aportes bajo `domain/aportes/` (`modelo/`, `contratos/`, `casosdeuso/`), préstamos bajo `domain/prestamos/` (`modelo/`, `reglas/`, `contratos/`, `casosdeuso/`), y cálculos compartidos con reportes permanecen en `domain/finanzas/`; acceso bajo `domain/acceso/`, sincronización bajo `domain/sincronizacion/` (`casosdeuso/`), actividades y grupos bajo `domain/actividades/` (`modelo/`, `contratos/`, `casosdeuso/`) y las utilidades/telemetría comunes bajo `domain/comun/`.
+- `app/` contiene la aplicación Android, adaptadores Room y HTTPS, UI Compose y seguridad de plataforma. Socios vive bajo `app/socios/datos/locales/`, caja bajo `app/caja/` (`datos/locales/`, `ui/acciones/`, `ui/componentes/`), aportes bajo `app/aportes/` (`datos/locales/`, `ui/acciones/`, `ui/componentes/`), préstamos bajo `app/prestamos/` (`datos/locales/`, `ui/acciones/`, `ui/componentes/`), acceso bajo `app/acceso/`, sincronización bajo `app/sincronizacion/`, actividades y grupos bajo `app/actividades/`, respaldos bajo `app/respaldo/` y piezas compartidas bajo `app/comun/`.
 - `AlmacenPreferenciasCifradas` es compartido por acceso y caja, por eso vive en `app/comun/seguridad/`.
 - `AppDatabase` permanece en `app/src/main/java/com/larrysuarez/sirca/data/local/`.
 - La reorganización funcional continúa en PR pequeños; consulta [la guía del código](docs/guia-del-codigo.md) para las rutas vigentes.
@@ -29,7 +29,7 @@ Lista detallada en [checklist-1.0.md](docs/referencia/checklist-1.0.md) y proces
 ## Límites
 
 - No importes Android, Room ni SQLCipher en `domain/`.
-- Mantén las entidades Room en `data/` y conviértelas con mappers.
+- Mantén las entidades Room en `datos/locales/` y conviértelas con mappers.
 - Las pantallas Compose reciben estado y emiten callbacks. Mantén las operaciones de negocio fuera de los composables.
 - No agregues Hilt ni un SDK remoto sin una decisión arquitectónica explícita.
 - Mantén las claves administrativas fuera del APK. No registres PIN, hashes ni tokens.

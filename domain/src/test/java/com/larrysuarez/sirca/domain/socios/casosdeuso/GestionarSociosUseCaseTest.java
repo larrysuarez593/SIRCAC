@@ -6,7 +6,7 @@ import static org.junit.Assert.assertThrows;
 import com.larrysuarez.sirca.domain.socios.modelo.Socio;
 import com.larrysuarez.sirca.domain.acceso.contratos.AlmacenIntentosPin;
 import com.larrysuarez.sirca.domain.acceso.contratos.RepositorioCredencialesPin;
-import com.larrysuarez.sirca.domain.repository.RepositorioCustodiaEfectivo;
+import com.larrysuarez.sirca.domain.caja.contratos.RepositorioCustodiaEfectivo;
 import com.larrysuarez.sirca.domain.socios.contratos.RepositorioSocios;
 import com.larrysuarez.sirca.domain.acceso.seguridad.AutenticarPinUseCase;
 import com.larrysuarez.sirca.domain.acceso.seguridad.Cargo;

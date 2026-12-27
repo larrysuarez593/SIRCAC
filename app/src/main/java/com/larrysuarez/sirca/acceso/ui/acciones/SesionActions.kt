@@ -2,7 +2,7 @@ package com.larrysuarez.sirca.acceso.ui.acciones
 
 import android.os.SystemClock
 import com.larrysuarez.sirca.ui.navigation.MainActivity
-import com.larrysuarez.sirca.ui.navigation.cerrarObservacionLiquidez
+import com.larrysuarez.sirca.caja.ui.acciones.cerrarObservacionLiquidez
 import androidx.lifecycle.lifecycleScope
 import com.larrysuarez.sirca.domain.actividades.modelo.ConfiguracionRotacion
 import kotlinx.coroutines.Dispatchers

@@ -2,7 +2,7 @@ package com.larrysuarez.sirca
 
 import com.larrysuarez.sirca.domain.comun.util.Dinero
 import com.larrysuarez.sirca.domain.actividades.modelo.ActividadCaja
-import com.larrysuarez.sirca.domain.model.MovimientoCaja
+import com.larrysuarez.sirca.domain.caja.modelo.MovimientoCaja
 import com.larrysuarez.sirca.domain.actividades.modelo.ResumenActividad
 import com.larrysuarez.sirca.ui.reportes.ExportadorCsv
 import org.junit.Assert.assertEquals

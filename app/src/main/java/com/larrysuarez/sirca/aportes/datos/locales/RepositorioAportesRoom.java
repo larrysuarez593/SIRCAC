@@ -1,7 +1,7 @@
 package com.larrysuarez.sirca.aportes.datos.locales;
 
 import com.larrysuarez.sirca.data.local.AppDatabase;
-import com.larrysuarez.sirca.data.local.movimientos.MovimientoCajaEntity;
+import com.larrysuarez.sirca.caja.datos.locales.MovimientoCajaEntity;
 import com.larrysuarez.sirca.socios.datos.locales.SocioEntity;
 
 import com.larrysuarez.sirca.domain.comun.util.Dinero;

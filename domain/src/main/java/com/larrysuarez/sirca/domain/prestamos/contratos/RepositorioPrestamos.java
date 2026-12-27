@@ -1,7 +1,7 @@
 package com.larrysuarez.sirca.domain.prestamos.contratos;
 
 import com.larrysuarez.sirca.domain.comun.util.Dinero;
-import com.larrysuarez.sirca.domain.model.MovimientoCaja;
+import com.larrysuarez.sirca.domain.caja.modelo.MovimientoCaja;
 import com.larrysuarez.sirca.domain.prestamos.modelo.Prestamo;
 
 import java.util.List;

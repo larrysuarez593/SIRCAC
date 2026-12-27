@@ -1,6 +1,12 @@
 package com.larrysuarez.sirca.ui.navigation
 
 import com.larrysuarez.sirca.aportes.ui.acciones.registrarAporte
+import com.larrysuarez.sirca.caja.ui.acciones.realizarArqueo
+import com.larrysuarez.sirca.caja.ui.acciones.registrarCajaInicial
+import com.larrysuarez.sirca.caja.ui.acciones.registrarSaldoAperturaEfectivo
+import com.larrysuarez.sirca.caja.ui.acciones.iniciarTransferenciaEfectivo
+import com.larrysuarez.sirca.caja.ui.acciones.confirmarTransferenciaEfectivo
+import com.larrysuarez.sirca.caja.ui.acciones.cancelarTransferenciaEfectivo
 
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.background

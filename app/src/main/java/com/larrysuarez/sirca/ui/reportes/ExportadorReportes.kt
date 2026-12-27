@@ -10,8 +10,8 @@ import android.net.Uri
 import androidx.core.content.FileProvider
 import com.larrysuarez.sirca.domain.finanzas.CalculadoraCuota
 import com.larrysuarez.sirca.domain.finanzas.CalendarioPagos
-import com.larrysuarez.sirca.domain.finanzas.ReglasCaja
-import com.larrysuarez.sirca.domain.model.DatosCaja
+import com.larrysuarez.sirca.domain.caja.reglas.ReglasCaja
+import com.larrysuarez.sirca.domain.caja.modelo.DatosCaja
 import com.larrysuarez.sirca.domain.prestamos.modelo.Prestamo
 import java.io.File
 import java.io.FileOutputStream

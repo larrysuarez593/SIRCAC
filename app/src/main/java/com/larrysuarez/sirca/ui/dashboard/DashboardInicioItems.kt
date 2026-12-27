@@ -34,7 +34,7 @@ import androidx.compose.ui.unit.dp
 import com.larrysuarez.sirca.ui.components.TarjetaHeroMonto
 import com.larrysuarez.sirca.ui.components.TarjetaMetrica
 import com.larrysuarez.sirca.ui.components.formatoLempiras
-import com.larrysuarez.sirca.ui.dashboard.components.MovimientoFila
+import com.larrysuarez.sirca.caja.ui.componentes.MovimientoFila
 import java.text.DateFormat
 import java.util.Date
 

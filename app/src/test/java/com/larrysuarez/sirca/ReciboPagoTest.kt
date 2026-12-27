@@ -1,7 +1,7 @@
 package com.larrysuarez.sirca
 
 import com.larrysuarez.sirca.domain.comun.util.Dinero
-import com.larrysuarez.sirca.domain.model.DatosCaja
+import com.larrysuarez.sirca.domain.caja.modelo.DatosCaja
 import com.larrysuarez.sirca.ui.reportes.ReciboPago
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull

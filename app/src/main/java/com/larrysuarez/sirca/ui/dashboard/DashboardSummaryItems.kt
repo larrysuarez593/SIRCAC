@@ -1,8 +1,8 @@
 package com.larrysuarez.sirca.ui.dashboard
 
 import androidx.compose.foundation.lazy.LazyListScope
-import com.larrysuarez.sirca.ui.dashboard.components.TarjetaArqueoCaja
-import com.larrysuarez.sirca.ui.dashboard.components.TarjetaCustodiaEfectivo
+import com.larrysuarez.sirca.caja.ui.componentes.TarjetaArqueoCaja
+import com.larrysuarez.sirca.caja.ui.componentes.TarjetaCustodiaEfectivo
 import com.larrysuarez.sirca.ui.dashboard.components.TarjetaGestionSocios
 
 internal fun LazyListScope.dashboardSummaryItems(

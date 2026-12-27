@@ -1,8 +1,10 @@
 package com.larrysuarez.sirca.ui.navigation
 
+import com.larrysuarez.sirca.caja.ui.acciones.cerrarObservacionLiquidez
+
 import com.larrysuarez.sirca.domain.comun.util.Dinero
 import com.larrysuarez.sirca.domain.actividades.modelo.ConfiguracionRotacion
-import com.larrysuarez.sirca.domain.repository.RepositorioMovimientosCaja
+import com.larrysuarez.sirca.domain.caja.contratos.RepositorioMovimientosCaja
 
 internal fun MainActivity.observarCajaActiva(caja: String, socioId: String) {
     cerrarObservacionLiquidez()
