@@ -151,11 +151,12 @@ public final class RespaldoDatosManager {
             String hexClave = bytesAHex(clave);
             String rutaSegura = destino.getAbsolutePath().replace("'", "''");
             validarAliasYHexClave(alias, hexClave);
-            origen.execSQL("ATTACH DATABASE '" + rutaSegura + "' AS " + alias + " KEY '" + hexClave + "'");
+            origen.execSQL("ATTACH DATABASE '" + rutaSegura + "' AS " + alias + " KEY X'" + hexClave + "'");
             adjunta = true;
             try (android.database.Cursor cursor = origen.query("SELECT sqlcipher_export('" + alias + "')")) {
                 if (!cursor.moveToFirst()) throw new IOException("No se pudo preparar la base exportada");
             }
+            origen.execSQL("PRAGMA " + alias + ".user_version = " + origen.getVersion());
             origen.execSQL("CREATE TABLE " + alias + ".sirca_backup_metadata "
                     + "(id INTEGER PRIMARY KEY NOT NULL, json TEXT NOT NULL)");
             origen.execSQL("INSERT INTO " + alias + ".sirca_backup_metadata (id, json) VALUES (1, ?)",
@@ -468,13 +469,14 @@ public final class RespaldoDatosManager {
             String hexClave = bytesAHex(clave);
             String rutaSegura = destino.getAbsolutePath().replace("'", "''");
             validarAliasYHexClave(alias, hexClave);
-            origen.execSQL("ATTACH DATABASE '" + rutaSegura + "' AS " + alias + " KEY '" + hexClave + "'");
+            origen.execSQL("ATTACH DATABASE '" + rutaSegura + "' AS " + alias + " KEY X'" + hexClave + "'");
             adjunta = true;
             try (android.database.Cursor cursor = origen.query(
                     "SELECT sqlcipher_export('" + alias + "')"
             )) {
                 if (!cursor.moveToFirst()) throw new IOException("No se pudo preparar la base restaurada");
             }
+            origen.execSQL("PRAGMA " + alias + ".user_version = " + origen.getVersion());
             origen.execSQL("DETACH DATABASE " + alias);
             adjunta = false;
         } catch (RuntimeException exception) {
