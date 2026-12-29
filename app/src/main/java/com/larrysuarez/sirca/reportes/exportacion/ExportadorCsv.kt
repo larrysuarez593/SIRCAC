@@ -1,4 +1,4 @@
-package com.larrysuarez.sirca.ui.reportes
+package com.larrysuarez.sirca.reportes.exportacion
 
 import android.content.Context
 import com.larrysuarez.sirca.domain.caja.modelo.MovimientoCaja

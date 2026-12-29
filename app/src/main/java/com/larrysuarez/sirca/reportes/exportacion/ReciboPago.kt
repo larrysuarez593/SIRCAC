@@ -1,4 +1,4 @@
-package com.larrysuarez.sirca.ui.reportes
+package com.larrysuarez.sirca.reportes.exportacion
 
 import com.larrysuarez.sirca.domain.comun.util.Dinero
 import com.larrysuarez.sirca.domain.caja.modelo.DatosCaja

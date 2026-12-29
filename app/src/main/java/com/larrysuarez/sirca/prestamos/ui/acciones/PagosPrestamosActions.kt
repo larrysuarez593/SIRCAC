@@ -8,8 +8,8 @@ import androidx.lifecycle.lifecycleScope
 import com.larrysuarez.sirca.domain.comun.util.Dinero
 import com.larrysuarez.sirca.domain.prestamos.reglas.ResultadoPago
 import com.larrysuarez.sirca.domain.caja.modelo.DatosCaja
-import com.larrysuarez.sirca.ui.reportes.GeneradorReciboPagoPdf
-import com.larrysuarez.sirca.ui.reportes.ReciboPago
+import com.larrysuarez.sirca.reportes.exportacion.GeneradorReciboPagoPdf
+import com.larrysuarez.sirca.reportes.exportacion.ReciboPago
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext

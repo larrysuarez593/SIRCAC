@@ -26,7 +26,7 @@
 | Cifrado de preferencias compartido entre acceso y caja | `app/src/main/java/com/larrysuarez/sirca/comun/seguridad/AlmacenPreferenciasCifradas.java` |
 | Acciones de acceso y sesión de la interfaz | `app/src/main/java/com/larrysuarez/sirca/acceso/ui/acciones/` |
 | Diálogo de restauración de respaldos | `app/src/main/java/com/larrysuarez/sirca/respaldo/ui/RestoreBackupDialog.kt` |
-| Reportes y recibos | `app/src/main/java/com/larrysuarez/sirca/ui/reportes/` |
+| Reportes y recibos | `app/src/main/java/com/larrysuarez/sirca/reportes/` (`exportacion/`, `ui/acciones/`) |
 | Arranque y navegación | `app/src/main/java/com/larrysuarez/sirca/ui/navigation/` y `app/src/main/java/com/larrysuarez/sirca/core/di/` |
 | Esquema y base Room | `app/src/main/java/com/larrysuarez/sirca/data/local/AppDatabase.java` |
 

@@ -25,7 +25,7 @@ import com.larrysuarez.sirca.domain.socios.modelo.Socio
 import com.larrysuarez.sirca.domain.caja.modelo.TransferenciaEfectivo
 import com.larrysuarez.sirca.domain.acceso.seguridad.Cargo
 import com.larrysuarez.sirca.acceso.ui.LoginViewModel
-import com.larrysuarez.sirca.ui.reportes.ReciboPago
+import com.larrysuarez.sirca.reportes.exportacion.ReciboPago
 import kotlinx.coroutines.Job
 import java.io.File
 import java.util.concurrent.Executor
