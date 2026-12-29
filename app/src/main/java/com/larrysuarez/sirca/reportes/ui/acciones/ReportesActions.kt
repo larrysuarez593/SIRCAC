@@ -1,10 +1,12 @@
-package com.larrysuarez.sirca.ui.navigation
+package com.larrysuarez.sirca.reportes.ui.acciones
 
 import androidx.lifecycle.lifecycleScope
 import com.larrysuarez.sirca.domain.actividades.modelo.ResumenActividad
-import com.larrysuarez.sirca.ui.reportes.ExportadorCsv
-import com.larrysuarez.sirca.ui.reportes.ExportadorReportes
-import com.larrysuarez.sirca.ui.reportes.GeneradorReciboPagoPdf
+import com.larrysuarez.sirca.reportes.exportacion.ExportadorCsv
+import com.larrysuarez.sirca.reportes.exportacion.ExportadorReportes
+import com.larrysuarez.sirca.reportes.exportacion.GeneradorReciboPagoPdf
+import com.larrysuarez.sirca.ui.navigation.MainActivity
+import com.larrysuarez.sirca.ui.navigation.registrarOperacionDiagnostico
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext

@@ -14,4 +14,4 @@ Inicio ofrece accesos a operaciones y controles para ocultar saldos. Mantén la 
 
 ## Documentos
 
-Los recibos y reportes se generan desde `ui/reportes`. La exportación CSV utiliza UTF-8 con BOM y neutraliza valores que pueden interpretarse como fórmulas. Revisa `ExportadorCsv` y `ExportadorReportes` antes de añadir columnas. Los comprobantes se pueden compartir mediante las opciones disponibles en Android.
+Los recibos y reportes se generan desde `reportes/exportacion` y sus acciones viven en `reportes/ui/acciones`. La exportación CSV utiliza UTF-8 con BOM y neutraliza valores que pueden interpretarse como fórmulas. Revisa `ExportadorCsv` y `ExportadorReportes` antes de añadir columnas. Los comprobantes se pueden compartir mediante las opciones disponibles en Android.

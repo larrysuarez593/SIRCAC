@@ -15,7 +15,7 @@ import com.larrysuarez.sirca.domain.actividades.modelo.ResumenActividad
 import com.larrysuarez.sirca.domain.socios.modelo.Socio
 import com.larrysuarez.sirca.domain.caja.modelo.TransferenciaEfectivo
 import com.larrysuarez.sirca.domain.acceso.seguridad.Cargo
-import com.larrysuarez.sirca.ui.reportes.ReciboPago
+import com.larrysuarez.sirca.reportes.exportacion.ReciboPago
 
 data class DashboardUiState(
     val nombreSocio: String,

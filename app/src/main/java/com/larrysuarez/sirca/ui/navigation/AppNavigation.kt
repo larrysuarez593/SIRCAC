@@ -40,6 +40,11 @@ import com.larrysuarez.sirca.prestamos.ui.acciones.pasarPrestamoAPapeleo
 import com.larrysuarez.sirca.prestamos.ui.acciones.registrarPagoPrestamo
 import com.larrysuarez.sirca.prestamos.ui.acciones.registrarVotoPrestamo
 import com.larrysuarez.sirca.prestamos.ui.acciones.solicitarPrestamo
+import com.larrysuarez.sirca.reportes.ui.acciones.compartirReciboPdf
+import com.larrysuarez.sirca.reportes.ui.acciones.compartirReciboWhatsApp
+import com.larrysuarez.sirca.reportes.ui.acciones.exportarLibroDiarioCsv
+import com.larrysuarez.sirca.reportes.ui.acciones.exportarReporteActividades
+import com.larrysuarez.sirca.reportes.ui.acciones.generarPagarePdf
 import com.larrysuarez.sirca.ui.dashboard.DashboardActions
 import com.larrysuarez.sirca.ui.dashboard.DashboardUiState
 import com.larrysuarez.sirca.ui.dashboard.PantallaPrincipal

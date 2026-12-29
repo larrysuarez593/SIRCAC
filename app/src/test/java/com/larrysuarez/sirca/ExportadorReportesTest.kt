@@ -4,7 +4,7 @@ import com.larrysuarez.sirca.domain.comun.util.Dinero
 import com.larrysuarez.sirca.domain.actividades.modelo.ActividadCaja
 import com.larrysuarez.sirca.domain.caja.modelo.MovimientoCaja
 import com.larrysuarez.sirca.domain.actividades.modelo.ResumenActividad
-import com.larrysuarez.sirca.ui.reportes.ExportadorCsv
+import com.larrysuarez.sirca.reportes.exportacion.ExportadorCsv
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule

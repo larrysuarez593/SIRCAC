@@ -1,6 +1,6 @@
 @file:Suppress("DEPRECATION")
 
-package com.larrysuarez.sirca.ui.reportes
+package com.larrysuarez.sirca.reportes.exportacion
 
 import android.content.Context
 import android.content.Intent
