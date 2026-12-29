@@ -14,8 +14,9 @@
 | Socios | `app/src/main/java/com/larrysuarez/sirca/socios/datos/locales/` y `domain/src/main/java/com/larrysuarez/sirca/domain/socios/` (`modelo/`, `contratos/`, `casosdeuso/`) |
 | Aportes | `app/src/main/java/com/larrysuarez/sirca/aportes/` (`datos/locales/`, `ui/acciones/`, `ui/componentes/`) y `domain/src/main/java/com/larrysuarez/sirca/domain/aportes/` (`modelo/`, `contratos/`, `casosdeuso/`) |
 | Pruebas de aportes | `domain/src/test/java/com/larrysuarez/sirca/domain/aportes/` y `app/src/test/java/com/larrysuarez/sirca/aportes/` (aún no hay pruebas específicas de aportes) |
-| Caja, arqueos y custodia | `app/src/main/java/com/larrysuarez/sirca/data/local/` y `domain/src/main/java/com/larrysuarez/sirca/domain/usecase/caja/` |
-| Cálculo de cuotas y calendario compartido con reportes | `domain/src/main/java/com/larrysuarez/sirca/domain/finanzas/` |
+| Caja inicial, movimientos, arqueos y custodia | `app/src/main/java/com/larrysuarez/sirca/caja/` (`datos/locales/`, `ui/acciones/`, `ui/componentes/`) y `domain/src/main/java/com/larrysuarez/sirca/domain/caja/` (`modelo/`, `contratos/`, `casosdeuso/`, `reglas/`) |
+| Pruebas de caja y reglas financieras | `domain/src/test/java/com/larrysuarez/sirca/domain/caja/` y `domain/src/test/java/com/larrysuarez/sirca/domain/finanzas/` |
+| Cálculo de cuotas y calendario compartido con reportes | `domain/src/main/java/com/larrysuarez/sirca/domain/finanzas/` (las reglas de caja viven en `domain/src/main/java/com/larrysuarez/sirca/domain/caja/reglas/`) |
 | Actividades y grupos | `app/src/main/java/com/larrysuarez/sirca/actividades/` y `domain/src/main/java/com/larrysuarez/sirca/domain/actividades/` (`modelo/`, `contratos/`, `casosdeuso/`) |
 | Pruebas de actividades y grupos | `domain/src/test/java/com/larrysuarez/sirca/domain/actividades/` |
 | Sincronización | `app/src/main/java/com/larrysuarez/sirca/sincronizacion/` y `domain/src/main/java/com/larrysuarez/sirca/domain/sincronizacion/` |

@@ -4,6 +4,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertThrows;
 
 import com.larrysuarez.sirca.domain.comun.util.Dinero;
+import com.larrysuarez.sirca.domain.caja.reglas.ReglasCaja;
 
 import java.util.Calendar;
 import java.util.List;

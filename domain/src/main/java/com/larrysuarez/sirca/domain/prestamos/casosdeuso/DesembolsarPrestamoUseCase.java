@@ -1,6 +1,6 @@
 package com.larrysuarez.sirca.domain.prestamos.casosdeuso;
 
-import com.larrysuarez.sirca.domain.model.MovimientoCaja;
+import com.larrysuarez.sirca.domain.caja.modelo.MovimientoCaja;
 import com.larrysuarez.sirca.domain.prestamos.modelo.Prestamo;
 import com.larrysuarez.sirca.domain.socios.modelo.Socio;
 import com.larrysuarez.sirca.domain.prestamos.modelo.TransicionesPrestamo;

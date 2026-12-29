@@ -1,6 +1,6 @@
 package com.larrysuarez.sirca.prestamos.datos.locales;
 
-import com.larrysuarez.sirca.data.local.movimientos.MovimientoCajaEntity;
+import com.larrysuarez.sirca.caja.datos.locales.MovimientoCajaEntity;
 
 import androidx.room.Dao;
 import androidx.room.Insert;

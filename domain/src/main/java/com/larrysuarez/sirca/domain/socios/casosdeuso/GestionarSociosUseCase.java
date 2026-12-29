@@ -2,7 +2,7 @@ package com.larrysuarez.sirca.domain.socios.casosdeuso;
 
 import com.larrysuarez.sirca.domain.comun.util.Dinero;
 import com.larrysuarez.sirca.domain.socios.modelo.Socio;
-import com.larrysuarez.sirca.domain.repository.RepositorioCustodiaEfectivo;
+import com.larrysuarez.sirca.domain.caja.contratos.RepositorioCustodiaEfectivo;
 import com.larrysuarez.sirca.domain.socios.contratos.RepositorioSocios;
 import com.larrysuarez.sirca.domain.acceso.seguridad.Cargo;
 import com.larrysuarez.sirca.domain.acceso.seguridad.ConfigurarPinUseCase;

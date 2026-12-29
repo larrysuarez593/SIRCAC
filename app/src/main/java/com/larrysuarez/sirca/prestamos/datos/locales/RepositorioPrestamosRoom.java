@@ -1,7 +1,7 @@
 package com.larrysuarez.sirca.prestamos.datos.locales;
 
 import com.larrysuarez.sirca.data.local.AppDatabase;
-import com.larrysuarez.sirca.data.local.custodia.SaldoCustodiaEfectivo;
+import com.larrysuarez.sirca.caja.datos.locales.SaldoCustodiaEfectivo;
 import com.larrysuarez.sirca.socios.datos.locales.SocioDao;
 import com.larrysuarez.sirca.socios.datos.locales.SocioEntity;
 
@@ -9,7 +9,7 @@ import android.database.sqlite.SQLiteConstraintException;
 
 import com.larrysuarez.sirca.domain.comun.util.Dinero;
 import com.larrysuarez.sirca.domain.prestamos.modelo.EstadoPrestamo;
-import com.larrysuarez.sirca.domain.model.MovimientoCaja;
+import com.larrysuarez.sirca.domain.caja.modelo.MovimientoCaja;
 import com.larrysuarez.sirca.domain.prestamos.modelo.Prestamo;
 import com.larrysuarez.sirca.domain.prestamos.contratos.RepositorioPrestamos;
 import com.larrysuarez.sirca.domain.prestamos.modelo.VotoAprobacionPrestamo;

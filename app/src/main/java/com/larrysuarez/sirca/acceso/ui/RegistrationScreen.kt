@@ -26,7 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
-import com.larrysuarez.sirca.domain.model.DatosCaja
+import com.larrysuarez.sirca.domain.caja.modelo.DatosCaja
 
 @Composable
 fun PantallaRegistroCaja(

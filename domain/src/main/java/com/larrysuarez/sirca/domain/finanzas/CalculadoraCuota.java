@@ -1,6 +1,7 @@
 package com.larrysuarez.sirca.domain.finanzas;
 
 import com.larrysuarez.sirca.domain.comun.util.Dinero;
+import com.larrysuarez.sirca.domain.caja.reglas.ReglasCaja;
 
 import java.util.Objects;
 

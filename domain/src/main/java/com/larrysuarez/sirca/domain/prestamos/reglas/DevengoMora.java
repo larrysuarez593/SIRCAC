@@ -5,7 +5,7 @@ import com.larrysuarez.sirca.domain.prestamos.modelo.Prestamo;
 
 import com.larrysuarez.sirca.domain.finanzas.CalculadoraCuota;
 import com.larrysuarez.sirca.domain.finanzas.CalendarioPagos;
-import com.larrysuarez.sirca.domain.finanzas.ReglasCaja;
+import com.larrysuarez.sirca.domain.caja.reglas.ReglasCaja;
 
 import com.larrysuarez.sirca.domain.comun.util.Dinero;
 

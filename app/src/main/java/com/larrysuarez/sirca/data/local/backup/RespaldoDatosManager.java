@@ -9,9 +9,9 @@ import android.net.Uri;
 import androidx.sqlite.db.SupportSQLiteDatabase;
 
 import com.larrysuarez.sirca.acceso.seguridad.ClaveSqlCipherCifrada;
-import com.larrysuarez.sirca.data.security.DatosCajaManager;
+import com.larrysuarez.sirca.caja.datos.locales.DatosCajaManager;
 import com.larrysuarez.sirca.acceso.seguridad.RepositorioCredencialesPinCifrado;
-import com.larrysuarez.sirca.domain.model.DatosCaja;
+import com.larrysuarez.sirca.domain.caja.modelo.DatosCaja;
 
 import org.json.JSONException;
 import org.json.JSONObject;

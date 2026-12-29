@@ -1,10 +1,10 @@
 package com.larrysuarez.sirca.prestamos.datos.locales;
 
-import com.larrysuarez.sirca.data.local.movimientos.MovimientoCajaEntity;
+import com.larrysuarez.sirca.caja.datos.locales.MovimientoCajaEntity;
 
 import com.larrysuarez.sirca.domain.comun.util.Dinero;
 import com.larrysuarez.sirca.domain.prestamos.modelo.EstadoPrestamo;
-import com.larrysuarez.sirca.domain.model.MovimientoCaja;
+import com.larrysuarez.sirca.domain.caja.modelo.MovimientoCaja;
 import com.larrysuarez.sirca.domain.prestamos.modelo.Prestamo;
 import com.larrysuarez.sirca.domain.prestamos.modelo.VotoAprobacionPrestamo;
 import com.larrysuarez.sirca.domain.acceso.seguridad.Cargo;
