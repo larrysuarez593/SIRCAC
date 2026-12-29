@@ -513,16 +513,15 @@ public final class RespaldoDatosManager {
     }
 
     private static void eliminarDiarios(File baseDatos) {
-        eliminarArchivoYDiarios(new File(baseDatos.getPath() + "-shm"));
-        eliminarArchivoYDiarios(new File(baseDatos.getPath() + "-wal"));
-        eliminarArchivoYDiarios(new File(baseDatos.getPath() + "-journal"));
+        new File(baseDatos.getPath() + "-shm").delete();
+        new File(baseDatos.getPath() + "-wal").delete();
+        new File(baseDatos.getPath() + "-journal").delete();
     }
 
-    private static void eliminarArchivoYDiarios(File archivo) {
-        if (archivo != null && archivo.exists()) archivo.delete();
-        if (archivo != null) {
-            eliminarDiarios(new File(archivo.getPath().replace(".restauracion-anterior", "")));
-        }
+    static void eliminarArchivoYDiarios(File archivo) {
+        if (archivo == null) return;
+        archivo.delete();
+        eliminarDiarios(archivo);
     }
 
     private static void transferirPaquete(ContentResolver resolver, File origen, Uri destino)
