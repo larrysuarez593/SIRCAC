@@ -38,6 +38,8 @@ public class RegistrarCajaInicialUseCaseTest {
 
     private RepositorioSocios repositorioSocios;
     private RepositorioDatosCaja repositorioDatosCaja;
+    private ConfigurarPinUseCase configurarPinUseCase;
+    private AutenticarPinUseCase autenticarPinUseCase;
     private RegistrarCajaInicialUseCase useCase;
 
     @Before
@@ -135,8 +137,8 @@ public class RegistrarCajaInicialUseCaseTest {
 
         HashPin hasher = new HashPin();
         LimitadorIntentos limitador = new LimitadorIntentos(almacenIntentos);
-        ConfigurarPinUseCase configurarPinUseCase = new ConfigurarPinUseCase(credsRepo, hasher);
-        AutenticarPinUseCase autenticarPinUseCase = new AutenticarPinUseCase(credsRepo, hasher, limitador);
+        configurarPinUseCase = new ConfigurarPinUseCase(credsRepo, hasher);
+        autenticarPinUseCase = new AutenticarPinUseCase(credsRepo, hasher, limitador);
 
         useCase = new RegistrarCajaInicialUseCase(
                 repositorioSocios,
@@ -158,6 +160,7 @@ public class RegistrarCajaInicialUseCaseTest {
         assertTrue(datosCajaOpt.isPresent());
         assertEquals("Caja Central", datosCajaOpt.get().getNombre());
         assertTrue(repositorioSocios.haySociosRegistrados());
+        assertPinLimpio(pin);
     }
 
     @Test
@@ -179,19 +182,67 @@ public class RegistrarCajaInicialUseCaseTest {
     public void falloAlGuardarCajaYReintentoRecuperacion() {
         simularFalloGuardarCaja = true;
         DatosCaja datos = new DatosCaja("Caja Central", "12345678901234", "Tegucigalpa", "98765432");
+        char[] pin = "4829".toCharArray();
 
         assertThrows(RuntimeException.class, () ->
-                useCase.ejecutar(datos, "0801199012345", "Juan Pérez", "98765432", "4829".toCharArray(), 1000L));
+                useCase.ejecutar(datos, "0801199012345", "Juan Pérez", "98765432", pin, 1000L));
+        assertPinLimpio(pin);
 
         assertTrue(repositorioSocios.haySociosRegistrados());
         assertTrue(datosCajaOpt.isEmpty());
 
         simularFalloGuardarCaja = false;
-        Socio recuperado = useCase.ejecutar(datos, "0801199012345", "Juan Pérez", "98765432", "4829".toCharArray(), 2000L);
+        char[] pinRecup = "4829".toCharArray();
+        Socio recuperado = useCase.ejecutar(datos, "0801199012345", "Juan Pérez", "98765432", pinRecup, 2000L);
 
         assertNotNull(recuperado);
         assertTrue(datosCajaOpt.isPresent());
         assertEquals("Caja Central", datosCajaOpt.get().getNombre());
+        assertPinLimpio(pinRecup);
+    }
+
+    @Test
+    public void falloDespuesDeGuardarSocioYReintentoCompletaCajaYSocioUnico() {
+        List<String> guardarIds = new ArrayList<>();
+        repositorioSocios = new RepositorioSocios() {
+            @Override public Optional<Socio> obtenerPorId(String id) { return Optional.ofNullable(sociosMap.get(id)); }
+            @Override public Optional<Socio> obtenerActivoPorDniYCaja(String d, String c) {
+                return sociosMap.values().stream().filter(s -> s.esActivo() && s.getDni().equalsIgnoreCase(d)).findFirst();
+            }
+            @Override public boolean haySociosRegistrados() { return !sociosMap.isEmpty(); }
+            @Override public Optional<Cargo> obtenerCargoActivo(String id) { return Optional.empty(); }
+            @Override public List<Socio> listarTodos() { return new ArrayList<>(sociosMap.values()); }
+            @Override public void guardar(Socio s) {
+                sociosMap.put(s.getId(), s);
+                guardarIds.add(s.getId());
+                if (guardarIds.size() == 1) {
+                    throw new RuntimeException("Fallo al encolar cambio de socio");
+                }
+            }
+        };
+        useCase = new RegistrarCajaInicialUseCase(repositorioSocios, repositorioDatosCaja, configurarPinUseCase, autenticarPinUseCase);
+
+        DatosCaja datos = new DatosCaja("Caja Central", "12345678901234", "Tegucigalpa", "98765432");
+        char[] pin = "4829".toCharArray();
+
+        assertThrows(RuntimeException.class, () ->
+                useCase.ejecutar(datos, "0801199012345", "Juan Pérez", "98765432", pin, 1000L));
+        assertPinLimpio(pin);
+
+        assertTrue(repositorioSocios.haySociosRegistrados());
+        assertTrue(datosCajaOpt.isEmpty());
+        assertEquals(1, sociosMap.size());
+        String primerId = guardarIds.get(0);
+
+        char[] pinRetry = "4829".toCharArray();
+        Socio recuperado = useCase.ejecutar(datos, "0801199012345", "Juan Pérez", "98765432", pinRetry, 2000L);
+
+        assertNotNull(recuperado);
+        assertTrue(datosCajaOpt.isPresent());
+        assertEquals(1, sociosMap.size());
+        assertEquals(2, guardarIds.size());
+        assertEquals(primerId, guardarIds.get(1));
+        assertPinLimpio(pinRetry);
     }
 
     @Test
@@ -203,8 +254,10 @@ public class RegistrarCajaInicialUseCaseTest {
                 useCase.ejecutar(datos, "0801199012345", "Juan Pérez", "98765432", "4829".toCharArray(), 1000L));
 
         simularFalloGuardarCaja = false;
+        char[] pinMal = "9284".toCharArray();
         assertThrows(IllegalArgumentException.class, () ->
-                useCase.ejecutar(datos, "0801199012345", "Juan Pérez", "98765432", "9284".toCharArray(), 2000L));
+                useCase.ejecutar(datos, "0801199012345", "Juan Pérez", "98765432", pinMal, 2000L));
+        assertPinLimpio(pinMal);
     }
 
     @Test
@@ -216,11 +269,12 @@ public class RegistrarCajaInicialUseCaseTest {
                 useCase.ejecutar(datos, "0801199012345", "Juan Pérez", "98765432", "4829".toCharArray(), 1000L));
 
         simularFalloGuardarCaja = false;
+        char[] pinIncorrecto = "9284".toCharArray();
 
         for (int i = 0; i < 5; i++) {
             final int index = i;
             assertThrows(Exception.class, () ->
-                    useCase.ejecutar(datos, "0801199012345", "Juan Pérez", "98765432", "9284".toCharArray(), 2000L + index * 100L));
+                    useCase.ejecutar(datos, "0801199012345", "Juan Pérez", "98765432", pinIncorrecto, 2000L + index * 100L));
         }
 
         assertThrows(IllegalStateException.class, () ->
@@ -236,8 +290,10 @@ public class RegistrarCajaInicialUseCaseTest {
                 useCase.ejecutar(datos, "0801199012345", "Juan Pérez", "98765432", "4829".toCharArray(), 1000L));
 
         simularFalloGuardarCaja = false;
+        char[] pinDni = "4829".toCharArray();
         assertThrows(IllegalStateException.class, () ->
-                useCase.ejecutar(datos, "0801199099999", "Juan Pérez", "98765432", "4829".toCharArray(), 2000L));
+                useCase.ejecutar(datos, "0801199099999", "Juan Pérez", "98765432", pinDni, 2000L));
+        assertPinLimpio(pinDni);
     }
 
     @Test
@@ -286,5 +342,11 @@ public class RegistrarCajaInicialUseCaseTest {
 
         assertThrows(IllegalStateException.class, () ->
                 useCase.ejecutar(datos, "0801199099999", "Otro", "12345678", "4829".toCharArray(), 2000L));
+    }
+
+    private void assertPinLimpio(char[] pin) {
+        for (char c : pin) {
+            assertEquals('\0', c);
+        }
     }
 }
