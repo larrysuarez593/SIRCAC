@@ -31,7 +31,7 @@ internal fun TarjetaSincronizacion(
                 EstadoSincronizacion.Comprobando ->
                     "Comprobando vinculación del dispositivo..."
                 EstadoSincronizacion.NoVinculado ->
-                    "Este dispositivo no está vinculado para sincronizar en la nube."
+                    "Este dispositivo aún no está vinculado. Los datos se guardan solo en este teléfono."
                 is EstadoSincronizacion.Vinculado ->
                     "Dispositivo vinculado. Los cambios pendientes se envían cuando hay conexión, una vez que el dispositivo esté aprobado."
             }
@@ -39,12 +39,18 @@ internal fun TarjetaSincronizacion(
                 descripcion,
                 style = MaterialTheme.typography.bodyMedium
             )
-            val solicitada = estado is EstadoSincronizacion.Vinculado && estado.sincronizacionSolicitada
+            if (estado is EstadoSincronizacion.Vinculado && estado.sincronizacionSolicitada) {
+                Text(
+                    "Sincronización solicitada",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
             Button(
                 onClick = onSincronizarAhora,
-                enabled = estado is EstadoSincronizacion.Vinculado && !solicitada
+                enabled = estado is EstadoSincronizacion.Vinculado
             ) {
-                Text(if (solicitada) "Sincronización solicitada" else "Sincronizar ahora")
+                Text("Sincronizar ahora")
             }
         }
     }
