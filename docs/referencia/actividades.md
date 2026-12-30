@@ -6,7 +6,7 @@ Las actividades registran ingresos especiales, gastos, cargos y pagos de socios.
 
 Una actividad agrupa unidades asignadas a socios, precios, pagos y gastos. Los pagos parciales reducen el saldo pendiente. Solo el dinero recibido aporta liquidez a la caja.
 
-Los grupos de turno permiten organizar la rotación. El reparto considera la participación por unidades y los saldos pendientes. Consulta `GestionarActividadesUseCase`, `GestionarGruposTurnoUseCase` y los adaptadores de `data/local/actividades` para las reglas aplicadas.
+Los grupos de turno permiten organizar la rotación. El reparto considera la participación por unidades y los saldos pendientes. Consulta `GestionarActividadesUseCase`, `GestionarGruposTurnoUseCase` y los adaptadores de `actividades/datos/locales/` para las reglas aplicadas.
 
 ## Cambios
 

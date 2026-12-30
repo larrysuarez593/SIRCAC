@@ -32,4 +32,4 @@
 | Arranque y navegación | `app/src/main/java/com/larrysuarez/sirca/navegacion/` y `app/src/main/java/com/larrysuarez/sirca/core/di/` |
 | Esquema y base Room | `app/src/main/java/com/larrysuarez/sirca/data/local/AppDatabase.java` |
 
-La reorganización por función se está haciendo en PR pequeños. Después de cada PR, actualiza esta tabla y la sección **Estructura** de `AGENTS.md` para que apunten a las rutas vigentes. Mantén las pruebas junto al módulo que pueden probar: las que solo usan `domain` van en `domain/src/test`.
+La reorganización por función terminó; el código nuevo va en la carpeta de su función. Mantén esta tabla y la sección **Estructura** de `AGENTS.md` alineadas con las rutas vigentes. Mantén las pruebas junto al módulo que pueden probar: las que solo usan `domain` van en `domain/src/test`.
