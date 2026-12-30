@@ -19,7 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.larrysuarez.sirca.domain.caja.modelo.MovimientoCaja
-import com.larrysuarez.sirca.ui.components.formatoLempiras
+import com.larrysuarez.sirca.comun.ui.componentes.formatoLempiras
 import java.text.DateFormat
 import java.util.Date
 

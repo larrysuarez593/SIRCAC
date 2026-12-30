@@ -26,12 +26,12 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.larrysuarez.sirca.domain.aportes.modelo.Aporte
 import com.larrysuarez.sirca.domain.socios.modelo.Socio
-import com.larrysuarez.sirca.ui.components.EstadoVacio
-import com.larrysuarez.sirca.ui.components.EtiquetaEstado
-import com.larrysuarez.sirca.ui.components.FilaDato
-import com.larrysuarez.sirca.ui.components.Tarjeta
-import com.larrysuarez.sirca.ui.components.TonoEstado
-import com.larrysuarez.sirca.ui.components.formatoLempiras
+import com.larrysuarez.sirca.comun.ui.componentes.EstadoVacio
+import com.larrysuarez.sirca.comun.ui.componentes.EtiquetaEstado
+import com.larrysuarez.sirca.comun.ui.componentes.FilaDato
+import com.larrysuarez.sirca.comun.ui.componentes.Tarjeta
+import com.larrysuarez.sirca.comun.ui.componentes.TonoEstado
+import com.larrysuarez.sirca.comun.ui.componentes.formatoLempiras
 import java.text.DateFormat
 import java.util.Date
 

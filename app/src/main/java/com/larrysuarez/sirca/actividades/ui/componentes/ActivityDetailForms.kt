@@ -19,7 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.larrysuarez.sirca.domain.comun.util.Dinero
 import com.larrysuarez.sirca.domain.actividades.modelo.ActividadCaja
-import com.larrysuarez.sirca.ui.components.SelectorFechaDialog
+import com.larrysuarez.sirca.comun.ui.componentes.SelectorFechaDialog
 import java.math.BigDecimal
 import java.text.DateFormat
 import java.util.Date

@@ -5,8 +5,8 @@ import com.larrysuarez.sirca.domain.actividades.modelo.ResumenActividad
 import com.larrysuarez.sirca.reportes.exportacion.ExportadorCsv
 import com.larrysuarez.sirca.reportes.exportacion.ExportadorReportes
 import com.larrysuarez.sirca.reportes.exportacion.GeneradorReciboPagoPdf
-import com.larrysuarez.sirca.ui.navigation.MainActivity
-import com.larrysuarez.sirca.ui.navigation.registrarOperacionDiagnostico
+import com.larrysuarez.sirca.navegacion.MainActivity
+import com.larrysuarez.sirca.comun.telemetria.ui.acciones.registrarOperacionDiagnostico
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext

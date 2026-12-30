@@ -13,7 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.larrysuarez.sirca.domain.actividades.modelo.ResumenActividad
-import com.larrysuarez.sirca.ui.components.Tarjeta
+import com.larrysuarez.sirca.comun.ui.componentes.Tarjeta
 import com.larrysuarez.sirca.actividades.ui.ActivityReport
 
 @Composable

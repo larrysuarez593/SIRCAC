@@ -1,6 +1,6 @@
 package com.larrysuarez.sirca.caja.ui.acciones
 
-import com.larrysuarez.sirca.ui.navigation.MainActivity
+import com.larrysuarez.sirca.navegacion.MainActivity
 
 import androidx.lifecycle.lifecycleScope
 import com.larrysuarez.sirca.domain.caja.modelo.DatosCaja

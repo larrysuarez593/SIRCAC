@@ -3,7 +3,7 @@ package com.larrysuarez.sirca.actividades.ui.acciones
 import android.os.SystemClock
 import androidx.lifecycle.lifecycleScope
 import com.larrysuarez.sirca.domain.actividades.casosdeuso.GestionarGruposTurnoUseCase.EstadoGrupos
-import com.larrysuarez.sirca.ui.navigation.MainActivity
+import com.larrysuarez.sirca.navegacion.MainActivity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext

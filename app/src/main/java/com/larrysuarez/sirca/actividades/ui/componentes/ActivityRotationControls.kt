@@ -12,7 +12,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import com.larrysuarez.sirca.ui.components.SelectorFechaDialog
+import com.larrysuarez.sirca.comun.ui.componentes.SelectorFechaDialog
 import java.text.DateFormat
 import java.util.Calendar
 import java.util.Date

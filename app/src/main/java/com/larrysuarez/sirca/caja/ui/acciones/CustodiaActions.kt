@@ -1,7 +1,7 @@
 package com.larrysuarez.sirca.caja.ui.acciones
 
-import com.larrysuarez.sirca.ui.navigation.MainActivity
-import com.larrysuarez.sirca.ui.navigation.cargarDatosCaja
+import com.larrysuarez.sirca.navegacion.MainActivity
+import com.larrysuarez.sirca.navegacion.cargarDatosCaja
 
 import android.os.SystemClock
 import androidx.lifecycle.lifecycleScope

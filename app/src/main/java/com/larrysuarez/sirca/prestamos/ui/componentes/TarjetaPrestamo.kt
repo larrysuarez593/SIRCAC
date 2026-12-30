@@ -21,10 +21,10 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.unit.dp
 import com.larrysuarez.sirca.domain.prestamos.modelo.EstadoPrestamo
 import com.larrysuarez.sirca.domain.prestamos.modelo.Prestamo
-import com.larrysuarez.sirca.ui.components.EtiquetaEstado
-import com.larrysuarez.sirca.ui.components.FilaDato
-import com.larrysuarez.sirca.ui.components.TonoEstado
-import com.larrysuarez.sirca.ui.components.formatoLempiras
+import com.larrysuarez.sirca.comun.ui.componentes.EtiquetaEstado
+import com.larrysuarez.sirca.comun.ui.componentes.FilaDato
+import com.larrysuarez.sirca.comun.ui.componentes.TonoEstado
+import com.larrysuarez.sirca.comun.ui.componentes.formatoLempiras
 import java.math.BigDecimal
 import java.math.RoundingMode
 

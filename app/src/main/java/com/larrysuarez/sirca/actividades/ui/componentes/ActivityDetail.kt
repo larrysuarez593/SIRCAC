@@ -29,7 +29,7 @@ import com.larrysuarez.sirca.domain.actividades.modelo.PagoActividad
 import com.larrysuarez.sirca.domain.actividades.modelo.RepartoActividad
 import com.larrysuarez.sirca.domain.actividades.modelo.ResumenActividad
 import com.larrysuarez.sirca.domain.socios.modelo.Socio
-import com.larrysuarez.sirca.ui.components.Tarjeta
+import com.larrysuarez.sirca.comun.ui.componentes.Tarjeta
 
 @Composable
 internal fun DetalleActividadCaja(

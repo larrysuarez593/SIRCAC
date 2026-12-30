@@ -1,8 +1,8 @@
 package com.larrysuarez.sirca.acceso.ui.acciones
 
 import android.os.SystemClock
-import com.larrysuarez.sirca.ui.navigation.MainActivity
-import com.larrysuarez.sirca.ui.navigation.observarCajaActiva
+import com.larrysuarez.sirca.navegacion.MainActivity
+import com.larrysuarez.sirca.navegacion.observarCajaActiva
 import androidx.lifecycle.lifecycleScope
 import com.larrysuarez.sirca.acceso.seguridad.AlmacenUltimoAccesoCifrado
 import com.larrysuarez.sirca.domain.acceso.seguridad.AutenticarSocioUseCase
