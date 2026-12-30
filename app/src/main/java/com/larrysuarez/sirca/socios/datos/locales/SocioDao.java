@@ -49,6 +49,9 @@ public interface SocioDao {
             + "AND dni = :dni COLLATE NOCASE")
     int contarDocumento(String nombreCaja, String dni);
 
+    @Query("SELECT * FROM socios")
+    List<SocioEntity> listarTodos();
+
     /** Inserta sin sobrescribir una fila que ya tenga ese ID o DNI en la caja. */
     @Insert()
     void insertar(SocioEntity socio);
