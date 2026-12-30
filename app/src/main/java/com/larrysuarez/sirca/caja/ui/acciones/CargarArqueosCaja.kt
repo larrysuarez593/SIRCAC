@@ -1,7 +1,7 @@
 package com.larrysuarez.sirca.caja.ui.acciones
 
-import com.larrysuarez.sirca.ui.navigation.MainActivity
-import com.larrysuarez.sirca.ui.navigation.DatosCajaEnCarga
+import com.larrysuarez.sirca.navegacion.MainActivity
+import com.larrysuarez.sirca.navegacion.DatosCajaEnCarga
 
 internal fun MainActivity.cargarArqueosCaja(caja: String, datos: DatosCajaEnCarga) {
     if (!datos.puedeArqueo) return

@@ -6,7 +6,7 @@ import com.larrysuarez.sirca.domain.actividades.casosdeuso.GestionarActividadesU
 import com.larrysuarez.sirca.domain.actividades.modelo.ActividadCaja
 import com.larrysuarez.sirca.domain.actividades.modelo.RepartoActividad
 import com.larrysuarez.sirca.domain.actividades.modelo.ResumenActividad
-import com.larrysuarez.sirca.ui.navigation.MainActivity
+import com.larrysuarez.sirca.navegacion.MainActivity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext

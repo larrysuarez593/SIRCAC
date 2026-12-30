@@ -20,11 +20,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.larrysuarez.sirca.domain.caja.modelo.TransferenciaEfectivo
-import com.larrysuarez.sirca.ui.components.EtiquetaEstado
-import com.larrysuarez.sirca.ui.components.FilaDato
-import com.larrysuarez.sirca.ui.components.Tarjeta
-import com.larrysuarez.sirca.ui.components.TonoEstado
-import com.larrysuarez.sirca.ui.components.formatoLempiras
+import com.larrysuarez.sirca.comun.ui.componentes.EtiquetaEstado
+import com.larrysuarez.sirca.comun.ui.componentes.FilaDato
+import com.larrysuarez.sirca.comun.ui.componentes.Tarjeta
+import com.larrysuarez.sirca.comun.ui.componentes.TonoEstado
+import com.larrysuarez.sirca.comun.ui.componentes.formatoLempiras
 
 @Composable
 internal fun TarjetaCustodiaEfectivo(

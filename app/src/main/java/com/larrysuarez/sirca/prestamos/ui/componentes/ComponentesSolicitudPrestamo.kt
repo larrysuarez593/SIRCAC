@@ -20,7 +20,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.larrysuarez.sirca.domain.prestamos.modelo.Prestamo
 import com.larrysuarez.sirca.domain.prestamos.modelo.VotoAprobacionPrestamo
-import com.larrysuarez.sirca.ui.components.Tarjeta
+import com.larrysuarez.sirca.comun.ui.componentes.Tarjeta
 
 @Composable
 internal fun TarjetaSolicitudPendiente(

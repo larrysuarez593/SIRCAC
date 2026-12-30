@@ -21,7 +21,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.larrysuarez.sirca.domain.comun.util.Dinero
 import com.larrysuarez.sirca.domain.prestamos.modelo.Prestamo
-import com.larrysuarez.sirca.ui.components.Tarjeta
+import com.larrysuarez.sirca.comun.ui.componentes.Tarjeta
 import java.text.DateFormat
 import java.util.Calendar
 import java.util.Date

@@ -1,6 +1,6 @@
 # Interfaz y exportaciones
 
-La UI usa Kotlin, Jetpack Compose y Material 3. La navegación y las acciones se encuentran en `ui/navigation`; las pantallas de inicio y sus componentes están en `ui/dashboard`.
+La UI usa Kotlin, Jetpack Compose y Material 3. El arranque y la navegación se encuentran en `navegacion/`; las pantallas de inicio y sus componentes están en `inicio/ui/` (`componentes/`); el tema y los componentes compartidos viven en `comun/ui/` (`tema/`, `componentes/`); las acciones y tarjetas por función viven en `socios/ui/`, `respaldo/ui/` y `comun/telemetria/ui/`.
 
 ## Componentes
 

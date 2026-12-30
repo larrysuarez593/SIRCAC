@@ -22,8 +22,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.SecureFlagPolicy
 import com.larrysuarez.sirca.domain.prestamos.modelo.Prestamo
-import com.larrysuarez.sirca.ui.components.SelectorFechaDialog
-import com.larrysuarez.sirca.ui.components.Tarjeta
+import com.larrysuarez.sirca.comun.ui.componentes.SelectorFechaDialog
+import com.larrysuarez.sirca.comun.ui.componentes.Tarjeta
 import java.text.DateFormat
 import java.util.Date
 

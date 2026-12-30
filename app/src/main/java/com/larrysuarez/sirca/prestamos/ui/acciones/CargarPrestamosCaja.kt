@@ -1,7 +1,7 @@
 package com.larrysuarez.sirca.prestamos.ui.acciones
 
-import com.larrysuarez.sirca.ui.navigation.MainActivity
-import com.larrysuarez.sirca.ui.navigation.DatosCajaEnCarga
+import com.larrysuarez.sirca.navegacion.MainActivity
+import com.larrysuarez.sirca.navegacion.DatosCajaEnCarga
 
 import com.larrysuarez.sirca.domain.prestamos.modelo.EstadoPrestamo
 import com.larrysuarez.sirca.domain.prestamos.modelo.Prestamo

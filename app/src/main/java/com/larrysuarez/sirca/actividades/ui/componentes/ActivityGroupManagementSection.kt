@@ -20,7 +20,7 @@ import androidx.compose.ui.unit.dp
 import com.larrysuarez.sirca.domain.actividades.modelo.ConfiguracionRotacion
 import com.larrysuarez.sirca.domain.actividades.modelo.GrupoTurno
 import com.larrysuarez.sirca.domain.socios.modelo.Socio
-import com.larrysuarez.sirca.ui.components.Tarjeta
+import com.larrysuarez.sirca.comun.ui.componentes.Tarjeta
 
 @Composable
 internal fun ActivityGroupManagementSection(

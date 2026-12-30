@@ -1,7 +1,7 @@
 package com.larrysuarez.sirca.actividades.ui.acciones
 
-import com.larrysuarez.sirca.ui.navigation.DatosCajaEnCarga
-import com.larrysuarez.sirca.ui.navigation.MainActivity
+import com.larrysuarez.sirca.navegacion.DatosCajaEnCarga
+import com.larrysuarez.sirca.navegacion.MainActivity
 
 internal fun MainActivity.cargarActividadesCaja(caja: String, datos: DatosCajaEnCarga) {
     if (!datos.puedeActividades) return
