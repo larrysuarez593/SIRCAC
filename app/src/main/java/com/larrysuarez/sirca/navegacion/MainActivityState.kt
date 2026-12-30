@@ -25,6 +25,7 @@ import com.larrysuarez.sirca.domain.socios.modelo.Socio
 import com.larrysuarez.sirca.domain.caja.modelo.TransferenciaEfectivo
 import com.larrysuarez.sirca.domain.acceso.seguridad.Cargo
 import com.larrysuarez.sirca.acceso.ui.LoginViewModel
+import com.larrysuarez.sirca.sincronizacion.ui.SincronizacionViewModel
 import com.larrysuarez.sirca.reportes.exportacion.ReciboPago
 import kotlinx.coroutines.Job
 import java.io.File
@@ -35,6 +36,16 @@ abstract class MainActivityState : ComponentActivity() {
     internal val authSupabase = com.larrysuarez.sirca.acceso.datos.remotos.AutenticacionSupabase()
     internal var accesoRemoto by mutableStateOf(false)
     internal val loginViewModel: LoginViewModel by viewModels()
+
+    internal val sincronizacionViewModel: SincronizacionViewModel by viewModels {
+        val container = aplicacion
+        val almacenToken = container.almacenTokenDispositivo
+        val programador = container.programadorSincronizacion
+        SincronizacionViewModel.factory(
+            tieneToken = { almacenToken.obtenerToken().isPresent },
+            encolarSincronizacion = { programador.sincronizarAhora() }
+        )
+    }
 
     internal var nombreSocio by mutableStateOf<String?>(null)
     internal var nombreCaja by mutableStateOf<String?>(null)

@@ -16,6 +16,7 @@ import com.larrysuarez.sirca.domain.socios.modelo.Socio
 import com.larrysuarez.sirca.domain.caja.modelo.TransferenciaEfectivo
 import com.larrysuarez.sirca.domain.acceso.seguridad.Cargo
 import com.larrysuarez.sirca.reportes.exportacion.ReciboPago
+import com.larrysuarez.sirca.sincronizacion.ui.EstadoSincronizacion
 
 data class DashboardUiState(
     val nombreSocio: String,
@@ -112,7 +113,6 @@ data class DashboardUiState(
     val procesandoRespaldo: Boolean,
     val mensajeRespaldo: String?,
     val errorRespaldo: Boolean,
-    val sincronizando: Boolean = false,
-    val mensajeSincronizacion: String? = null,
+    val estadoSincronizacion: EstadoSincronizacion = EstadoSincronizacion.Comprobando,
     val error: String?
 )

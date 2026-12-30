@@ -36,8 +36,7 @@ internal fun LazyListScope.dashboardSupportItems(
             }
             item {
                 TarjetaSincronizacion(
-                    sincronizando = state.sincronizando,
-                    mensaje = state.mensajeSincronizacion,
+                    estado = state.estadoSincronizacion,
                     onSincronizarAhora = actions.onSincronizarAhora
                 )
             }

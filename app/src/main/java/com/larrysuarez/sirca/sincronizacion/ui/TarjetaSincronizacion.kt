@@ -14,8 +14,7 @@ import com.larrysuarez.sirca.comun.ui.componentes.Tarjeta
 
 @Composable
 internal fun TarjetaSincronizacion(
-    sincronizando: Boolean,
-    mensaje: String?,
+    estado: EstadoSincronizacion,
     onSincronizarAhora: () -> Unit
 ) {
     Tarjeta(modifier = Modifier.fillMaxWidth()) {
@@ -23,23 +22,35 @@ internal fun TarjetaSincronizacion(
             modifier = Modifier.padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Text("Sincronización en la nube", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
             Text(
-                "Los cambios locales se sincronizan automáticamente cada 15 minutos cuando hay conexión.",
+                "Sincronización en la nube",
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.primary
+            )
+            val descripcion = when (estado) {
+                EstadoSincronizacion.Comprobando ->
+                    "Comprobando vinculación del dispositivo..."
+                EstadoSincronizacion.NoVinculado ->
+                    "Este dispositivo aún no está vinculado. Los datos se guardan solo en este teléfono."
+                is EstadoSincronizacion.Vinculado ->
+                    "Dispositivo vinculado. Los cambios pendientes se envían cuando hay conexión, una vez que el dispositivo esté aprobado."
+            }
+            Text(
+                descripcion,
                 style = MaterialTheme.typography.bodyMedium
             )
-            if (mensaje != null) {
+            if (estado is EstadoSincronizacion.Vinculado && estado.sincronizacionSolicitada) {
                 Text(
-                    mensaje,
+                    "Sincronización solicitada",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.primary
                 )
             }
             Button(
                 onClick = onSincronizarAhora,
-                enabled = !sincronizando
+                enabled = estado is EstadoSincronizacion.Vinculado
             ) {
-                Text(if (sincronizando) "Sincronizando..." else "Sincronizar ahora")
+                Text("Sincronizar ahora")
             }
         }
     }
