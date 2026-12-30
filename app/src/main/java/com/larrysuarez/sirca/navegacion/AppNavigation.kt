@@ -121,6 +121,9 @@ private fun MainActivity.RenderRegistroCaja(padding: PaddingValues) {
 
 @Composable
 private fun MainActivity.RenderPrincipal(socio: String, caja: String, padding: PaddingValues) {
+    LaunchedEffect(Unit) {
+        sincronizacionViewModel.comprobarVinculacion()
+    }
     PantallaPrincipal(
         state = buildDashboardUiState(socio, caja),
         actions = buildDashboardActions(),
@@ -181,7 +184,7 @@ private fun MainActivity.buildDashboardActions(): DashboardActions = DashboardAc
     onConfigurarRotacion = this::configurarRotacion,
     onExportarRespaldo = this::exportarRespaldo,
     onExportarLogs = this::exportarLogsDiagnostico,
-    onSincronizarAhora = { aplicacion.programadorSincronizacion.sincronizarAhora() },
+    onSincronizarAhora = { sincronizacionViewModel.solicitarSincronizacion() },
     onCerrarSesion = this::cerrarSesion
 )
 
@@ -281,5 +284,6 @@ private fun MainActivity.buildDashboardUiState(socio: String, caja: String): Das
         procesandoRespaldo = procesandoRespaldo,
         mensajeRespaldo = mensajeRespaldo,
         errorRespaldo = errorRespaldo,
+        estadoSincronizacion = sincronizacionViewModel.estado,
         error = errorCaja
     )

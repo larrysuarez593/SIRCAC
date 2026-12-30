@@ -49,7 +49,7 @@ Este documento centraliza los pendientes antes de publicar la primera versión p
 | [ ] | **Guía de instalación con capturas**: paso a paso para instalación por APK y manejo del aviso de Google Play Protect. | Desarrollador | Pendiente | Complementa [primer-inicio.md](../usuarios/primer-inicio.md). |
 | [ ] | **Probar el ingreso con otros socios**: conceder a cada socio el permiso correspondiente en `membresias_auth` y validar el ingreso. | Desarrollador | Pendiente | Cada socio necesita permiso en `membresias_auth`. |
 | [ ] | **Probar un préstamo completo**: validar el flujo de principio a fin si aún no está marcado como completado. | Desarrollador | Pendiente | |
-| [ ] | **Corregir la tarjeta de sincronización**: actualmente indica que sincroniza cada 15 minutos aunque la app no está emparejada. | Desarrollador | Pendiente | |
+| [ ] | **Corregir la tarjeta de sincronización**: actualmente indica que sincroniza cada 15 minutos aunque la app no está emparejada. | Desarrollador | En revisión | |
 | [ ] | **Prueba piloto**: operar con una caja real y mantener respaldo manual paralelo durante varias semanas antes de abrir al resto. | Desarrollador / Caja piloto | Pendiente | Criterio de salida antes de despliegue a las ~30 personas. |
 
 ---
