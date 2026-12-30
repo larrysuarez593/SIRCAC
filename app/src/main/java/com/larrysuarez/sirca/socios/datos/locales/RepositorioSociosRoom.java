@@ -98,6 +98,14 @@ public final class RepositorioSociosRoom implements RepositorioSocios {
     }
 
     @Override
+    public List<Socio> listarTodos() {
+        List<SocioEntity> filas = dao.listarTodos();
+        List<Socio> resultado = new ArrayList<>(filas.size());
+        for (SocioEntity fila : filas) resultado.add(SocioMapper.aDominio(fila));
+        return resultado;
+    }
+
+    @Override
     public synchronized void guardar(Socio socio) {
         if (socio == null) {
             throw new IllegalArgumentException("socio no puede ser null");

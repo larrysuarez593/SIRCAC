@@ -61,4 +61,9 @@ public interface RepositorioSocios extends RepositorioCargosSocio {
     default boolean existeDniPorCaja(String nombreCaja, String dni) {
         throw new UnsupportedOperationException("La consulta de documentos no está disponible");
     }
+
+    /** Lista todas las filas de socios, incluidas las eliminadas, para auditoría o recuperación. */
+    default List<Socio> listarTodos() {
+        throw new UnsupportedOperationException("La consulta de socios no está disponible");
+    }
 }

@@ -105,7 +105,7 @@ class AppContainer(private val context: Context) {
         ConfigurarPinUseCase(RepositorioCredencialesPinCifrado(context), HashPin())
     }
     val registrarCajaInicialUseCase by lazy {
-        RegistrarCajaInicialUseCase(repositorioSocios, repositorioDatosCaja, configurarPinUseCase)
+        RegistrarCajaInicialUseCase(repositorioSocios, repositorioDatosCaja, configurarPinUseCase, autenticarPinUseCase)
     }
     val crearVotoAprobacionUseCase by lazy { CrearVotoAprobacionUseCase(repositorioSocios, gestorSesion) }
     val solicitarPrestamoUseCase by lazy {
