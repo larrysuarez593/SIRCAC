@@ -1,6 +1,6 @@
 # Reglas financieras
 
-Los cálculos se concentran en `domain/.../finanzas`. Usa las utilidades monetarias del dominio y su redondeo a dos decimales.
+Los cálculos se concentran en `domain/finanzas/`, `domain/caja/reglas/` y `domain/prestamos/reglas/`. Usa las utilidades monetarias del dominio y su redondeo a dos decimales.
 
 ## Préstamos
 
@@ -14,4 +14,4 @@ Presidente, vicepresidente y tesorero pueden custodiar efectivo. Una transferenc
 
 ## Código y pruebas
 
-Consulta `ReglasCaja`, `CalculadoraCuota`, `DevengoMora`, `ImputadorPago` y los casos de uso bajo `domain/usecase`. Al cambiar una regla, añade pruebas con importes límite, redondeos y transiciones de estado.
+Consulta `ReglasCaja` (`domain/caja/reglas/`), `CalculadoraCuota` (`domain/finanzas/`), `DevengoMora` e `ImputadorPago` (`domain/prestamos/reglas/`) y los casos de uso bajo `casosdeuso/` de cada función (`domain/prestamos/casosdeuso/`, `domain/caja/casosdeuso/`, `domain/aportes/casosdeuso/`, `domain/actividades/casosdeuso/`, `domain/socios/casosdeuso/`). Al cambiar una regla, añade pruebas con importes límite, redondeos y transiciones de estado.

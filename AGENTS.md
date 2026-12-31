@@ -21,7 +21,7 @@ Lista detallada en [checklist-1.0.md](docs/referencia/checklist-1.0.md) y proces
 - `app/` contiene la aplicación Android, adaptadores Room y HTTPS, UI Compose y seguridad de plataforma. Socios vive bajo `app/socios/` (`datos/locales/`, `ui/acciones/`, `ui/componentes/`), caja bajo `app/caja/` (`datos/locales/`, `ui/acciones/`, `ui/componentes/`), aportes bajo `app/aportes/` (`datos/locales/`, `ui/acciones/`, `ui/componentes/`), préstamos bajo `app/prestamos/` (`datos/locales/`, `ui/acciones/`, `ui/componentes/`), acceso bajo `app/acceso/`, sincronización bajo `app/sincronizacion/`, actividades y grupos bajo `app/actividades/`, respaldos bajo `app/respaldo/` (`ui/`, `ui/acciones/`, `ui/componentes/`), reportes bajo `app/reportes/` (`exportacion/`, `ui/acciones/`), inicio bajo `app/inicio/ui/` (`componentes/`), navegación y arranque bajo `app/navegacion/`, y piezas compartidas bajo `app/comun/` (`seguridad/`, `telemetria/`, `ui/componentes/`, `ui/tema/`, `util/`).
 - `AlmacenPreferenciasCifradas` es compartido por acceso y caja, por eso vive en `app/comun/seguridad/`.
 - `AppDatabase` permanece en `app/src/main/java/com/larrysuarez/sirca/data/local/`.
-- La reorganización funcional continúa en PR pequeños; consulta [la guía del código](docs/guia-del-codigo.md) para las rutas vigentes.
+- La reorganización por función terminó; el código nuevo va en la carpeta de su función. Consulta [la guía del código](docs/guia-del-codigo.md) para las rutas vigentes.
 - `AppContainer` conecta las dependencias mediante inyección manual.
 - `supabase/` contiene migraciones y Edge Functions.
 - Consulta [la documentación](docs/README.md) para las reglas y decisiones vigentes.
@@ -52,5 +52,5 @@ Lista detallada en [checklist-1.0.md](docs/referencia/checklist-1.0.md) y proces
 - Usa nombres claros y evita bloques `catch` vacíos.
 - Al cambiar el esquema Room, incrementa la versión, añade una migración explícita y exporta el esquema. No uses migración destructiva.
 - Añade o actualiza pruebas unitarias cuando cambien reglas de dominio.
-- Ejecuta `./gradlew testDebugUnitTest` y `./gradlew assembleDebug` antes de finalizar. Informa si el entorno impide ejecutarlos.
+- Ejecuta `./gradlew :domain:test :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest` (el mismo comando del CI) antes de finalizar. Informa si el entorno impide ejecutarlos. No ejecutes `connectedAndroidTest` en un teléfono con datos, porque puede desinstalar la app.
 - Actualiza la referencia técnica cuando cambie el comportamiento. Registra decisiones relevantes en `docs/decisiones/`.

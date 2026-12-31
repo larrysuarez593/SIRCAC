@@ -11,7 +11,7 @@ Los esquemas exportados se guardan en `app/schemas/`. Al cambiar una entidad, in
 ## Ubicación del código
 
 - `app/src/main/java/com/larrysuarez/sirca/data/local/AppDatabase.java` registra entidades, DAOs y migraciones.
-- Los paquetes bajo `data/local` agrupan entidades, DAOs y adaptadores por función.
+- Las entidades, DAOs y adaptadores Room viven en `datos/locales/` dentro de cada función (`socios/`, `caja/`, `aportes/`, `prestamos/`, `actividades/`, `sincronizacion/`).
 - `data/local/backup/RespaldoDatosManager.java` gestiona los respaldos y su restauración.
 
 Las claves de cifrado se gestionan mediante los mecanismos de seguridad de Android. Antes de restaurar, revisa las validaciones del gestor de respaldo y conserva una copia segura de los datos existentes.
